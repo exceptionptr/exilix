@@ -33,16 +33,26 @@ export const [exileTheme, setExileTheme, hydrateExileTheme] =
 export const [fontOffset, setFontOffset, hydrateFontOffset] =
   createPersistedSignal("exileFontOffset", 0, 0);
 
+/**
+ * Gap between the bottom edge and the bottom-anchored guide, in percent of
+ * the screen height (Exile UI's exp-bar offset). 1.8 clears PoE2's
+ * experience bar.
+ */
+export const [expbarOffset, setExpbarOffset, hydrateExpbarOffset] =
+  createPersistedSignal("exileExpbarOffset", 1.8, 1.8);
+
 /** Writes the theme and font size to the root element's CSS variables. */
 export const applyExileTheme = (
   theme: ExileThemeName,
   offset: number,
+  expbar = 1.8,
   height = window.innerHeight,
 ) => {
   const root = document.documentElement;
   const colors = EXILE_THEMES[theme] ?? EXILE_THEMES.gray;
   root.style.setProperty("--ex-button", colors.button);
   root.style.setProperty("--ex-fill", colors.fill);
+  root.style.setProperty("--ex-expbar-offset", `${expbar}vh`);
   root.style.setProperty(
     "--ex-font-size",
     `${fontSizeForHeight(height) + offset}pt`,

@@ -48,6 +48,7 @@ import {
 } from "@/lib/Profiles";
 import { checkKwinRule, offerKwin } from "@/lib/KWin";
 import { KWinRuleCard } from "./KWinRuleCard";
+import { ExileLookCard } from "./ExileLookCard";
 
 const TABS = [
   {
@@ -231,6 +232,7 @@ function GeneralSettings() {
           <ShortcutRecorder name="overlay" description="Show or hide overlay" />
         </Card>
         <AppearanceCard />
+        <ExileLookCard />
       </div>
 
       <div class="flex flex-col gap-4">
