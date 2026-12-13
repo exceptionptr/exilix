@@ -69,6 +69,16 @@ Copied files keep that notice in `src/assets/exile-ui/LICENSE.md`;
   entry sends Ctrl+F, Delete, Ctrl+V, Enter (`fill_search`), the one
   in-game action E3 allows for it. Off by default.
 
+- PoB import, gem-setup, gem-cutting and tree overlays: **not built**
+  (owner, 2026-12-13). PoE2's own BuildPlanner loads `.build` files, which
+  PoB2 exports (`BuildExportPoE2.lua`): the game highlights the tree path
+  on its real tree, lists the build's gems in its gem window and shows
+  item hints. That replaces Exile UI's PoB features and does better than a
+  tree drawn in a separate window. A first PoB import with a gem panel is
+  kept, unmerged, on the local branch `feature/pob-import`. Waystone
+  instead helps put `.build` files into the BuildPlanner folder inside the
+  Proton prefix (Settings > general).
+
 ## Open
 
 Qutm's remaining extras (price check, inventory, session, profiles) are not
