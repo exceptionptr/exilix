@@ -25,10 +25,7 @@ import {
   setLeague,
   setRTL,
   setShowSettings,
-  setTextSlider,
   showSettings,
-  TEXT_SIZES,
-  textSlider,
 } from "./SettingsState";
 import { resetTracker } from "../Zone/utils/Tracker";
 import {
@@ -55,7 +52,7 @@ import {
 } from "@/lib/Profiles";
 import { checkKwinRule, offerKwin } from "@/lib/KWin";
 import { KWinRuleCard } from "./KWinRuleCard";
-import { ExileLookCard } from "./ExileLookCard";
+import { ExileLookRows } from "./ExileLookRows";
 
 const TABS = [
   {
@@ -239,7 +236,6 @@ function GeneralSettings() {
           <ShortcutRecorder name="overlay" description="Show or hide overlay" />
         </Card>
         <AppearanceCard />
-        <ExileLookCard />
       </div>
 
       <div class="flex flex-col gap-4">
@@ -707,32 +703,7 @@ function PrivacySettings(props: { onOpenWidgets: () => void }) {
 function AppearanceCard() {
   return (
     <Card title="Text & layout">
-      <div class="flex flex-col gap-2">
-        <div class="flex items-baseline justify-between">
-          <div class="flex flex-col">
-            <span class="text-sm font-medium">Text size</span>
-            <span class="text-xs text-base-content/50">
-              Adjust the overlay's text
-            </span>
-          </div>
-          <span class="text-xs tabular-nums opacity-60">
-            {textSlider() + 1} / {TEXT_SIZES.length}
-          </span>
-        </div>
-        <input
-          type="range"
-          min="0"
-          max={TEXT_SIZES.length - 1}
-          value={textSlider()}
-          class="range range-xs w-full"
-          onInput={(e) => setTextSlider(Number(e.currentTarget.value))}
-        />
-        <div class="flex justify-between text-[11px] opacity-40">
-          <span>Small</span>
-          <span>Medium</span>
-          <span>Large</span>
-        </div>
-      </div>
+      <ExileLookRows />
       <ToggleRow
         label="Right-to-left layout"
         description="Change the Zone Widget text direction"
