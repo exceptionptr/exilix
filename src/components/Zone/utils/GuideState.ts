@@ -25,9 +25,12 @@ export const pages = flattenGuide(guideJson as Page[][]);
 export const areas = buildAreas(areasJson as RawArea[][]);
 export const hints: string[] = hintsJson;
 
-/** Exile UI's guide settings; all off by default, as there. */
+/**
+ * Exile UI's guide settings. League start is on by default (Exile UI: off),
+ * since a fresh league is the common case; the others are off, as there.
+ */
 export const [guideLeagueStart, setGuideLeagueStart, hydrateGuideLeagueStart] =
-  createPersistedSignal("guideLeagueStart", false, false);
+  createPersistedSignal("guideLeagueStart", true, true);
 export const [guideOptionals, setGuideOptionals, hydrateGuideOptionals] =
   createPersistedSignal("guideOptionals", false, false);
 export const [guideRecommend, setGuideRecommend, hydrateGuideRecommend] =
