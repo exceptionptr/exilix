@@ -1,6 +1,6 @@
 import { getCurrentWindow } from "@tauri-apps/api/window";
 import { invoke } from "@tauri-apps/api/core";
-import { createSignal } from "solid-js";
+import { createSignal, untrack } from "solid-js";
 
 const appWindow = getCurrentWindow();
 const [passthrough, setPassthrough] = createSignal(false);
@@ -31,7 +31,8 @@ const disablePassthrough = () => {
  * edit mode: the keyboard stays with the game. Ends with `false`.
  */
 const captureClicks = (on: boolean) => {
-  if (passthrough()) void appWindow.setIgnoreCursorEvents(!on);
+  // Called from effects (zone change): a plain read, not a dependency.
+  if (untrack(passthrough)) void appWindow.setIgnoreCursorEvents(!on);
 };
 
 const togglePassthrough = () => {
