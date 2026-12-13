@@ -20,7 +20,8 @@ Waystone is Exile UI's PoE2 features on Qutm's technology, and nothing else.
   finds in Steam and opens Settings.
 - **Identity (D2):** name Waystone, identifier
   `io.github.exceptionptr.waystone`, binary and crate `waystone`, a new
-  icon (`src-tauri/icons/icon.svg`), version reset to 0.1.0.
+  icon in the style of an alchemy orb (`src-tauri/icons/icon.svg`, drawn
+  for Waystone, not game art), version reset to 0.1.0.
 - **Data:** on the first start, `store.json` is copied from the old `qutm`
   data dir (`migrate_old_store` in `lib.rs`); the old files stay. The KWin
   rule is now `waystone-keep-above`, and installing it removes the old
