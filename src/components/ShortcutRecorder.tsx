@@ -10,27 +10,27 @@ export function ShortcutRecorder(props: { name: string; description: string }) {
   });
 
   return (
-    <div class="flex items-start justify-between gap-3">
-      <div class="flex flex-col gap-1">
-        <kbd class="kbd kbd-md w-fit font-mono">{shortcut()}</kbd>
-        <span class="text-xs text-base-content/50">{props.description}</span>
-      </div>
-
-      <div class="flex items-center gap-2">
+    <div class="flex items-center justify-between gap-4">
+      <span>{props.description}</span>
+      <div class="flex shrink-0 items-center gap-2">
+        <span class="ex-input font-mono text-[0.85em] normal-case">
+          {recorder.isRecording() ? "press keys…" : shortcut()}
+        </span>
         <button
-          class="btn btn-primary btn-xs"
+          type="button"
+          class="ex-button"
           onClick={recorder.startRecording}
           disabled={recorder.isRecording()}
         >
-          {recorder.isRecording() ? "Listening..." : "Change"}
+          change
         </button>
-
         <Show when={recorder.isRecording()}>
           <button
-            class="btn btn-ghost btn-xs"
+            type="button"
+            class="ex-button"
             onClick={recorder.cancelRecording}
           >
-            Cancel
+            cancel
           </button>
         </Show>
       </div>

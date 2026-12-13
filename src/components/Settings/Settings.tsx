@@ -10,8 +10,6 @@ import { setShowZone, showZone } from "../Zone/Zone";
 import { setShowLayout, showLayout } from "../Layout/Layout";
 import { setShowInventory, showInventory } from "../Inventory/Inventory";
 import { setShowPrice, showPrice } from "../Price/Price";
-import { JSX } from "@solidjs/web/jsx-runtime";
-import { WidgetToggle } from "./WidgetToggle";
 import { enablePassthrough } from "@/lib/Passthrough";
 import { clearInventory } from "../Inventory/InventoryState";
 import {
@@ -51,36 +49,43 @@ import {
 } from "@/lib/Profiles";
 import { checkKwinRule, offerKwin } from "@/lib/KWin";
 import { KWinRuleCard } from "./KWinRuleCard";
-import { ExileLookRows } from "./ExileLookRows";
+import {
+  expbarOffset,
+  FONT_OFFSET_RANGE,
+  fontOffset,
+  setExpbarOffset,
+  setFontOffset,
+} from "@/lib/ExileTheme";
+import {
+  guideFade,
+  guideFadeSeconds,
+  setGuideFade,
+  setGuideFadeSeconds,
+} from "../Zone/utils/Fade";
+import { ConfirmButton, Row, Section, Slider, Toggle } from "../ui/Ex";
 
-const TABS = [
-  {
-    id: "general",
-    label: "General",
-    description: "Shortcuts, character, appearance and application options.",
-  },
-  {
-    id: "widgets",
-    label: "Widgets",
-    description: "Enable and configure the overlay widgets.",
-  },
-  {
-    id: "profiles",
-    label: "Profiles",
-    description: "Save and switch between characters.",
-  },
-  {
-    id: "privacy",
-    label: "Data & privacy",
-    description: "What Qutm reads, sends and stores on your machine.",
-  },
+/** Left column: general, one page per widget, then profiles. */
+const PAGES = [
+  { id: "general", label: "general" },
+  { id: "act-tracker", label: "act-tracker", widget: true },
+  { id: "layouts", label: "zone layouts", widget: true },
+  { id: "price", label: "price check", widget: true },
+  { id: "inventory", label: "inventory", widget: true },
+  { id: "session", label: "session", widget: true },
+  { id: "profiles", label: "profiles" },
 ] as const;
 
-type TabId = (typeof TABS)[number]["id"];
+type PageId = (typeof PAGES)[number]["id"];
+
+const LEAGUES = [
+  "Conquerors of Wraeclast",
+  "HC Conquerors of Wraeclast",
+  "Standard",
+  "Hardcore",
+] as const;
 
 export function Settings() {
-  const [tab, setTab] = createSignal<TabId>("general");
-  const activeTab = () => TABS.find((item) => item.id === tab()) ?? TABS[0];
+  const [page, setPage] = createSignal<PageId>("general");
 
   const saveAndClose = () => {
     setShowSettings(false);
@@ -103,121 +108,83 @@ export function Settings() {
   return (
     <div
       class={[
-        "absolute top-1/2 left-1/2 z-20 flex h-[min(780px,calc(100dvh-2rem))] w-[min(960px,95vw)] -translate-x-1/2 -translate-y-1/2 select-none flex-col overflow-hidden rounded-box border border-base-content/10 bg-base-200 shadow-2xl",
+        "ex-panel ex-window absolute top-1/2 left-1/2 z-20 flex h-[min(780px,calc(100dvh-2rem))] w-[min(960px,95vw)] -translate-x-1/2 -translate-y-1/2 select-none flex-col overflow-hidden",
         { hidden: !showSettings() },
       ]}
     >
-      <header class="flex shrink-0 items-center justify-between border-b border-base-content/10 px-5 py-4">
-        <div class="flex items-baseline gap-3">
-          <h2 class="text-sm font-semibold uppercase tracking-widest opacity-80">
-            Settings
-          </h2>
-          <span class="text-xs text-base-content/50">v0.9.6</span>
-        </div>
-        <span class="text-xs text-base-content/40">Esc to close</span>
+      <header class="ex-row flex shrink-0 items-center justify-between px-4 py-1.5">
+        <h2 class="text-ex-gold">waystone settings</h2>
+        <span class="ex-hint">esc to close</span>
       </header>
 
       <div class="flex min-h-0 flex-1">
-        <nav class="flex w-44 shrink-0 flex-col border-r border-base-content/10 p-3 justify-between">
-          <div class="flex flex-col gap-1">
-            <For each={TABS}>
-              {(item) => (
+        <nav class="flex w-44 shrink-0 flex-col gap-0.5 border-r border-ex-button p-2">
+          <For each={PAGES}>
+            {(item) => (
+              <>
+                <Show when={item.id === "act-tracker"}>
+                  <span class="ex-hint mt-2 px-2">widgets</span>
+                </Show>
+                <Show when={item.id === "profiles"}>
+                  <span class="mt-2" />
+                </Show>
                 <button
                   type="button"
-                  aria-current={tab() === item.id ? "page" : undefined}
-                  class={[
-                    "rounded-field px-3 py-2 text-left text-sm transition-colors",
-                    tab() === item.id
-                      ? "bg-primary/15 font-medium text-primary"
-                      : "text-base-content/60 hover:bg-base-content/5 hover:text-base-content",
-                  ]}
-                  onClick={() => setTab(item.id)}
+                  aria-current={page() === item.id ? "page" : undefined}
+                  class={["ex-nav-item", { "ml-2": "widget" in item }]}
+                  onClick={() => setPage(item.id)}
                 >
                   {item.label}
                 </button>
-              )}
-            </For>
-          </div>
-          <div class="flex flex-wrap gap-2">
-            <a
-              href="https://discord.com/invite/TfpK2fnCmF"
-              target="_blank"
-              rel="noopener noreferrer"
-              class="w-full btn btn-sm border-none bg-[#5865F2] text-white hover:bg-[#4752c4]"
-            >
-              <svg
-                class="h-4 w-4"
-                viewBox="0 0 24 24"
-                fill="currentColor"
-                aria-hidden="true"
-              >
-                <path d="M20.317 4.3698a19.7913 19.7913 0 00-4.8851-1.5152.0741.0741 0 00-.0785.0371c-.211.3753-.4447.8648-.6083 1.2495-1.8447-.2762-3.68-.2762-5.4868 0-.1636-.3933-.4058-.8742-.6177-1.2495a.077.077 0 00-.0785-.037 19.7363 19.7363 0 00-4.8852 1.515.0699.0699 0 00-.0321.0277C.5334 9.0458-.319 13.5799.0992 18.0578a.0824.0824 0 00.0312.0561c2.0528 1.5076 4.0413 2.4228 5.9929 3.0294a.0777.0777 0 00.0842-.0276c.4616-.6304.8731-1.2952 1.226-1.9942a.076.076 0 00-.0416-.1057c-.6528-.2476-1.2743-.5495-1.8722-.8923a.077.077 0 01-.0076-.1277c.1258-.0943.2517-.1923.3718-.2914a.0743.0743 0 01.0776-.0105c3.9278 1.7933 8.18 1.7933 12.0614 0a.0739.0739 0 01.0785.0095c.1202.099.246.1981.3728.2924a.077.077 0 01-.0066.1276 12.2986 12.2986 0 01-1.873.8914.0766.0766 0 00-.0407.1067c.3604.698.7719 1.3628 1.225 1.9932a.076.076 0 00.0842.0286c1.961-.6067 3.9495-1.5219 6.0023-3.0294a.077.077 0 00.0313-.0552c.5004-5.177-.8382-9.6739-3.5485-13.6604a.061.061 0 00-.0312-.0286zM8.02 15.3312c-1.1825 0-2.1569-1.0857-2.1569-2.419 0-1.3332.9555-2.4189 2.157-2.4189 1.2108 0 2.1757 1.0952 2.1568 2.419 0 1.3332-.9555 2.4189-2.1569 2.4189zm7.9748 0c-1.1825 0-2.1569-1.0857-2.1569-2.419 0-1.3332.9554-2.4189 2.1569-2.4189 1.2108 0 2.1757 1.0952 2.1568 2.419 0 1.3332-.946 2.4189-2.1568 2.4189Z" />
-              </svg>
-              Discord
-            </a>
-            <a
-              href="https://patreon.com/qutm"
-              target="_blank"
-              rel="noopener noreferrer"
-              class="w-full btn btn-sm border-none bg-black text-white hover:bg-neutral-800"
-            >
-              <svg
-                class="h-4 w-4"
-                viewBox="0 0 24 24"
-                fill="currentColor"
-                aria-hidden="true"
-              >
-                <path d="M22.957 7.21c-.004-3.064-2.391-5.576-5.191-6.482-3.478-1.125-8.064-.962-11.384.604C2.357 3.231 1.093 7.391 1.046 11.54c-.039 3.411.302 12.396 5.369 12.46 3.765.047 4.326-4.804 6.068-7.141 1.24-1.662 2.836-2.132 4.801-2.618 3.376-.836 5.678-3.501 5.673-7.031Z" />
-              </svg>
-              Patreon
-            </a>
-          </div>
+              </>
+            )}
+          </For>
         </nav>
 
-        <div class="flex min-h-0 flex-1 flex-col p-5">
-          <div class="mb-4 shrink-0">
-            <h3 class="text-base font-semibold">{activeTab().label}</h3>
-            <p class="mt-0.5 text-xs text-base-content/50">
-              {activeTab().description}
-            </p>
-          </div>
-
-          <div class="settings-scroll min-h-0 flex-1 overflow-y-auto pr-1">
+        <div class="settings-scroll min-h-0 flex-1 overflow-y-auto p-4">
+          <div class="flex max-w-xl flex-col gap-5">
             <Switch>
-              <Match when={tab() === "general"}>
-                <GeneralSettings />
+              <Match when={page() === "general"}>
+                <GeneralPage />
               </Match>
-              <Match when={tab() === "widgets"}>
-                <WidgetsSettings />
+              <Match when={page() === "act-tracker"}>
+                <ActTrackerPage />
               </Match>
-              <Match when={tab() === "profiles"}>
-                <ProfilesCard />
+              <Match when={page() === "layouts"}>
+                <LayoutsPage />
               </Match>
-              <Match when={tab() === "privacy"}>
-                <PrivacySettings onOpenWidgets={() => setTab("widgets")} />
+              <Match when={page() === "price"}>
+                <PricePage />
+              </Match>
+              <Match when={page() === "inventory"}>
+                <InventoryPage />
+              </Match>
+              <Match when={page() === "session"}>
+                <SessionPage />
+              </Match>
+              <Match when={page() === "profiles"}>
+                <ProfilesPage />
               </Match>
             </Switch>
           </div>
         </div>
       </div>
 
-      <footer class="flex shrink-0 items-center justify-between gap-3 border-t border-base-content/10 bg-base-200 px-5 py-3">
-        <p class="w-full text-[10px] leading-relaxed text-base-content/40">
-          This product isn't affiliated with or endorsed by Grinding Gear Games
-          in any way.
+      <footer class="ex-row flex shrink-0 items-center justify-between gap-3 px-4 py-1.5">
+        <p class="ex-hint">
+          not affiliated with or endorsed by grinding gear games
         </p>
         <div class="flex items-center gap-3">
           <Show when={!filePath()}>
-            <span class="text-xs text-base-content/50">
-              Select your Client.txt to continue
-            </span>
+            <span class="ex-hint">select your client.txt to continue</span>
           </Show>
           <button
-            class="btn btn-primary btn-sm min-w-24"
+            type="button"
+            class="ex-button"
             disabled={!filePath()}
             onClick={saveAndClose}
           >
-            Save
+            close
           </button>
         </div>
       </footer>
@@ -225,495 +192,345 @@ export function Settings() {
   );
 }
 
-function GeneralSettings() {
-  let detailsRef!: HTMLDetailsElement;
-
-  return (
-    <div class="grid grid-cols-2 items-start gap-4">
-      <div class="flex flex-col gap-4">
-        <Card title="Overlay Shortcut">
-          <ShortcutRecorder name="overlay" description="Show or hide overlay" />
-        </Card>
-        <AppearanceCard />
-      </div>
-
-      <div class="flex flex-col gap-4">
-        <Card title="League">
-          <label class="flex flex-col gap-1.5">
-            <details ref={detailsRef} class="dropdown dropdown-center">
-              <summary class="btn btn-sm btn-primary btn-soft w-full">
-                {league()}
-              </summary>
-              <ul class="menu dropdown-content bg-base-200 border border-base-content/5 rounded-box z-1 p-2 shadow-sm min-w-70">
-                <For
-                  each={
-                    [
-                      "Conquerors of Wraeclast",
-                      "HC Conquerors of Wraeclast",
-                      "Standard",
-                      "Hardcore",
-                    ] as const
-                  }
-                >
-                  {(choice) => (
-                    <li>
-                      <a
-                        onClick={() => {
-                          detailsRef.removeAttribute("open");
-                          setLeague(choice);
-                        }}
-                      >
-                        {choice}
-                      </a>
-                    </li>
-                  )}
-                </For>
-              </ul>
-            </details>
-          </label>
-        </Card>
-        <Card title="Character Name">
-          <label class="flex flex-col gap-1.5">
-            <input
-              type="text"
-              placeholder="Enter character name"
-              class="input input-sm w-full"
-              disabled={!showZone()}
-              value={character.name}
-              onInput={(e) => setCharacterName(e.currentTarget.value.trim())}
-            />
-          </label>
-        </Card>
-
-        <Card title="Application">
-          <ToggleRow
-            label="Developer options"
-            description="Enable additional debugging options"
-            checked={dev()}
-            onChange={setDev}
-          />
-        </Card>
-        <DataCard />
-      </div>
-      <div class="col-span-2 flex flex-col gap-4">
-        <Show when={offerKwin()}>
-          <KWinRuleCard />
-        </Show>
-        <ClientFileField />
-      </div>
-    </div>
-  );
-}
-
-function WidgetsSettings() {
-  return (
-    <div class="flex flex-col gap-4">
-      <div class="grid grid-cols-2 items-start gap-4">
-        <Card title="Leveling">
-          <WidgetToggle
-            label="Zone"
-            description="Zone Widget showing text guide for act progression"
-            show={showZone}
-            setShow={setShowZone}
-          />
-          <Show when={showZone()}>
-            <div>
-              <button
-                class="btn btn-soft btn-sm"
-                onClick={() => {
-                  resetTracker();
-                  resetLayoutZone();
-                  resetCharacter();
-                  resetSession();
-                }}
-              >
-                Clear Progression
-              </button>
-            </div>
-          </Show>
-          <div class="border-t border-base-content/10" />
-          <WidgetToggle
-            label="Layout"
-            description="Layout Widget showing points of interest"
-            show={showLayout}
-            setShow={setShowLayout}
-          />
-          <div class="border-t border-base-content/10" />
-          <WidgetToggle
-            label="Session"
-            description="Tracks active playtime, excluding menus and alt-tabbing"
-            show={showSession}
-            setShow={setShowSession}
-            badge="Beta"
-          />
-        </Card>
-        <Card title="Item Price">
-          <WidgetToggle
-            label="Price"
-            description="Check item price"
-            show={showPrice}
-            setShow={setShowPrice}
-          />
-          <Show when={showPrice()}>
-            <ShortcutRecorder name="itemScan" description="Check item price" />
-          </Show>
-          <div class="border-t border-base-content/10" />
-          <WidgetToggle
-            label="Inventory"
-            description="Scan and View inventory prices"
-            show={showInventory}
-            setShow={setShowInventory}
-            badge="Beta"
-          />
-          <Show when={showInventory()}>
-            <div class="flex gap-2">
-              <button class="btn btn-primary btn-xs" onClick={clearInventory}>
-                Clear Inventory
-              </button>
-            </div>
-            <ShortcutRecorder
-              name="scanAndAdd"
-              description="Scan and add item to the inventory system"
-            />
-          </Show>
-        </Card>
-      </div>
-    </div>
-  );
-}
-
-/** Guide and layout export/import, and the factory reset (were in the tray). */
-function DataCard() {
-  const [confirmReset, setConfirmReset] = createSignal(false);
-  return (
-    <Card title="Data">
-      <div class="grid grid-cols-2 gap-2">
-        <button class="btn btn-soft btn-sm" onClick={() => exportGuide()}>
-          Export guide
-        </button>
-        <button class="btn btn-soft btn-sm" onClick={() => importGuide()}>
-          Import guide
-        </button>
-        <button class="btn btn-soft btn-sm" onClick={() => exportLayouts()}>
-          Export layouts
-        </button>
-        <button class="btn btn-soft btn-sm" onClick={() => importLayouts()}>
-          Import layouts
-        </button>
-      </div>
-      <Show
-        when={confirmReset()}
-        fallback={
-          <button
-            class="btn btn-soft btn-error btn-sm"
-            onClick={() => setConfirmReset(true)}
-          >
-            Factory reset all data…
-          </button>
-        }
-      >
-        <div class="flex items-center gap-2">
-          <span class="text-sm">Erase all data and restart?</span>
-          <button
-            class="btn btn-error btn-sm"
-            onClick={async () => {
-              store.clear();
-              await relaunch();
-            }}
-          >
-            Erase
-          </button>
-          <button
-            class="btn btn-ghost btn-sm"
-            onClick={() => setConfirmReset(false)}
-          >
-            Cancel
-          </button>
-        </div>
-      </Show>
-    </Card>
-  );
-}
-
-function Card(props: {
-  title: string;
-  badge?: string;
-  class?: string;
-  children: JSX.Element;
-}) {
-  return (
-    <section
-      class={[
-        "flex flex-col gap-4 rounded-box border border-base-content/10 bg-base-100/40 p-4",
-        props.class,
-      ]}
-    >
-      <header class="flex items-center justify-between">
-        <h3 class="text-xs font-semibold uppercase tracking-wider opacity-60">
-          {props.title}
-        </h3>
-        <Show when={props.badge}>
-          <span class="badge badge-warning badge-sm font-semibold">
-            {props.badge}
-          </span>
-        </Show>
-      </header>
-      {props.children}
-    </section>
-  );
-}
-
-function ToggleRow(props: {
-  label: string;
-  description?: string;
-  checked: boolean;
-  onChange: (next: boolean) => void;
-}) {
-  return (
-    <label class="flex cursor-pointer items-center justify-between gap-4">
-      <div class="flex min-w-0 flex-col">
-        <span class="text-sm font-medium">{props.label}</span>
-        <Show when={props.description}>
-          <span class="text-xs text-base-content/50">{props.description}</span>
-        </Show>
-      </div>
-      <input
-        type="checkbox"
-        class="toggle toggle-sm toggle-success"
-        checked={props.checked}
-        onChange={(e) => props.onChange(e.currentTarget.checked)}
-      />
-    </label>
-  );
-}
-
 const isClientTxt = (path: string) => /(^|[\\/])Client\.txt$/.test(path);
 
-function ClientFileField() {
+function GeneralPage() {
   return (
-    <Card title="Client file">
-      <div class="flex flex-col gap-1.5">
-        <div class="join w-full">
-          <button class="btn btn-soft btn-sm join-item" onClick={selectFile}>
-            Browse
-          </button>
-          <input
-            type="text"
-            class="input input-sm join-item flex-1 truncate font-mono"
-            placeholder="Client.txt Location"
-            value={filePath()}
+    <>
+      <Section title="overlay">
+        <ShortcutRecorder name="overlay" description="edit mode on/off" />
+      </Section>
+
+      <Show when={offerKwin()}>
+        <KWinRuleCard />
+      </Show>
+
+      <Section title="game">
+        <div class="flex flex-col gap-1">
+          <span>client.txt</span>
+          <div class="flex gap-2">
+            <input
+              type="text"
+              class="ex-input min-w-0 flex-1 truncate font-mono text-[0.8em]"
+              placeholder="Client.txt location"
+              value={filePath()}
+              readonly
+            />
+            <button type="button" class="ex-button" onClick={selectFile}>
+              browse
+            </button>
+          </div>
+          <Show when={!isClientTxt(filePath())}>
+            <span class="ex-hint text-[#ff8000]">
+              locate client.txt to enable the overlay
+            </span>
+          </Show>
+        </div>
+        <Row label="league" description="used by the price check">
+          <select
+            class="ex-input"
+            value={league()}
+            onChange={(e) =>
+              setLeague(e.currentTarget.value as (typeof LEAGUES)[number])
+            }
+          >
+            <For each={LEAGUES}>
+              {(choice) => <option value={choice}>{choice}</option>}
+            </For>
+          </select>
+        </Row>
+      </Section>
+
+      <Section title="look">
+        <Slider
+          label="text size"
+          description="points around the size for your screen height"
+          value={fontOffset()}
+          min={FONT_OFFSET_RANGE.min}
+          max={FONT_OFFSET_RANGE.max}
+          format={(v) => (v > 0 ? `+${v}` : `${v}`)}
+          onInput={setFontOffset}
+        />
+        <Toggle
+          label="automatic widget width"
+          description="widgets size themselves to their content"
+          checked={autoWidgetWidth()}
+          onChange={setAutoWidgetWidth}
+        />
+        <span class="ex-hint">
+          background opacity: toolbar, top left in edit mode
+        </span>
+      </Section>
+
+      <Section title="application">
+        <Toggle
+          label="developer options"
+          description="guide editor and debugging"
+          checked={dev()}
+          onChange={setDev}
+        />
+        <div>
+          <ConfirmButton
+            label="factory reset all data"
+            question="erase all data and restart?"
+            confirm="erase"
+            onConfirm={() => store.clear().then(() => relaunch())}
           />
         </div>
-        <Show when={!isClientTxt(filePath())}>
-          <p class="text-xs text-warning">
-            Locate Client.txt to enable the overlay
-          </p>
-        </Show>
-      </div>
-    </Card>
+      </Section>
+    </>
   );
 }
 
-function ProfilesCard() {
+function ActTrackerPage() {
+  return (
+    <>
+      <Section title="act-tracker">
+        <Toggle
+          label="enable"
+          description="zone guide at the bottom of the screen"
+          checked={showZone()}
+          onChange={setShowZone}
+        />
+      </Section>
+
+      <Show when={showZone()}>
+        <Section title="display">
+          <Slider
+            label="above experience bar"
+            description="gap between the guide and the bottom of the screen"
+            value={expbarOffset()}
+            min={0}
+            max={10}
+            step={0.1}
+            format={(v) => `${v.toFixed(1)}%`}
+            onInput={setExpbarOffset}
+          />
+          <Toggle
+            label="fade"
+            description="hide the guide a few seconds after it changes (not in towns)"
+            checked={guideFade()}
+            onChange={setGuideFade}
+          />
+          <Show when={guideFade()}>
+            <Slider
+              label="fade after"
+              value={guideFadeSeconds()}
+              min={1}
+              max={30}
+              format={(v) => `${v} s`}
+              onInput={setGuideFadeSeconds}
+            />
+          </Show>
+          <Toggle
+            label="right-to-left"
+            description="text direction of the guide"
+            checked={RTL()}
+            onChange={setRTL}
+          />
+        </Section>
+
+        <Section title="guide">
+          <Row label="guide file">
+            <button
+              type="button"
+              class="ex-button"
+              onClick={() => importGuide()}
+            >
+              import
+            </button>
+            <button
+              type="button"
+              class="ex-button"
+              onClick={() => exportGuide()}
+            >
+              export
+            </button>
+          </Row>
+          <div>
+            <ConfirmButton
+              label="clear progress"
+              question="clear zone progress, level and session?"
+              confirm="clear"
+              onConfirm={() => {
+                resetTracker();
+                resetLayoutZone();
+                resetCharacter();
+                resetSession();
+              }}
+            />
+          </div>
+        </Section>
+      </Show>
+    </>
+  );
+}
+
+function LayoutsPage() {
+  return (
+    <>
+      <Section title="zone layouts">
+        <Toggle
+          label="enable"
+          description="layout images for the current zone"
+          checked={showLayout()}
+          onChange={setShowLayout}
+        />
+      </Section>
+      <Show when={showLayout()}>
+        <Section title="layouts">
+          <Row label="layout file">
+            <button
+              type="button"
+              class="ex-button"
+              onClick={() => importLayouts()}
+            >
+              import
+            </button>
+            <button
+              type="button"
+              class="ex-button"
+              onClick={() => exportLayouts()}
+            >
+              export
+            </button>
+          </Row>
+        </Section>
+      </Show>
+    </>
+  );
+}
+
+function PricePage() {
+  return (
+    <>
+      <Section title="price check">
+        <Toggle
+          label="enable"
+          description="look up an item's price on the trade site"
+          checked={showPrice()}
+          onChange={setShowPrice}
+        />
+      </Section>
+      <Show when={showPrice()}>
+        <Section title="hotkey">
+          <ShortcutRecorder name="itemScan" description="check item price" />
+        </Section>
+      </Show>
+    </>
+  );
+}
+
+function InventoryPage() {
+  return (
+    <>
+      <Section title="inventory">
+        <Toggle
+          label="enable"
+          description="scan items and list their prices"
+          checked={showInventory()}
+          onChange={setShowInventory}
+        />
+      </Section>
+      <Show when={showInventory()}>
+        <Section title="hotkey">
+          <ShortcutRecorder
+            name="scanAndAdd"
+            description="scan and add an item"
+          />
+        </Section>
+        <Section title="data">
+          <div>
+            <ConfirmButton
+              label="clear inventory"
+              question="remove all scanned items?"
+              confirm="clear"
+              onConfirm={clearInventory}
+            />
+          </div>
+        </Section>
+      </Show>
+    </>
+  );
+}
+
+function SessionPage() {
+  return (
+    <Section title="session">
+      <Toggle
+        label="enable"
+        description="play time, without menus and alt-tab"
+        checked={showSession()}
+        onChange={setShowSession}
+      />
+    </Section>
+  );
+}
+
+function ProfilesPage() {
   const names = () => Object.keys(profiles);
-  const [confirming, setConfirming] = createSignal<string>();
 
   return (
-    <Card title="Saved profiles" class="h-full">
-      <Show
-        when={names().length}
-        fallback={
-          <div class="flex flex-1 flex-col items-center justify-center gap-1 rounded-field border border-dashed border-base-content/10 p-6 text-center">
-            <p class="text-sm font-medium text-base-content/70">
-              No saved profiles yet
-            </p>
-            <p class="text-xs text-base-content/50">
-              Save your current character to switch between them later.
-            </p>
-          </div>
-        }
-      >
-        <ul class="settings-scroll grid min-h-0 flex-1 grid-cols-2 content-start gap-1 overflow-y-auto pr-1">
+    <>
+      <Section title="current character">
+        <Row label="name" description="detected from client.txt">
+          <input
+            type="text"
+            class="ex-input w-56"
+            placeholder="character name"
+            value={character.name}
+            onInput={(e) => setCharacterName(e.currentTarget.value.trim())}
+          />
+        </Row>
+        <Row label="class and level">
+          <span>
+            {character.class || "—"} · {character.level || "—"}
+          </span>
+        </Row>
+        <div>
+          <button
+            type="button"
+            class="ex-button"
+            disabled={!character.name}
+            onClick={saveProfile}
+          >
+            save profile
+          </button>
+        </div>
+      </Section>
+
+      <Section title="profiles">
+        <Show
+          when={names().length}
+          fallback={<span class="ex-hint">no saved profiles yet</span>}
+        >
           <For each={names()}>
             {(name) => {
               const p = () => profiles[name];
               return (
-                <li class="flex items-center gap-2 rounded-field px-2 py-1.5 transition-colors hover:bg-base-200/60">
-                  <div class="min-w-0 flex-1">
-                    <div class="flex items-center gap-2">
-                      <span class="truncate text-sm font-medium">{name}</span>
-                      <Show when={activeProfile() === name}>
-                        <span class="badge badge-success badge-xs">
-                          Current
-                        </span>
-                      </Show>
-                    </div>
-                    <div class="truncate text-xs text-base-content/50">
-                      {p().character.class || "—"} · {p().character.level}
-                      {" · "}
-                      {p().tracker.zone || "No progress"}
-                      {" · "}
-                      {fmtDuration(0, playtime(p().session))}
-                    </div>
-                  </div>
-                  <div class="flex shrink-0 items-center gap-1">
-                    <Show
-                      when={confirming() === name}
-                      fallback={
-                        <button
-                          class="btn btn-ghost btn-square btn-sm text-base-content/35 transition-colors hover:bg-error/10 hover:text-error"
-                          title={`Delete ${name}`}
-                          aria-label={`Delete ${name}`}
-                          onClick={() => setConfirming(name)}
-                        >
-                          <svg
-                            class="h-4 w-4"
-                            viewBox="0 0 24 24"
-                            fill="none"
-                            stroke="currentColor"
-                            stroke-width="2"
-                            aria-hidden="true"
-                          >
-                            <path
-                              stroke-linecap="round"
-                              stroke-linejoin="round"
-                              d="M6 7h12M9 7V5a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2m1 0v12a1 1 0 0 1-1 1H8a1 1 0 0 1-1-1V7"
-                            />
-                          </svg>
-                        </button>
-                      }
-                    >
-                      <button
-                        class="btn btn-error btn-sm"
-                        onClick={() => {
-                          removeProfile(name);
-                          setConfirming(undefined);
-                        }}
-                      >
-                        Delete
-                      </button>
-                      <button
-                        class="btn btn-ghost btn-sm"
-                        onClick={() => setConfirming(undefined)}
-                      >
-                        Cancel
-                      </button>
-                    </Show>
-                    <Show when={confirming() !== name}>
-                      <button
-                        class="btn btn-soft btn-primary btn-sm"
-                        aria-label={`Load ${name}`}
-                        onClick={() => loadProfile(name)}
-                      >
-                        Load
-                      </button>
-                    </Show>
-                  </div>
-                </li>
+                <Row
+                  label={activeProfile() === name ? `${name} (current)` : name}
+                  description={`${p().character.class || "—"} · ${p().character.level} · ${p().tracker.zone || "no progress"} · ${fmtDuration(0, playtime(p().session))}`}
+                >
+                  <button
+                    type="button"
+                    class="ex-button"
+                    onClick={() => loadProfile(name)}
+                  >
+                    load
+                  </button>
+                  <ConfirmButton
+                    label="delete"
+                    question="delete?"
+                    confirm="delete"
+                    onConfirm={() => removeProfile(name)}
+                  />
+                </Row>
               );
             }}
           </For>
-        </ul>
-      </Show>
-      <div class="flex shrink-0 items-center justify-between gap-4">
-        <p class="text-xs text-base-content/50">
-          Saves character, progress and session.
-        </p>
-        <button
-          class="btn btn-primary btn-sm shrink-0"
-          onClick={saveProfile}
-          disabled={!character.name}
-        >
-          Save current profile
-        </button>
-      </div>
-    </Card>
-  );
-}
-
-function Fact(props: { label: string; children: JSX.Element }) {
-  return (
-    <div class="flex flex-col gap-1">
-      <dt class="text-xs font-medium text-base-content/80">{props.label}</dt>
-      <dd class="text-xs leading-relaxed text-base-content/55">
-        {props.children}
-      </dd>
-    </div>
-  );
-}
-
-function PrivacySettings(props: { onOpenWidgets: () => void }) {
-  return (
-    <div class="flex flex-col gap-4">
-      <Card title="Summary">
-        <p class="text-sm leading-relaxed text-base-content/60">
-          Qutm runs locally. It has no account, no telemetry, and no backend
-          that stores your data.
-        </p>
-        <div>
-          <button
-            type="button"
-            class="btn btn-soft btn-sm"
-            onClick={() => props.onOpenWidgets()}
-          >
-            Widget settings
-          </button>
-        </div>
-      </Card>
-
-      <div class="grid grid-cols-2 items-start gap-4">
-        <Card title="Reads & input">
-          <dl class="flex flex-col gap-3">
-            <Fact label="Client.txt">
-              Read-only, used for zones, level-ups and overlay visibility.
-            </Fact>
-            <Fact label="Clipboard">
-              One <code>Ctrl+C</code> and one clipboard read per price-check or
-              inventory scan.
-            </Fact>
-            <Fact label="Alt+Tab">
-              One press when you click out of the price check to return to the
-              game.
-            </Fact>
-            <Fact label="Never">
-              Game memory, injection, screen capture, or repeated input.
-            </Fact>
-          </dl>
-        </Card>
-
-        <Card title="Storage">
-          <dl class="flex flex-col gap-3">
-            <Fact label="Local data">
-              Settings, profiles, sessions and inventory stay in a local json
-              file and log file for debugging.
-            </Fact>
-            <Fact label="Delete">
-              Remove the app to erase everything or use the factory reset to
-              delete the data only.
-            </Fact>
-          </dl>
-        </Card>
-      </div>
-    </div>
-  );
-}
-
-function AppearanceCard() {
-  return (
-    <Card title="Text & layout">
-      <ExileLookRows />
-      <ToggleRow
-        label="Right-to-left layout"
-        description="Change the Zone Widget text direction"
-        checked={RTL()}
-        onChange={setRTL}
-      />
-      <ToggleRow
-        label="Auto widget width"
-        description="Let widget choose their width automatically"
-        checked={autoWidgetWidth()}
-        onChange={setAutoWidgetWidth}
-      />
-    </Card>
+        </Show>
+      </Section>
+    </>
   );
 }

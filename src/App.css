@@ -62,6 +62,8 @@
   --color-ex-button: var(--ex-button);
   --color-ex-fill: var(--ex-fill);
   --color-ex-enabled: #00ff00;
+  /* Hover and selection. */
+  --color-ex-gold: #d4af37;
   --font-ex: "Fontin SmallCaps", "Fontin-SmallCaps", "Waystone SC", serif;
 }
 
@@ -94,6 +96,109 @@
   }
   .ex-row + .ex-row {
     border-top: 1px solid var(--ex-button);
+  }
+
+  /* Shared controls, Exile UI style (settings and widgets). */
+  .ex-window {
+    background-color: rgb(0 0 0 / 0.94);
+  }
+  .ex-heading {
+    color: var(--color-ex-gold);
+    border-bottom: 1px solid var(--ex-button);
+    padding-bottom: 0.15em;
+  }
+  .ex-hint {
+    font-size: 0.8em;
+    color: rgb(255 255 255 / 0.55);
+  }
+  .ex-button {
+    border: 1px solid var(--ex-button);
+    background-color: var(--ex-fill);
+    border-radius: 2px;
+    padding: 0.05em 0.6em;
+    cursor: pointer;
+  }
+  .ex-button:hover:not(:disabled),
+  .ex-button:focus-visible {
+    outline: none;
+    border-color: var(--color-ex-gold);
+    color: var(--color-ex-gold);
+  }
+  .ex-button:disabled {
+    opacity: 0.4;
+    cursor: default;
+  }
+  .ex-button.ex-danger:hover:not(:disabled) {
+    border-color: #ff4040;
+    color: #ff4040;
+  }
+  .ex-input {
+    border: 1px solid var(--ex-button);
+    background-color: #000;
+    color: #fff;
+    border-radius: 2px;
+    padding: 0.05em 0.4em;
+  }
+  .ex-input:focus {
+    outline: none;
+    border-color: var(--color-ex-gold);
+  }
+  .ex-check {
+    appearance: none;
+    flex-shrink: 0;
+    width: 1em;
+    height: 1em;
+    border: 1px solid var(--ex-button);
+    background-color: var(--ex-fill);
+    border-radius: 2px;
+    cursor: pointer;
+  }
+  .ex-check:checked {
+    background-color: var(--color-ex-enabled);
+    box-shadow: inset 0 0 0 2px #000;
+  }
+  .ex-check:hover,
+  .ex-check:focus-visible {
+    outline: none;
+    border-color: var(--color-ex-gold);
+  }
+  .ex-range {
+    appearance: none;
+    height: 0.35em;
+    border: 1px solid var(--ex-button);
+    background-color: var(--ex-fill);
+    border-radius: 2px;
+    cursor: pointer;
+  }
+  .ex-range::-webkit-slider-thumb {
+    appearance: none;
+    width: 0.7em;
+    height: 1.1em;
+    background-color: #fff;
+    border: 1px solid var(--ex-button);
+    border-radius: 1px;
+  }
+  .ex-range:hover::-webkit-slider-thumb,
+  .ex-range:focus-visible::-webkit-slider-thumb {
+    background-color: var(--color-ex-gold);
+  }
+  .ex-range:focus-visible {
+    outline: none;
+  }
+  .ex-nav-item {
+    text-align: left;
+    padding: 0.1em 0.6em;
+    border: 1px solid transparent;
+    border-radius: 2px;
+    cursor: pointer;
+  }
+  .ex-nav-item:hover {
+    color: var(--color-ex-gold);
+  }
+  .ex-nav-item[aria-current="page"] {
+    border-color: var(--ex-button);
+    background-color: var(--ex-fill);
+    color: var(--color-ex-gold);
   }
 }
 

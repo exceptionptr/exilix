@@ -15,8 +15,8 @@ export function Toolbar() {
         type="button"
         title="Settings"
         class={[
-          "flex items-center rounded p-0.5 hover:text-[#00ff00]",
-          { "text-[#00ff00]": showSettings() },
+          "flex items-center rounded p-0.5 hover:text-ex-gold",
+          { "text-ex-gold": showSettings() },
         ]}
         onClick={() => setShowSettings(!showSettings())}
       >
@@ -43,7 +43,7 @@ export function Toolbar() {
           max="100"
           step="1"
           value={panelOpacity()}
-          class="range range-xs w-32"
+          class="ex-range w-32"
           onInput={(e) => setPanelOpacity(Number(e.currentTarget.value))}
         />
         <span class="tabular-nums w-[2.5em] text-right">{panelOpacity()}%</span>
