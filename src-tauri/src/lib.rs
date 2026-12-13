@@ -279,6 +279,11 @@ fn rule_installed() -> bool {
 
 #[tauri::command]
 fn should_offer_kwin_rule() -> bool {
+    // The layer-shell overlay stays on top by itself (layer_shell.rs).
+    #[cfg(target_os = "linux")]
+    if layer_shell::is_active() {
+        return false;
+    }
     is_kde_wayland() && !rule_installed()
 }
 

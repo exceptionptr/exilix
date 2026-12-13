@@ -33,6 +33,10 @@
   },
   "bundle": {
     "active": true,
+    "linux": {
+      "deb": { "recommends": ["libgtk-layer-shell0"] },
+      "rpm": { "recommends": ["gtk-layer-shell"] }
+    },
     "targets": "all",
     "icon": [
       "icons/32x32.png",
