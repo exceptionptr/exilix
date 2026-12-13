@@ -7,7 +7,12 @@ import {
   setCharacterName,
 } from "../Zone/utils/Character";
 import { setShowZone, showZone } from "../Zone/Zone";
-import { setShowLayout, showLayout } from "../Layout/Layout";
+import {
+  actDecoderSize,
+  setActDecoderSize,
+  setShowActDecoder,
+  showActDecoder,
+} from "../ActDecoder/ActDecoderState";
 import { setShowInventory, showInventory } from "../Inventory/Inventory";
 import { setShowPrice, showPrice } from "../Price/Price";
 import { enablePassthrough } from "@/lib/Passthrough";
@@ -25,11 +30,6 @@ import {
   showSettings,
 } from "./SettingsState";
 import { resetTracker } from "../Zone/utils/Tracker";
-import {
-  exportLayouts,
-  importLayouts,
-  resetLayoutZone,
-} from "../Layout/LayoutState";
 import {
   guideLeagueStart,
   guideOptionals,
@@ -77,7 +77,7 @@ import { setShowItemInfo, showItemInfo } from "../ItemInfo/ItemInfoState";
 const PAGES = [
   { id: "general", label: "general" },
   { id: "act-tracker", label: "act-tracker", widget: true },
-  { id: "layouts", label: "zone layouts", widget: true },
+  { id: "act-decoder", label: "act-decoder", widget: true },
   { id: "item-info", label: "item-info", widget: true },
   { id: "price", label: "price check", widget: true },
   { id: "inventory", label: "inventory", widget: true },
@@ -160,8 +160,8 @@ export function Settings() {
               <Match when={page() === "act-tracker"}>
                 <ActTrackerPage />
               </Match>
-              <Match when={page() === "layouts"}>
-                <LayoutsPage />
+              <Match when={page() === "act-decoder"}>
+                <ActDecoderPage />
               </Match>
               <Match when={page() === "item-info"}>
                 <ItemInfoPage />
@@ -377,7 +377,6 @@ function ActTrackerPage() {
               confirm="clear"
               onConfirm={() => {
                 resetTracker();
-                resetLayoutZone();
                 resetCharacter();
                 resetSession();
               }}
@@ -389,35 +388,39 @@ function ActTrackerPage() {
   );
 }
 
-function LayoutsPage() {
+function ActDecoderPage() {
   return (
     <>
-      <Section title="zone layouts">
+      <Section title="act-decoder">
         <Toggle
           label="enable"
-          description="layout images for the current zone"
-          checked={showLayout()}
-          onChange={setShowLayout}
+          description="layout images of the current campaign zone"
+          checked={showActDecoder()}
+          onChange={setShowActDecoder}
         />
       </Section>
-      <Show when={showLayout()}>
-        <Section title="layouts">
-          <Row label="layout file">
-            <button
-              type="button"
-              class="ex-button"
-              onClick={() => importLayouts()}
-            >
-              import
-            </button>
-            <button
-              type="button"
-              class="ex-button"
-              onClick={() => exportLayouts()}
-            >
-              export
-            </button>
-          </Row>
+      <Show when={showActDecoder()}>
+        <Section title="display">
+          <Slider
+            label="image size"
+            value={actDecoderSize()}
+            min={0.3}
+            max={1.2}
+            step={0.05}
+            format={(v) => `${Math.round(v * 100)}%`}
+            onInput={setActDecoderSize}
+          />
+          <span class="ex-hint">
+            in edit mode the images stay up: click a layout to narrow it down,
+            right-click to rule it out, and turn or flip it to match the
+            minimap.
+          </span>
+        </Section>
+        <Section title="hotkey">
+          <ShortcutRecorder
+            name="actDecoder"
+            description="hold to show the layouts (exile ui: tab)"
+          />
         </Section>
       </Show>
     </>

@@ -5,7 +5,10 @@ import { createSignal, For, onSettled, Show } from "solid-js";
 import { ShortcutRecorder } from "../ShortcutRecorder";
 import { JSX } from "@solidjs/web/jsx-runtime";
 import { setShowZone, showZone } from "../Zone/Zone";
-import { setShowLayout, showLayout } from "../Layout/Layout";
+import {
+  setShowActDecoder,
+  showActDecoder,
+} from "../ActDecoder/ActDecoderState";
 import { setShowInventory, showInventory } from "../Inventory/Inventory";
 import { setShowPrice, showPrice } from "../Price/Price";
 import { WidgetToggle } from "./WidgetToggle";
@@ -81,7 +84,7 @@ export function SetupFlow() {
     const list = [];
 
     if (showZone()) list.push("Zone guide");
-    if (showLayout()) list.push("Layout map");
+    if (showActDecoder()) list.push("Act-decoder");
     if (showInventory()) list.push("Inventory");
     if (showPrice()) list.push("Price checker");
     if (showSession()) list.push("Session tracker");
@@ -202,10 +205,10 @@ export function SetupFlow() {
                 />
                 <div class="border-t border-base-content/10" />
                 <WidgetToggle
-                  label="Layout"
-                  description="Layout Widget showing points of interest"
-                  show={showLayout}
-                  setShow={setShowLayout}
+                  label="Act-decoder"
+                  description="Zone layout images while a key is held"
+                  show={showActDecoder}
+                  setShow={setShowActDecoder}
                 />
                 <div class="border-t border-base-content/10" />
                 <WidgetToggle

@@ -1,0 +1,63 @@
+import { createSignal, createStore } from "solid-js";
+import { createPersistedSignal } from "@/lib/PersistedSignal";
+import { EMPTY_SELECTION, type ImageOp, type ZoneSelection } from "./decoder";
+
+export const [showActDecoder, setShowActDecoder, hydrateActDecoder] =
+  createPersistedSignal("showActDecoder", true, true);
+
+/** Image scale; Exile UI's PoE2 default is 0.7 of the 600 px images. */
+export const [actDecoderSize, setActDecoderSize, hydrateActDecoderSize] =
+  createPersistedSignal("actDecoderSize", 0.7, 0.7);
+
+/** Whether the act-decoder key is held down. */
+export const [decoderHeld, setDecoderHeld] = createSignal(false);
+
+/**
+ * The player's choices per area, for this session (Exile UI keeps them in
+ * memory too): which layouts are ruled out, and how images are turned.
+ */
+const [selections, setSelections] = createStore<Record<string, ZoneSelection>>(
+  {},
+);
+const [imageOps, setImageOps] = createStore<Record<string, ImageOp[]>>({});
+
+const key = (areaId: string) => areaId.toLowerCase();
+
+export const selectionOf = (areaId: string) =>
+  selections[key(areaId)] ?? EMPTY_SELECTION;
+
+export const setSelection = (areaId: string, sel: ZoneSelection) =>
+  setSelections((s) => {
+    s[key(areaId)] = { subzone: sel.subzone, exclude: [...sel.exclude] };
+  });
+
+export const opsOf = (areaId: string, name: string) =>
+  imageOps[`${key(areaId)} ${name}`] ?? [];
+
+export const setOps = (areaId: string, name: string, ops: ImageOp[]) =>
+  setImageOps((s) => {
+    s[`${key(areaId)} ${name}`] = [...ops];
+  });
+
+export const zoneChanged = (areaId: string) =>
+  Object.keys(selections).includes(key(areaId)) ||
+  Object.keys(imageOps).some((k) => k.startsWith(`${key(areaId)} `));
+
+export const resetZone = (areaId: string) => {
+  setSelections((s) => {
+    delete s[key(areaId)];
+  });
+  setImageOps((s) => {
+    for (const k of Object.keys(s))
+      if (k.startsWith(`${key(areaId)} `)) delete s[k];
+  });
+};
+
+export const resetAllZones = () => {
+  setSelections((s) => {
+    for (const k of Object.keys(s)) delete s[k];
+  });
+  setImageOps((s) => {
+    for (const k of Object.keys(s)) delete s[k];
+  });
+};

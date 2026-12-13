@@ -8,7 +8,10 @@ export const [shortcuts, setShortcuts] = createStore<Record<string, string>>(
   {},
 );
 export const [errors, setErrors] = createStore<Record<string, boolean>>({});
-const handlers = new Map<string, { action: () => void; global: boolean }>();
+const handlers = new Map<
+  string,
+  { action: () => void; global: boolean; press?: () => void }
+>();
 const users = new Map<string, number>();
 
 const registerShortcut = async (
@@ -18,18 +21,19 @@ const registerShortcut = async (
   action: () => void,
   fallback = true,
   reclaim = true,
+  press?: () => void,
 ): Promise<void> => {
   try {
     await register(shortcut, (e) => {
-      if (e.state !== "Released") return;
-      if (!action) return;
-      if (global || showOverlay()) action();
+      if (!(global || showOverlay())) return;
+      if (e.state === "Pressed") press?.();
+      else action?.();
     });
 
     setShortcuts((s) => {
       s[name] = shortcut;
     });
-    handlers.set(name, { action: action, global: global });
+    handlers.set(name, { action, global, press });
 
     await store.set(name, shortcut);
     await store.save();
@@ -42,7 +46,15 @@ const registerShortcut = async (
     // registration, bound to the discarded page. Drop it and register again.
     if (reclaim && String(e).includes("already registered")) {
       await unregisterShortcut(shortcut);
-      return registerShortcut(name, shortcut, global, action, fallback, false);
+      return registerShortcut(
+        name,
+        shortcut,
+        global,
+        action,
+        fallback,
+        false,
+        press,
+      );
     }
 
     setErrors((s) => {
@@ -54,7 +66,15 @@ const registerShortcut = async (
     // flag stays set and the user picks another key.
     const previous = shortcuts[name];
     if (fallback && previous && previous !== shortcut) {
-      await registerShortcut(name, previous, global, action, false, false);
+      await registerShortcut(
+        name,
+        previous,
+        global,
+        action,
+        false,
+        false,
+        press,
+      );
       // Still report the key the user asked for as failed.
       setErrors((s) => {
         s[name] = true;
@@ -82,14 +102,27 @@ export const updateShortcut = async (name: string, shortcut: string) => {
     return;
   }
 
-  await registerShortcut(name, shortcut, h.global, h.action);
+  await registerShortcut(
+    name,
+    shortcut,
+    h.global,
+    h.action,
+    true,
+    true,
+    h.press,
+  );
 };
 
+/**
+ * `action` runs when the key is released. `press`, if given, runs when it
+ * goes down, for keys that are held (the act-decoder).
+ */
 export const createShortcut = (
   name: string,
   shortcut: string,
   global: boolean,
   action: () => void,
+  press?: () => void,
 ) => {
   onSettled(() => {
     const count = users.get(name) ?? 0;
@@ -98,7 +131,15 @@ export const createShortcut = (
 
     (async () => {
       const saved = await store.get<string>(name);
-      await registerShortcut(name, saved ?? shortcut, global, action);
+      await registerShortcut(
+        name,
+        saved ?? shortcut,
+        global,
+        action,
+        true,
+        true,
+        press,
+      );
     })();
 
     return () => {

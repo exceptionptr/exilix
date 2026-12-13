@@ -13,6 +13,10 @@ import {
 } from "./ExileTheme";
 import { hydrateItemInfo } from "@/components/ItemInfo/ItemInfoState";
 import {
+  hydrateActDecoder,
+  hydrateActDecoderSize,
+} from "@/components/ActDecoder/ActDecoderState";
+import {
   hydrateGuideLeagueStart,
   hydrateGuideOptionals,
   hydrateGuideRecommend,
@@ -22,7 +26,6 @@ import {
   hydrateGuideFadeSeconds,
 } from "@/components/Zone/utils/Fade";
 import { hydrateZone } from "@/components/Zone/Zone";
-import { hydrateLayout } from "@/components/Layout/Layout";
 import { hydratePrice } from "@/components/Price/Price";
 import { hydrateInventory } from "@/components/Inventory/Inventory";
 import { hydrateSession } from "@/components/Sessions/Sessions";
@@ -38,6 +41,8 @@ export const HydratePersistedSignals = async () => {
     hydrateGuideOptionals(),
     hydrateGuideRecommend(),
     hydrateItemInfo(),
+    hydrateActDecoder(),
+    hydrateActDecoderSize(),
     hydrateGuideFadeSeconds(),
     hydrateRTL(),
     hydrateTextSlider(),
@@ -45,7 +50,6 @@ export const HydratePersistedSignals = async () => {
     hydrateLeague(),
     hydrateAutoWidgetWidth(),
     hydrateZone(),
-    hydrateLayout(),
     hydratePrice(),
     hydrateInventory(),
     hydrateSession(),

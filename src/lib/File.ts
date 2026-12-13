@@ -6,7 +6,6 @@ import { store } from "./Store";
 import { disablePassthrough } from "./Passthrough";
 import { setShowSetup } from "@/components/Settings/SetupFlow";
 import { restoreCurrentZone } from "@/components/Zone/utils/Tracker";
-import { changeLayout } from "@/components/Layout/LayoutState";
 import { restoreCharacter } from "@/components/Zone/utils/Character";
 
 export const [filePath, setFilePath] = createSignal("");
@@ -32,10 +31,7 @@ const startTailing = async (path: string) => {
   try {
     await invoke("tail_file", { filePath: path });
     await restoreCharacter(path);
-    const area = await restoreCurrentZone(path);
-    if (area && !area.code.toLowerCase().includes("hideout")) {
-      changeLayout(area.code);
-    }
+    await restoreCurrentZone(path);
   } catch (e) {
     setWatching(false);
     error("invoking tail_file: " + e);

@@ -37,7 +37,22 @@ map-tracker, sanctum, FilterSpoon, recombination, context menu, Vaal Street,
 cheat sheets, TLDR tooltips, betrayal, minor QoL).
 
 Exile UI's data and images are MIT-licensed (Copyright (c) 2022 Lailloken).
-Copied files keep that notice in `src/assets/exile-ui/LICENSE`.
+Copied files keep that notice in `src/assets/exile-ui/LICENSE.md`;
+`SOURCE.md` there lists where each file came from.
+
+## How Waystone differs from Exile UI
+
+- Act-tracker: Exile UI's guide, pages and step detection. League-start
+  mode is on by default (Exile UI: off), since a fresh league is the
+  common case (owner, 2026-12-13).
+- Act-decoder: Exile UI shows the layouts while Tab is held. On Wayland a
+  global shortcut takes its key from the game, and Tab is the game's map
+  key, so Waystone uses its own key (default Ctrl+Tab, Exile UI's
+  "alternative hotkey"), held to show. The overlay takes either all clicks
+  or none, so narrowing down, rotating and flipping happen in edit mode,
+  where the images stay up. Choices last for the session, as in Exile UI.
+  Not ported: the alignment toggle, dragging, mouse-wheel resizing (a size
+  slider in settings instead), number keys and the Alt lock.
 
 ## Open
 
