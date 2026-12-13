@@ -30,7 +30,15 @@ import {
   importLayouts,
   resetLayoutZone,
 } from "../Layout/LayoutState";
-import { exportGuide, importGuide } from "../Zone/utils/Guide";
+import {
+  guideLeagueStart,
+  guideOptionals,
+  guideRecommend,
+  resetGuide,
+  setGuideLeagueStart,
+  setGuideOptionals,
+  setGuideRecommend,
+} from "../Zone/utils/GuideState";
 import { store } from "@/lib/Store";
 import { relaunch } from "@tauri-apps/plugin-process";
 import { resetSession } from "../Sessions/SessionsState";
@@ -270,7 +278,7 @@ function GeneralPage() {
       <Section title="application">
         <Toggle
           label="developer options"
-          description="guide editor and debugging"
+          description="debugging"
           checked={dev()}
           onChange={setDev}
         />
@@ -336,22 +344,32 @@ function ActTrackerPage() {
         </Section>
 
         <Section title="guide">
-          <Row label="guide file">
-            <button
-              type="button"
-              class="ex-button"
-              onClick={() => importGuide()}
-            >
-              import
-            </button>
-            <button
-              type="button"
-              class="ex-button"
-              onClick={() => exportGuide()}
-            >
-              export
-            </button>
-          </Row>
+          <Toggle
+            label="league start"
+            description="steps for a new league; off: steps for a twink run"
+            checked={guideLeagueStart()}
+            onChange={setGuideLeagueStart}
+          />
+          <Toggle
+            label="optional steps"
+            description="show steps marked optional"
+            checked={guideOptionals()}
+            onChange={setGuideOptionals}
+          />
+          <Toggle
+            label="level recommendations"
+            description="recommended level range next to the controls"
+            checked={guideRecommend()}
+            onChange={setGuideRecommend}
+          />
+          <div>
+            <ConfirmButton
+              label="restart guide"
+              question="go back to the first page of the guide?"
+              confirm="restart"
+              onConfirm={resetGuide}
+            />
+          </div>
           <div>
             <ConfirmButton
               label="clear progress"

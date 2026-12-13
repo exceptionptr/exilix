@@ -13,6 +13,11 @@ import {
 } from "./ExileTheme";
 import { hydrateItemInfo } from "@/components/ItemInfo/ItemInfoState";
 import {
+  hydrateGuideLeagueStart,
+  hydrateGuideOptionals,
+  hydrateGuideRecommend,
+} from "@/components/Zone/utils/GuideState";
+import {
   hydrateGuideFade,
   hydrateGuideFadeSeconds,
 } from "@/components/Zone/utils/Fade";
@@ -29,6 +34,9 @@ export const HydratePersistedSignals = async () => {
     hydrateExpbarOffset(),
     hydratePanelOpacity(),
     hydrateGuideFade(),
+    hydrateGuideLeagueStart(),
+    hydrateGuideOptionals(),
+    hydrateGuideRecommend(),
     hydrateItemInfo(),
     hydrateGuideFadeSeconds(),
     hydrateRTL(),

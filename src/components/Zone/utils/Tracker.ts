@@ -15,6 +15,8 @@ export interface Tracker {
   prevZone: string;
   history: string[];
   flags: Record<string, Record<string, boolean>>;
+  /** Shown page of Exile UI's guide; missing in older saves (page 0). */
+  guideProgress?: number;
 }
 
 export const [tracker, setTracker] = createStore<Tracker>({
@@ -54,14 +56,23 @@ let loading: Promise<void> | undefined;
 export const initTracker = () => {
   loadTracker();
 
-  listening ??= listen<AreaEntered>("area-entered", (e) => enterArea(e.payload)).catch((e) => {
+  listening ??= listen<AreaEntered>("area-entered", (e) =>
+    enterArea(e.payload, true),
+  ).catch((e) => {
     error(String(e));
     listening = undefined;
     return () => {};
   });
 };
 
-const enterArea = (area: AreaEntered) => {
+const areaListeners: ((code: string) => void)[] = [];
+
+/** Called for each zone the player enters while Waystone runs. */
+export const onAreaEntered = (fn: (code: string) => void) => {
+  if (!areaListeners.includes(fn)) areaListeners.push(fn);
+};
+
+const enterArea = (area: AreaEntered, live = false) => {
   if (area.code.toLowerCase().includes("hideout")) return;
   setTracker((s) => {
     s.prevZone = s.zone;
@@ -73,6 +84,7 @@ const enterArea = (area: AreaEntered) => {
   // Save on every zone change, so a crash or a killed process keeps the
   // progress. `flush` applies the write before it is read for saving.
   flush();
+  if (live) for (const fn of areaListeners) fn(area.code);
   void saveTracker();
 };
 
@@ -104,7 +116,7 @@ export const stopTracker = async () => {
   await saveTracker();
 };
 
-const saveTracker = async () => {
+export const saveTracker = async () => {
   await store.set("tracker", tracker);
   await store.save();
   info("tracker saved");
@@ -114,7 +126,8 @@ export const loadTracker = () =>
   (loading ??= store
     .get<Tracker>("tracker")
     .then((s) => {
-      if (s) setTracker(() => ({ ...s, history: trimHistory(s.history ?? []) }));
+      if (s)
+        setTracker(() => ({ ...s, history: trimHistory(s.history ?? []) }));
     })
     .catch((e) => {
       error(String(e));
@@ -160,6 +173,7 @@ export const resetTracker = () => {
     s.prevZone = "";
     s.history = [];
     s.flags = {};
+    s.guideProgress = 0;
   });
 
   store.delete("tracker");

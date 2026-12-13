@@ -1,29 +1,28 @@
 import { createEffect, createSignal, For, onSettled, Show } from "solid-js";
 import { WidgetBase } from "../WidgetBase";
-import {
-  initTracker,
-  removeFlag,
-  setFlag,
-  stopTracker,
-  tracker,
-} from "./utils/Tracker";
-import {
-  content,
-  initQuoteTracker,
-  isTaskDone,
-  stopQuoteTracker,
-} from "./utils/Content";
-import { loadTowns, towns } from "./utils/Towns";
-import { loadGuide, saveGuide } from "./utils/Guide";
+import { initTracker, stopTracker, tracker } from "./utils/Tracker";
 import { initCharacterTracker, stopCharacterTracker } from "./utils/Character";
-import { ZoneEditor, ZoneEditorSettings } from "./ZoneEditor";
 import { GuideControls } from "./GuideControls";
 import { guideFade, guideFadeSeconds, guideHidden } from "./utils/Fade";
+import {
+  actOf,
+  findArea,
+  lineVisible,
+  parseLine,
+  showBullets,
+} from "./utils/ExileGuide";
+import {
+  areas,
+  guideLines,
+  guideOptions,
+  guidePage,
+  hints,
+  initGuide,
+} from "./utils/GuideState";
 import { getCurrentWindow } from "@tauri-apps/api/window";
 import { error } from "@tauri-apps/plugin-log";
 import { dev, RTL } from "../Settings/SettingsState";
 import { createPersistedSignal } from "@/lib/PersistedSignal";
-import DOMPurify from "dompurify";
 import { passthrough } from "@/lib/Passthrough";
 
 export const [showZone, setShowZone, hydrateZone] = createPersistedSignal(
@@ -32,17 +31,63 @@ export const [showZone, setShowZone, hydrateZone] = createPersistedSignal(
   true,
 );
 
-export const safeHtml = (html: string) =>
-  DOMPurify.sanitize(html, {
-    ALLOWED_TAGS: ["span", "b", "i", "em", "strong", "br"],
-    ALLOWED_ATTR: ["class"],
-  });
+/** Exile UI's act-tracker icons (img/GUI/leveling tracker, MIT). */
+const ICONS = import.meta.glob<string>("@/assets/exile-ui/icons/*.png", {
+  eager: true,
+  query: "?url",
+  import: "default",
+});
+const icon = (name: string) =>
+  ICONS[`/src/assets/exile-ui/icons/${name}.png`] ?? "";
+
+function GuideLine(props: { line: string; bullets: boolean }) {
+  const parsed = () =>
+    parseLine(props.line, {
+      areas,
+      currentAct: actOf(areas, tracker.zone),
+      hints,
+    });
+  return (
+    <div
+      class={[
+        "flex items-center whitespace-pre",
+        { "text-[0.85em]": parsed().hint, "flex-row-reverse": RTL() },
+      ]}
+    >
+      <Show when={props.bullets}>
+        <Show
+          when={!parsed().hint}
+          fallback={<span class="inline-block w-[0.6em]" />}
+        >
+          <img
+            class="h-[1.1em] w-auto"
+            src={icon(parsed().optional ? "bullet_plus" : "bullet_diamond")}
+            alt=""
+          />
+        </Show>
+      </Show>
+      <For each={parsed().parts}>
+        {(part) =>
+          part.kind === "img" ? (
+            <img
+              class="mx-[0.2em] h-[1.1em] w-auto"
+              src={icon(part.name)}
+              alt={part.name}
+            />
+          ) : (
+            <span style={{ color: part.color }}>{part.text}</span>
+          )
+        }
+      </For>
+    </div>
+  );
+}
 
 export function Zone() {
   // Exile UI's fade: restart the timer whenever the guide changes.
   const [faded, setFaded] = createSignal(false);
   createEffect(
-    () => [tracker.zone, content(), guideFade(), guideFadeSeconds()] as const,
+    () => [tracker.zone, guidePage(), guideFade(), guideFadeSeconds()] as const,
     ([, , fade, seconds]) => {
       setFaded(false);
       if (!fade) return;
@@ -50,28 +95,27 @@ export function Zone() {
       return () => clearTimeout(timer);
     },
   );
-  const onLoad = () => {
-    loadTowns();
-    loadGuide();
 
-    initTracker();
-    initCharacterTracker();
-    initQuoteTracker();
+  const visible = () => {
+    const lines = guideLines();
+    return lines
+      .map((_, i) => i)
+      .filter((i) => lineVisible(lines, i, guideOptions()));
   };
+  const bullets = () => showBullets(guideLines(), visible());
 
   const cleanUp = async () => {
-    await saveGuide();
     await stopTracker();
     await stopCharacterTracker();
-
-    stopQuoteTracker();
   };
 
   onSettled(() => {
     let disposed = false;
     let unlisten: (() => void) | undefined;
 
-    onLoad();
+    initTracker();
+    initCharacterTracker();
+    initGuide();
 
     getCurrentWindow()
       .onCloseRequested(async () => await cleanUp())
@@ -89,7 +133,7 @@ export function Zone() {
   });
 
   return (
-    <Show when={towns[tracker.zone] || dev()}>
+    <Show when={findArea(areas, tracker.zone) || dev()}>
       <WidgetBase
         name="zone"
         anchor="bottom-center"
@@ -101,81 +145,12 @@ export function Zone() {
         })}
         defaultPos={{ x: 20, y: 170 }}
         defaultWidth={450}
-        extraPanel
-        extraChildren={<ZoneEditor />}
         id="zone"
         below={<GuideControls />}
       >
-        <Show when={dev()}>
-          <ZoneEditorSettings />
-        </Show>
-
-        <div
-          id="zone-tasks"
-          class="ex-row px-3 py-1 space-y-0.5 text-shadow-lg"
-        >
-          <For each={content().tasks} keyed={(task) => task.text}>
-            {(task, i) => {
-              const done = () => isTaskDone(task());
-              const isLast = () => content().tasks.length - 1 === i();
-
-              return (
-                <div
-                  class={[
-                    "flex items-center justify-between gap-2",
-                    { "flex-row-reverse": RTL() },
-                    { hidden: done() && passthrough() },
-                  ]}
-                >
-                  <div
-                    class={[
-                      "flex items-center gap-2",
-                      { "flex-row-reverse": RTL() },
-                    ]}
-                  >
-                    <Show
-                      when={
-                        !passthrough() &&
-                        !task().show &&
-                        !task().condition &&
-                        !isLast()
-                      }
-                    >
-                      <input
-                        type="checkbox"
-                        checked={done()}
-                        class="checkbox checkbox-xs"
-                        onChange={() => {
-                          if (!done()) {
-                            setFlag(task().text);
-                          }
-                          if (done()) {
-                            removeFlag(task().text);
-                          }
-                        }}
-                      />
-                    </Show>
-                    <span class="text-[0.6em]" aria-hidden="true">
-                      ◆
-                    </span>
-                    <div
-                      class={[{ "line-through opacity-60": done() }]}
-                      // oxlint-disable-next-line solid/no-innerhtml -- sanitized by safeHtml (DOMPurify)
-                      innerHTML={safeHtml(task().text)}
-                    />
-                  </div>
-                  <div
-                    class={[
-                      "select-none ml-5 text-[0.8em] flex flex-col",
-                      { "line-through opacity-60": done() },
-                      RTL() ? "text-left" : "text-right",
-                    ]}
-                    // oxlint-disable-next-line solid/no-innerhtml -- sanitized by safeHtml (DOMPurify)
-                    innerHTML={safeHtml(task().reward ?? "")}
-                  />
-                </div>
-              );
-            }}
+        <div id="zone-tasks" class="ex-row px-3 py-1 text-shadow-lg">
+          <For each={visible()}>
+            {(i) => <GuideLine line={guideLines()[i]} bullets={bullets()} />}
           </For>
         </div>
       </WidgetBase>

@@ -47,3 +47,80 @@ test("optional steps and their hints follow the setting", () => {
   expect(lineVisible(lines, 1, on)).toBe(true);
   expect(lineVisible(lines, 3, off)).toBe(true);
 });
+
+import areasJson from "@/assets/exile-ui/areas-2.json";
+import hintsJson from "@/assets/exile-ui/hints-2.json";
+import {
+  actOf,
+  buildAreas,
+  parseLine,
+  recommendationText,
+  type RawArea,
+} from "@/components/Zone/utils/ExileGuide";
+
+const areas = buildAreas(areasJson as RawArea[][]);
+const ctx = (currentAct: number) => ({ areas, currentAct, hints: hintsJson });
+const words = (line: string, act = 1) =>
+  parseLine(line, ctx(act)).parts.map((p) =>
+    p.kind === "img" ? `[${p.name}]` : `${p.text}{${p.color}}`,
+  );
+
+test("area ids become names, with the act when it is another act", () => {
+  expect(actOf(areas, "G1_town")).toBe(1);
+  expect(actOf(areas, "g3_town")).toBe(3);
+  expect(words("enter areaidg1_town ;; clearfell encampment")).toEqual([
+    "enter {white}",
+    "clearfell encamp.{#fec076}",
+  ]);
+  expect(words("enter areaidg1_town ;; clearfell encampment", 2)).toEqual([
+    "enter {white}",
+    "a1 | clearfell encamp.{#fec076}",
+  ]);
+});
+
+test("the word after kill is a boss", () => {
+  expect(words("kill the_bloated_miller")).toEqual([
+    "kill {white}",
+    "the bloated miller{#ff8111}",
+  ]);
+  expect(words("kill (img:checkpoint) beira")).toEqual([
+    "kill{white}",
+    "[checkpoint]",
+    "beira{#ff8111}",
+  ]);
+});
+
+test("quests, quest items, colours and icons", () => {
+  expect(words("(img:quest_2) una: (quest:hooded_one)")).toEqual([
+    "[quest_2]",
+    "una{white}",
+    ": {white}",
+    "hooded one{lime}",
+  ]);
+  expect(
+    words("(hint)__ (color:aqua)spear-lines point to bone passage").slice(0, 2),
+  ).toEqual(["   {white}", "spear-lines {aqua}"]);
+  expect(words("<guide_is_ready_for_1.0_>")).toEqual([
+    "guide is ready for 1.0 {#ffdb1f}",
+  ]);
+});
+
+test("optional and hint lines are marked", () => {
+  const l = parseLine(
+    "optional: (img:skill2) arena:devourer in areaidg1_3",
+    ctx(1),
+  );
+  expect(l.optional).toBe(true);
+  expect(l.parts[1]).toEqual({
+    kind: "text",
+    text: "devourer ",
+    color: "#ff8111",
+  });
+  expect(
+    parseLine("(hint)__ usually (img:0) end of the zone", ctx(1)).hint,
+  ).toBe(true);
+});
+
+test("level recommendation puts the level in the middle", () => {
+  expect(recommendationText("2 | 4", 3)).toBe("2 | 3 | 4");
+});
