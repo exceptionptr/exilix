@@ -15,7 +15,8 @@ export interface SearchString {
 
 /** Exile UI's "universal search-strings": a name and the search text. */
 export const [searchStrings, setSearchStrings, hydrateSearchStringList] =
-  createPersistedSignal<SearchString[]>("searchStrings", [], []);
+  // Not "searchStrings": that key holds the hotkey (Shortcut.ts).
+  createPersistedSignal<SearchString[]>("searchStringList", [], []);
 
 export type Point = { x: number; y: number };
 export const [menuAt, setMenuAt] = createSignal<Point>();

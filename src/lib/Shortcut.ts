@@ -130,10 +130,12 @@ export const createShortcut = (
     if (count > 0) return;
 
     (async () => {
-      const saved = await store.get<string>(name);
+      // Only a key combination counts; anything else saved under this name
+      // (an older build's data) falls back to the default.
+      const saved = await store.get<unknown>(name);
       await registerShortcut(
         name,
-        saved ?? shortcut,
+        typeof saved === "string" && saved ? saved : shortcut,
         global,
         action,
         true,
