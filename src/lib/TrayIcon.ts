@@ -22,6 +22,8 @@ import { setShowPrice } from "@/components/Price/Price";
 import { setShowInventory } from "@/components/Inventory/Inventory";
 import { resetSession } from "@/components/Sessions/SessionsState";
 
+const TRAY_ID = "waystone";
+
 export async function trayIcon() {
   try {
     const sep = await PredefinedMenuItem.new({ item: "Separator" });
@@ -166,6 +168,7 @@ export async function trayIcon() {
     });
 
     const options = {
+      id: TRAY_ID,
       menu,
       menuOnLeftClick: true,
       icon: (await defaultWindowIcon()) ?? undefined,
@@ -175,6 +178,8 @@ export async function trayIcon() {
       },
     };
 
+    // A reloaded page would otherwise add a second icon next to the first.
+    await TrayIcon.removeById(TRAY_ID).catch(() => {});
     await TrayIcon.new(options);
   } catch (e) {
     error(`failed to initiate tray icon: ${e}`);
