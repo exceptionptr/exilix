@@ -20,7 +20,6 @@ import { setShowZone } from "@/components/Zone/Zone";
 import { setShowLayout } from "@/components/Layout/Layout";
 import { setShowPrice } from "@/components/Price/Price";
 import { setShowInventory } from "@/components/Inventory/Inventory";
-import { updateCheck } from "@/components/Updater";
 import { resetSession } from "@/components/Sessions/SessionsState";
 
 export async function trayIcon() {
@@ -149,13 +148,6 @@ export async function trayIcon() {
         sep,
         dataSubmenu,
         sep,
-        {
-          id: "update-check",
-          text: "Check for Updates",
-          action: () => {
-            void updateCheck();
-          },
-        },
         {
           id: "quit",
           text: "Quit",

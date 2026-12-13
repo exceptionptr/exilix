@@ -1,7 +1,13 @@
-# Qutm
+# Waystone
 
-A transparent, always-on-top Path of Exile 2 overlay. Linux is the main target;
-Windows and macOS are also shipped.
+A Linux replacement for Exile UI for Path of Exile 2: the same PoE2 features,
+with the same look and feel. It started from Qutm's code (still branded Qutm
+in places until the rename, ADR 0001 D2) and is now an independent app.
+Linux (KDE Plasma Wayland) is the main target.
+
+Product and platform decisions are in `docs/decisions/`. Read
+`docs/decisions/0001-product-and-platform-decisions.md` before starting a
+feature. The audit and backlog are in `docs/audit/`.
 
 ## Stack (check before writing code)
 
@@ -85,10 +91,17 @@ Import from `src/` with the `@/` alias.
 
 ## Boundaries
 
-- **Game safety:** never read game memory, inject into the game, or add new
-  input automation. Ask before touching `enigo` code.
+- **Game safety:** never read game memory or inject into the game.
+  Synthetic input is allowed only as ADR 0001 E3 says: one user keypress
+  produces at most one in-game action, and only one of these: copy item,
+  fill the in-game search box, send one chat command, or fill a text field
+  the user is editing. Each such feature is off by default. Never automate
+  movement, skills, flasks, item clicks or trade confirmation, and never use
+  timers, loops or repeats. Screen capture happens only on a user keypress
+  (E4).
 - Ask before adding dependencies, widening capabilities, or changing the
-  updater, signing or release workflow.
+  signing or release workflow. The updater was removed on purpose: do not
+  add it back without asking.
 - Do not break saved user data (store keys, guide and layout import formats)
   without a migration.
 - Version: edit `package.json` only. `scripts/sync-version.js` updates

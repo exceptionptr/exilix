@@ -11,7 +11,6 @@ import { hydrateZone } from "@/components/Zone/Zone";
 import { hydrateLayout } from "@/components/Layout/Layout";
 import { hydratePrice } from "@/components/Price/Price";
 import { hydrateInventory } from "@/components/Inventory/Inventory";
-import { hydrateUpdate } from "@/components/Updater";
 import { hydrateSession } from "@/components/Sessions/Sessions";
 
 export function createPersistedSignal<T>(key: string, initial: T, def: T) {
@@ -38,7 +37,6 @@ export const HydratePersistedSignals = async () => {
     hydrateDev(),
     hydrateLeague(),
     hydrateAutoWidgetWidth(),
-    hydrateUpdate(),
     hydrateZone(),
     hydrateLayout(),
     hydratePrice(),

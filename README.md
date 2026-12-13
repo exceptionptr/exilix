@@ -23,7 +23,7 @@ Qutm is built to be **simple and lightweight**, with **Linux & Windows as a main
 - **Price check** - hover an item and get its price, with filters and a link to open the trade search
 - **Inventory scan (Beta)** - add items to a virtual inventory and see the top 10 most expensive items
 - **Guided tours** - built-in walkthroughs for each widget
-- **Auto-updates** and minimal performance impact
+- Minimal performance impact
 
 ## Default shortcuts
 

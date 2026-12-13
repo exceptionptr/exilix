@@ -11,7 +11,6 @@ import { setShowLayout, showLayout } from "../Layout/Layout";
 import { setShowInventory, showInventory } from "../Inventory/Inventory";
 import { setShowPrice, showPrice } from "../Price/Price";
 import { JSX } from "@solidjs/web/jsx-runtime";
-import { autoUpdate, setAutoUpdate } from "../Updater";
 import { WidgetToggle } from "./WidgetToggle";
 import { enablePassthrough } from "@/lib/Passthrough";
 import { clearInventory } from "../Inventory/InventoryState";
@@ -307,12 +306,6 @@ function GeneralSettings() {
             description="Enable additional debugging options"
             checked={dev()}
             onChange={setDev}
-          />
-          <WidgetToggle
-            label="Auto-Update"
-            description="Install updates automatically"
-            show={autoUpdate}
-            setShow={setAutoUpdate}
           />
         </Card>
       </div>

@@ -10,7 +10,6 @@ import { createShortcut } from "./lib/Shortcut";
 import { trayIcon } from "./lib/TrayIcon";
 import { initFileWatch } from "./lib/File";
 import { Guard } from "./components/Guard";
-import { Updater } from "./components/Updater";
 import {
   initShowOverlay,
   showOverlay,
@@ -122,8 +121,6 @@ function App() {
           }}
         />
       </Show>
-
-      <Updater />
 
       <Guard name="SetupFlow" show={showSetup()}>
         <SetupFlow />
