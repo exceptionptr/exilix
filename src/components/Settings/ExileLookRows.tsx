@@ -1,5 +1,6 @@
 import {
   expbarOffset,
+  FONT_OFFSET_RANGE,
   fontOffset,
   setExpbarOffset,
   setFontOffset,
@@ -9,32 +10,22 @@ import {
 export function ExileLookRows() {
   return (
     <>
-      <div class="flex items-center justify-between">
-        <div class="flex flex-col">
+      <div class="flex flex-col gap-1">
+        <div class="flex items-baseline justify-between">
           <span class="text-sm font-medium">Text size</span>
-          <span class="text-xs text-base-content/50">
-            Points added to the size for your screen height
-          </span>
-        </div>
-        <div class="join">
-          <button
-            type="button"
-            class="btn btn-xs join-item"
-            onClick={() => setFontOffset(fontOffset() - 1)}
-          >
-            −
-          </button>
-          <span class="btn btn-xs join-item pointer-events-none tabular-nums">
+          <span class="text-xs tabular-nums opacity-60">
             {fontOffset() > 0 ? `+${fontOffset()}` : fontOffset()}
           </span>
-          <button
-            type="button"
-            class="btn btn-xs join-item"
-            onClick={() => setFontOffset(fontOffset() + 1)}
-          >
-            +
-          </button>
         </div>
+        <input
+          type="range"
+          min={FONT_OFFSET_RANGE.min}
+          max={FONT_OFFSET_RANGE.max}
+          step="1"
+          value={fontOffset()}
+          class="range range-xs w-full"
+          onInput={(e) => setFontOffset(Number(e.currentTarget.value))}
+        />
       </div>
 
       <div class="flex flex-col gap-1">

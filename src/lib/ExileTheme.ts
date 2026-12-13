@@ -1,6 +1,7 @@
 // Exile UI's look: themes, font and font size (docs/audit/exile-ui-parity.md
 // §3). Values come from Exile UI's source: `Exile UI.ahk:583-590` for the
 // theme colors and `data/Resolutions.ini` for the font sizes.
+import { store } from "./Store";
 import { createPersistedSignal } from "./PersistedSignal";
 
 export const EXILE_THEMES = {
@@ -29,9 +30,35 @@ export const fontSizeForHeight = (height: number) =>
 export const [exileTheme, setExileTheme, hydrateExileTheme] =
   createPersistedSignal<ExileThemeName>("exileTheme", "gray", "gray");
 
-/** Points added to the resolution's font size (Exile UI's font +/-). */
-export const [fontOffset, setFontOffset, hydrateFontOffset] =
-  createPersistedSignal("exileFontOffset", 0, 0);
+/**
+ * Waystone's default text is this many points smaller than Exile UI's size
+ * for the screen height, which reads too large in the overlay.
+ */
+export const BASE_FONT_OFFSET = -3;
+
+/** Text size steps around the default (Exile UI's font +/-). */
+export const FONT_OFFSET_RANGE = { min: -4, max: 8 } as const;
+
+/** Points added to the default text size. */
+export const [fontOffset, setFontOffset, hydrateTextSize] =
+  createPersistedSignal("exileTextSize", 0, 0);
+
+const OLD_FONT_OFFSET_KEY = "exileFontOffset";
+
+/**
+ * Loads the text size. The older key counted from Exile UI's size, so its
+ * value moves by `-BASE_FONT_OFFSET` to keep the same size on screen.
+ */
+export const hydrateFontOffset = async () => {
+  const old = await store.get<number>(OLD_FONT_OFFSET_KEY);
+  if (typeof old === "number") {
+    await setFontOffset(old - BASE_FONT_OFFSET);
+    await store.delete(OLD_FONT_OFFSET_KEY);
+    await store.save();
+    return;
+  }
+  await hydrateTextSize();
+};
 
 /**
  * Gap between the bottom edge and the bottom-anchored guide, in percent of
@@ -55,6 +82,6 @@ export const applyExileTheme = (
   root.style.setProperty("--ex-expbar-offset", `${expbar}vh`);
   root.style.setProperty(
     "--ex-font-size",
-    `${fontSizeForHeight(height) + offset}pt`,
+    `${fontSizeForHeight(height) + BASE_FONT_OFFSET + offset}pt`,
   );
 };
