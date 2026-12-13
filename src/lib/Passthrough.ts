@@ -9,16 +9,19 @@ const enablePassthrough = () => {
   appWindow.setIgnoreCursorEvents(true);
 };
 
+// The overlay starts without keyboard focus (tauri.conf.json `focus: false`)
+// and only takes it when the user makes it interactive, so starting the app
+// never pulls focus away from the game or the desktop.
 const disablePassthrough = () => {
   setPassthrough(false);
   appWindow.setIgnoreCursorEvents(false);
+  void appWindow.setFocus();
 };
 
-const togglePassthrough = () =>
-  setPassthrough((s) => {
-    appWindow.setIgnoreCursorEvents(!s);
-    return !s;
-  });
+const togglePassthrough = () => {
+  if (passthrough()) disablePassthrough();
+  else enablePassthrough();
+};
 
 export {
   passthrough,
