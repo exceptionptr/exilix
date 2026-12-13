@@ -1,4 +1,5 @@
 // Uses the real file names of Exile UI's PoE2 layouts (src/assets/exile-ui/zones-2).
+import { digitShortcuts } from "@/components/ActDecoder/digitKeys";
 import { expect, test } from "bun:test";
 import { readdirSync } from "node:fs";
 import { join } from "node:path";
@@ -63,4 +64,13 @@ test("rotate and flip like Exile UI", () => {
   expect(transformOf([90, "h"])).toBe("scaleX(-1) rotate(90deg)");
   expect(canRotate("G1_2", "1")).toBe(false);
   expect(canRotate("g1_13_1", "1")).toBe(true);
+});
+
+test("number keys use the act-decoder hotkey's modifiers, main-row digits", () => {
+  const keys = digitShortcuts("Control+Tab");
+  expect(keys[0]).toBe("Control+Digit0");
+  expect(keys[9]).toBe("Control+Digit9");
+  expect(digitShortcuts("Control+Shift+Tab")[2]).toBe("Control+Shift+Digit2");
+  // A hotkey without modifiers keeps the bare digits (flasks) for the game.
+  expect(digitShortcuts("F3")[1]).toBe("Control+Digit1");
 });

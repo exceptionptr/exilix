@@ -475,7 +475,7 @@ function ActDecoderPage() {
         <Section title="hotkey">
           <ShortcutRecorder
             name="actDecoder"
-            description="show or hide the layouts (exile ui: hold tab)"
+            description="show or hide the layouts. while shown, its modifiers with 1-9 pick a layout and with 0 reset the zone (ctrl+2, ctrl+0)"
           />
         </Section>
       </Show>

@@ -55,7 +55,11 @@ Copied files keep that notice in `src/assets/exile-ui/LICENSE.md`;
   or none, so narrowing down, rotating and flipping happen in edit mode,
   where the images stay up. Choices last for the session, as in Exile UI.
   Not ported: the alignment toggle, dragging, mouse-wheel resizing (a size
-  slider in settings instead), number keys and the Alt lock.
+  slider in settings instead) and the Alt lock. Number keys: while the
+  layouts are shown, the hotkey's modifiers with 1-9 pick a layout and with
+  0 reset the zone (Ctrl+2, Ctrl+0), so choosing needs no edit mode and the
+  game keeps focus (owner, 2026-12-13). They are registered only while the
+  layouts are shown.
 
 - Map-info: the item-info hotkey over a waystone opens the panel, as
   Exile UI's omni-key does. Exile UI ranks mods with number keys while
