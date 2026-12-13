@@ -8,28 +8,28 @@
   prefersdark: false;
   color-scheme: "dark";
   --color-base-100: transparent;
-  --color-base-200: oklch(14% 0.012 280);
-  --color-base-300: oklch(27% 0.025 280);
-  --color-base-content: oklch(94% 0.012 280);
-  --color-primary: oklch(79% 0.11 280);
-  --color-primary-content: oklch(20% 0.05 280);
-  --color-secondary: oklch(80% 0.09 330);
-  --color-secondary-content: oklch(21% 0.04 330);
-  --color-accent: oklch(85% 0.09 185);
-  --color-accent-content: oklch(21% 0.04 185);
-  --color-neutral: oklch(30% 0.02 280);
-  --color-neutral-content: oklch(92% 0.012 280);
+  --color-base-200: oklch(14% 0 0);
+  --color-base-300: oklch(27% 0 0);
+  --color-base-content: oklch(95% 0 0);
+  --color-primary: #d4af37;
+  --color-primary-content: #000;
+  --color-secondary: oklch(80% 0 0);
+  --color-secondary-content: #000;
+  --color-accent: #d4af37;
+  --color-accent-content: #000;
+  --color-neutral: oklch(30% 0 0);
+  --color-neutral-content: oklch(95% 0 0);
   --color-info: oklch(82% 0.09 235);
   --color-info-content: oklch(22% 0.04 235);
-  --color-success: oklch(83% 0.11 155);
-  --color-success-content: oklch(22% 0.05 155);
+  --color-success: #d4af37;
+  --color-success-content: #000;
   --color-warning: oklch(87% 0.11 90);
   --color-warning-content: oklch(25% 0.05 85);
   --color-error: oklch(76% 0.13 15);
   --color-error-content: oklch(22% 0.05 15);
-  --radius-selector: 9999px;
-  --radius-field: 0.75rem;
-  --radius-box: 1.25rem;
+  --radius-selector: 0.25rem;
+  --radius-field: 0.125rem;
+  --radius-box: 0.25rem;
   --size-selector: 0.25rem;
   --size-field: 0.25rem;
   --border: 1px;
@@ -61,7 +61,6 @@
 @theme inline {
   --color-ex-button: var(--ex-button);
   --color-ex-fill: var(--ex-fill);
-  --color-ex-enabled: #00ff00;
   /* Hover and selection. */
   --color-ex-gold: #d4af37;
   --font-ex: "Fontin SmallCaps", "Fontin-SmallCaps", "Waystone SC", serif;
@@ -154,7 +153,7 @@
     cursor: pointer;
   }
   .ex-check:checked {
-    background-color: var(--color-ex-enabled);
+    background-color: var(--color-ex-gold);
     box-shadow: inset 0 0 0 2px #000;
   }
   .ex-check:hover,

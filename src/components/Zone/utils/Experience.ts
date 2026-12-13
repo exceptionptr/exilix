@@ -1,8 +1,9 @@
 // Experience for the guide's control row: a port of Exile UI's PoE2
 // `Leveltracker_Experience(..., safe := 1, "act-tracker")` and the color
-// choice in `Leveltracker_Progress` (modules/leveling tracker.ahk).
+// choice in `Leveltracker_Progress` (modules/leveling tracker.ahk), with
+// Waystone's gold where Exile UI uses lime.
 
-export type ExperienceColor = "lime" | "orange" | "fuchsia";
+export type ExperienceColor = "gold" | "orange" | "fuchsia";
 
 export interface Experience {
   /** Experience multiplier in percent, rounded. */
@@ -47,7 +48,7 @@ export const experience = (
     return {
       percent,
       text: `${Math.max(min, 1)} | ${area} | ${max}`,
-      color: percent === 100 ? "lime" : "orange",
+      color: percent === 100 ? "gold" : "orange",
     };
   }
 
@@ -57,6 +58,6 @@ export const experience = (
   return {
     percent,
     text: `${percent}% (${sign}${diff})`,
-    color: percent === 100 ? "lime" : behind ? "fuchsia" : "orange",
+    color: percent === 100 ? "gold" : behind ? "fuchsia" : "orange",
   };
 };

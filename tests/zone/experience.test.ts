@@ -7,12 +7,12 @@ test("no character level, no row", () => {
   expect(experience(0, 15, "G1_2")).toBeUndefined();
 });
 
-test("inside the safe range shows min | area | max in lime", () => {
+test("inside the safe range shows min | area | max in gold", () => {
   // level 15: safezone 3, range 15..18
   expect(experience(15, 16, "G1_2")).toEqual({
     percent: 100,
     text: "15 | 16 | 18",
-    color: "lime",
+    color: "gold",
   });
 });
 
