@@ -31,7 +31,14 @@ import {
   textSlider,
 } from "./SettingsState";
 import { resetTracker } from "../Zone/utils/Tracker";
-import { resetLayoutZone } from "../Layout/LayoutState";
+import {
+  exportLayouts,
+  importLayouts,
+  resetLayoutZone,
+} from "../Layout/LayoutState";
+import { exportGuide, importGuide } from "../Zone/utils/Guide";
+import { store } from "@/lib/Store";
+import { relaunch } from "@tauri-apps/plugin-process";
 import { resetSession } from "../Sessions/SessionsState";
 import {
   fmtDuration,
@@ -291,6 +298,7 @@ function GeneralSettings() {
             onChange={setDev}
           />
         </Card>
+        <DataCard />
       </div>
       <div class="col-span-2 flex flex-col gap-4">
         <Show when={offerKwin()}>
@@ -377,6 +385,59 @@ function WidgetsSettings() {
       </div>
       <HelpAndTutorialsCard />
     </div>
+  );
+}
+
+/** Guide and layout export/import, and the factory reset (were in the tray). */
+function DataCard() {
+  const [confirmReset, setConfirmReset] = createSignal(false);
+  return (
+    <Card title="Data">
+      <div class="grid grid-cols-2 gap-2">
+        <button class="btn btn-soft btn-sm" onClick={() => exportGuide()}>
+          Export guide
+        </button>
+        <button class="btn btn-soft btn-sm" onClick={() => importGuide()}>
+          Import guide
+        </button>
+        <button class="btn btn-soft btn-sm" onClick={() => exportLayouts()}>
+          Export layouts
+        </button>
+        <button class="btn btn-soft btn-sm" onClick={() => importLayouts()}>
+          Import layouts
+        </button>
+      </div>
+      <Show
+        when={confirmReset()}
+        fallback={
+          <button
+            class="btn btn-soft btn-error btn-sm"
+            onClick={() => setConfirmReset(true)}
+          >
+            Factory reset all data…
+          </button>
+        }
+      >
+        <div class="flex items-center gap-2">
+          <span class="text-sm">Erase all data and restart?</span>
+          <button
+            class="btn btn-error btn-sm"
+            onClick={async () => {
+              store.clear();
+              await relaunch();
+            }}
+          >
+            Erase
+          </button>
+          <button
+            class="btn btn-ghost btn-sm"
+            onClick={() => setConfirmReset(false)}
+          >
+            Cancel
+          </button>
+        </div>
+      </Show>
+    </Card>
   );
 }
 
