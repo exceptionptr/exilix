@@ -257,11 +257,22 @@ export function WidgetBase(props: {
         </div>
 
         <Show when={!passthrough() && props.transparencySlider}>
-          <TransparencySlider
-            value={transparency()}
-            onInput={(v) => updateTransparency(v)}
-            onChange={(v) => save("Transparency", v)}
-          />
+          <div
+            class={
+              // An anchored widget keeps its place in edit mode: the slider
+              // floats above it instead of adding a row that pushes it up.
+              props.anchor
+                ? "ex-panel absolute bottom-full left-0 mb-1 bg-black/80"
+                : undefined
+            }
+          >
+            <TransparencySlider
+              value={transparency()}
+              onInput={(v) => updateTransparency(v)}
+              onChange={(v) => save("Transparency", v)}
+              floating={!!props.anchor}
+            />
+          </div>
         </Show>
       </div>
 
@@ -295,11 +306,12 @@ function TransparencySlider(props: {
   value: number;
   onInput: (v: number) => void;
   onChange: (v: number) => void;
+  floating?: boolean;
 }) {
   return (
     <div
       id="widget-transparency"
-      class="flex gap-0.5 border-t border-ex-button"
+      class={["flex gap-0.5", { "border-t border-ex-button": !props.floating }]}
     >
       <div class="flex items-center gap-2 px-5 py-3 w-65 justify-end">
         <svg
