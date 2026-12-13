@@ -104,11 +104,8 @@ export function Zone() {
         extraPanel
         extraChildren={<ZoneEditor />}
         id="zone"
+        below={<GuideControls />}
       >
-        <div class={["ex-row px-3 py-1 text-shadow-lg", { "text-end": RTL() }]}>
-          {`${towns[tracker.zone]} - Zone Level: ${tracker.zoneLevel}`}
-        </div>
-
         <Show when={dev()}>
           <ZoneEditorSettings />
         </Show>
@@ -158,6 +155,9 @@ export function Zone() {
                         }}
                       />
                     </Show>
+                    <span class="text-[0.6em]" aria-hidden="true">
+                      ◆
+                    </span>
                     <div
                       class={[{ "line-through opacity-60": done() }]}
                       // oxlint-disable-next-line solid/no-innerhtml -- sanitized by safeHtml (DOMPurify)
@@ -178,8 +178,6 @@ export function Zone() {
             }}
           </For>
         </div>
-
-        <GuideControls />
       </WidgetBase>
     </Show>
   );

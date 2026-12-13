@@ -9,31 +9,28 @@ export const [showItemInfo, setShowItemInfo, hydrateItemInfo] =
   createPersistedSignal("showItemInfo", false, false);
 
 export const [itemInfo, setItemInfo] = createSignal<ItemInfo>();
-let shownCopy: string | undefined;
 
 export const hideItemInfo = () => {
-  shownCopy = undefined;
   setItemInfo(undefined);
 };
 
 /**
- * One keypress: one advanced copy (Ctrl+Alt+C), then show the item. Pressing
- * it again on the same item hides the tooltip (Exile UI's "toggle" mode).
+ * One keypress: one advanced copy (Ctrl+Alt+C), then show the item. While a
+ * tooltip is open, the key only closes it and sends nothing to the game.
  */
 export const scanItemInfo = async () => {
+  if (itemInfo()) {
+    hideItemInfo();
+    return;
+  }
   try {
     const copy = await invoke<string>("os_copy", { advanced: true });
-    if (copy === shownCopy) {
-      hideItemInfo();
-      return;
-    }
     const item = parseAdvancedItem(copy);
     if (!item) {
       info("item-info: clipboard is not an item");
       hideItemInfo();
       return;
     }
-    shownCopy = copy;
     setItemInfo(() => item);
   } catch (e) {
     error(`item-info: ${e}`);

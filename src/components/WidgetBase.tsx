@@ -25,6 +25,8 @@ export function WidgetBase(props: {
   anchor?: "bottom-center";
   /** Hides the widget without unmounting it (Exile UI's fade). */
   hidden?: boolean;
+  /** Shown under the panel, centered (the act-tracker's control box). */
+  below?: JSX.Element;
 }) {
   const [pos, setPos] = createSignal<Pos>(untrack(() => props.defaultPos));
   const [width, setWidth] = createSignal(untrack(() => props.defaultWidth));
@@ -159,55 +161,26 @@ export function WidgetBase(props: {
           : { left: `${pos().x}px`, top: `${pos().y}px` }
       }
     >
-      <div
-        id={props.id}
-        class="ex-panel relative min-w-0 h-auto"
-        style={{
-          width:
-            !autoWidgetWidth() && !props.anchor ? `${width()}px` : undefined,
-          "max-width": props.anchor ? "50vw" : undefined,
-        }}
-      >
-        <Show when={!passthrough() && !props.anchor}>
-          <div
-            id="widget-move"
-            class="relative cursor-move h-5 -mb-5 z-10 select-none text-base-100 hover:text-base-content/40 flex items-center justify-center"
-            onPointerDown={onStart}
-            onPointerMove={onMove}
-            onPointerUp={onEnd}
-            onPointerCancel={onEnd}
-          >
-            <svg
-              xmlns="http://www.w3.org/2000/svg"
-              width="16"
-              height="16"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              stroke-width="2"
-              stroke-linecap="round"
-              stroke-linejoin="round"
-              class="h-5 w-5"
-            >
-              <circle cx="12" cy="9" r="1" />
-              <circle cx="19" cy="9" r="1" />
-              <circle cx="5" cy="9" r="1" />
-              <circle cx="12" cy="15" r="1" />
-              <circle cx="19" cy="15" r="1" />
-              <circle cx="5" cy="15" r="1" />
-            </svg>
-          </div>
-
-          <Show when={!autoWidgetWidth()}>
+      <div class="flex min-w-0 flex-col items-center">
+        <div
+          id={props.id}
+          class="ex-panel relative min-w-0 h-auto"
+          style={{
+            width:
+              !autoWidgetWidth() && !props.anchor ? `${width()}px` : undefined,
+            "max-width": props.anchor ? "50vw" : undefined,
+          }}
+        >
+          <Show when={!passthrough() && !props.anchor}>
             <div
-              onPointerDown={onResizeStart}
-              onPointerMove={onResizeMove}
-              onPointerUp={onResizeEnd}
-              onPointerCancel={onResizeEnd}
-              class="absolute right-0 top-0 h-full cursor-ew-resize z-10 select-none text-base-100 hover:text-base-content/40 flex items-center justify-center"
+              id="widget-move"
+              class="relative cursor-move h-5 -mb-5 z-10 select-none text-base-100 hover:text-base-content/40 flex items-center justify-center"
+              onPointerDown={onStart}
+              onPointerMove={onMove}
+              onPointerUp={onEnd}
+              onPointerCancel={onEnd}
             >
               <svg
-                id="widget-resize-width"
                 xmlns="http://www.w3.org/2000/svg"
                 width="16"
                 height="16"
@@ -217,24 +190,56 @@ export function WidgetBase(props: {
                 stroke-width="2"
                 stroke-linecap="round"
                 stroke-linejoin="round"
-                class="lucide lucide-ellipsis-vertical preview-icon"
+                class="h-5 w-5"
               >
-                <circle cx="12" cy="12" r="1" />
-                <circle cx="12" cy="5" r="1" />
-                <circle cx="12" cy="19" r="1" />
+                <circle cx="12" cy="9" r="1" />
+                <circle cx="19" cy="9" r="1" />
+                <circle cx="5" cy="9" r="1" />
+                <circle cx="12" cy="15" r="1" />
+                <circle cx="19" cy="15" r="1" />
+                <circle cx="5" cy="15" r="1" />
               </svg>
             </div>
-          </Show>
-        </Show>
 
-        <div
-          class={[
-            "min-h-0 overflow-x-auto flex-1 max-h-230",
-            { "select-none": dragging() },
-          ]}
-        >
-          {props.children}
+            <Show when={!autoWidgetWidth()}>
+              <div
+                onPointerDown={onResizeStart}
+                onPointerMove={onResizeMove}
+                onPointerUp={onResizeEnd}
+                onPointerCancel={onResizeEnd}
+                class="absolute right-0 top-0 h-full cursor-ew-resize z-10 select-none text-base-100 hover:text-base-content/40 flex items-center justify-center"
+              >
+                <svg
+                  id="widget-resize-width"
+                  xmlns="http://www.w3.org/2000/svg"
+                  width="16"
+                  height="16"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  class="lucide lucide-ellipsis-vertical preview-icon"
+                >
+                  <circle cx="12" cy="12" r="1" />
+                  <circle cx="12" cy="5" r="1" />
+                  <circle cx="12" cy="19" r="1" />
+                </svg>
+              </div>
+            </Show>
+          </Show>
+
+          <div
+            class={[
+              "min-h-0 overflow-x-auto flex-1 max-h-230",
+              { "select-none": dragging() },
+            ]}
+          >
+            {props.children}
+          </div>
         </div>
+        {props.below}
       </div>
 
       <Show when={props.extraPanel}>
