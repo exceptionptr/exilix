@@ -1,7 +1,8 @@
 import { store } from "@/lib/Store";
 import { listen } from "@tauri-apps/api/event";
 import { error, info } from "@tauri-apps/plugin-log";
-import { createStore } from "solid-js";
+import { createStore, flush } from "solid-js";
+import { invoke } from "@tauri-apps/api/core";
 
 export interface AreaEntered {
   level: number;
@@ -53,21 +54,43 @@ let loading: Promise<void> | undefined;
 export const initTracker = () => {
   loadTracker();
 
-  listening ??= listen<AreaEntered>("area-entered", (e) => {
-    if (!e.payload.code.toLowerCase().includes("hideout")) {
-      setTracker((s) => {
-        s.prevZone = s.zone;
-        s.zone = e.payload.code;
-        s.zoneLevel = e.payload.level;
-        s.history.unshift(e.payload.code);
-        s.history = trimHistory(s.history);
-      });
-    }
-  }).catch((e) => {
+  listening ??= listen<AreaEntered>("area-entered", (e) => enterArea(e.payload)).catch((e) => {
     error(String(e));
     listening = undefined;
     return () => {};
   });
+};
+
+const enterArea = (area: AreaEntered) => {
+  if (area.code.toLowerCase().includes("hideout")) return;
+  setTracker((s) => {
+    s.prevZone = s.zone;
+    s.zone = area.code;
+    s.zoneLevel = area.level;
+    s.history.unshift(area.code);
+    s.history = trimHistory(s.history);
+  });
+  // Save on every zone change, so a crash or a killed process keeps the
+  // progress. `flush` applies the write before it is read for saving.
+  flush();
+  void saveTracker();
+};
+
+/**
+ * Sets the current zone from the end of Client.txt, so the guide and the
+ * layout show the right zone right after start, before any zone change.
+ */
+export const restoreCurrentZone = async (filePath: string) => {
+  try {
+    await loadTracker();
+    const area = await invoke<AreaEntered | null>("current_area", { filePath });
+    if (area && area.code !== tracker.zone) {
+      info(`current zone from Client.txt: ${area.code}`);
+      enterArea(area);
+    }
+  } catch (e) {
+    error("reading current zone: " + e);
+  }
 };
 
 export const stopTracker = async () => {

@@ -5,6 +5,7 @@ import { createSignal } from "solid-js";
 import { store } from "./Store";
 import { disablePassthrough } from "./Passthrough";
 import { setShowSetup } from "@/components/Settings/SetupFlow";
+import { restoreCurrentZone } from "@/components/Zone/utils/Tracker";
 
 export const [filePath, setFilePath] = createSignal("");
 
@@ -28,6 +29,7 @@ const startTailing = async (path: string) => {
   setWatching(true);
   try {
     await invoke("tail_file", { filePath: path });
+    await restoreCurrentZone(path);
   } catch (e) {
     setWatching(false);
     error("invoking tail_file: " + e);

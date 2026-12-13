@@ -53,6 +53,21 @@ fn tail_file(
     Ok(())
 }
 
+/// The zone the player is in now, from the end of Client.txt. Reads at most
+/// the last 2 MiB.
+#[tauri::command]
+fn current_area(file_path: String) -> Result<Option<client_log::AreaInfo>, String> {
+    use std::io::{Read, Seek, SeekFrom};
+    const TAIL: u64 = 2 * 1024 * 1024;
+    let mut file = std::fs::File::open(&file_path).map_err(|e| format!("{file_path}: {e}"))?;
+    let len = file.metadata().map_err(|e| e.to_string())?.len();
+    file.seek(SeekFrom::Start(len.saturating_sub(TAIL)))
+        .map_err(|e| e.to_string())?;
+    let mut bytes = Vec::new();
+    file.read_to_end(&mut bytes).map_err(|e| e.to_string())?;
+    Ok(client_log::last_area(&String::from_utf8_lossy(&bytes)))
+}
+
 /// Path of Exile 2 files found in the user's Steam libraries.
 #[tauri::command]
 fn discover_game_files(app: AppHandle) -> Result<game::GameFiles, String> {
@@ -290,6 +305,7 @@ pub fn run() {
         .invoke_handler(tauri::generate_handler![
             tail_file,
             discover_game_files,
+            current_area,
             game_copy_settings,
             os_copy,
             alt_tab,

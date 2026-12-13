@@ -74,6 +74,12 @@ pub fn parse_area(line: &str) -> Option<AreaInfo> {
     })
 }
 
+/// The last area entered in `text` (the end of a Client.txt), so the app
+/// knows the current zone at startup without waiting for a zone change.
+pub fn last_area(text: &str) -> Option<AreaInfo> {
+    text.lines().rev().find_map(parse_area)
+}
+
 pub fn parse_level_up(line: &str) -> Option<LevelUp> {
     let (before, after) = line.split_once(" is now level ")?;
     let who = before.rsplit_once(": ")?.1; // "Name (Class)"
@@ -223,6 +229,15 @@ mod tests {
         for (line, want) in lines.iter().zip(expected) {
             assert_eq!(classify(line), want, "line: {line}");
         }
+    }
+
+    #[test]
+    fn last_area_is_the_newest_area_line() {
+        assert_eq!(
+            last_area(SAMPLE).map(|a| a.code),
+            Some("G1_town".to_string())
+        );
+        assert_eq!(last_area("no areas here\n"), None);
     }
 
     #[test]
