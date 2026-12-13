@@ -1,7 +1,13 @@
 import { createEffect, For, Show } from "solid-js";
 import { createShortcut } from "@/lib/Shortcut";
 import { tracker } from "../Zone/utils/Tracker";
-import { hideItemInfo, itemInfo, scanItemInfo } from "./ItemInfoState";
+import {
+  hideItemInfo,
+  itemAnchor,
+  itemInfo,
+  scanItemInfo,
+} from "./ItemInfoState";
+import { placeTooltip } from "./placement";
 import type { ItemInfo as Item, ModGroup } from "./parse";
 import {
   dividerColor,
@@ -40,7 +46,8 @@ function Tooltip(props: { item: Item }) {
   return (
     <div
       id="item-info"
-      class="ex-panel ex-window fixed top-[8vh] left-1/2 z-30 w-[25em] -translate-x-1/2 overflow-hidden normal-case"
+      class="ex-panel ex-window fixed z-30 w-[25em] overflow-hidden"
+      style={placeTooltip(itemAnchor(), window.innerWidth, window.innerHeight)}
     >
       <div class="flex">
         <div class="item-cell flex-1 truncate px-2">

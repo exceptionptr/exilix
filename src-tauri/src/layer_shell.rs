@@ -13,10 +13,18 @@
 use gtk::glib::translate::ToGlibPtr;
 use gtk::prelude::*;
 use std::ffi::{CStr, c_char, c_int};
-use std::sync::OnceLock;
 use std::sync::atomic::{AtomicBool, Ordering};
+use std::sync::{Mutex, OnceLock};
 
 static ACTIVE: AtomicBool = AtomicBool::new(false);
+/// Top-left corner of the overlay's monitor in the desktop layout.
+static ORIGIN: Mutex<(i32, i32)> = Mutex::new((0, 0));
+
+/// Where the overlay's monitor starts in desktop coordinates, which are also
+/// Xwayland's root coordinates when monitors are not scaled.
+pub fn origin() -> (i32, i32) {
+    *ORIGIN.lock().unwrap_or_else(|p| p.into_inner())
+}
 
 /// Whether the overlay runs as a layer-shell surface.
 pub fn is_active() -> bool {
@@ -141,6 +149,8 @@ pub fn apply(window: &gtk::ApplicationWindow) -> bool {
         (api.set_keyboard_mode)(w, KEYBOARD_NONE);
         if let Some(monitor) = pick_monitor(window) {
             (api.set_monitor)(w, monitor.to_glib_none().0);
+            let g = monitor.geometry();
+            *ORIGIN.lock().unwrap_or_else(|p| p.into_inner()) = (g.x(), g.y());
         }
     }
     ACTIVE.store(true, Ordering::Relaxed);

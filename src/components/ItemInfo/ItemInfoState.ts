@@ -8,15 +8,48 @@ import { parseAdvancedItem, type ItemInfo } from "./parse";
 export const [showItemInfo, setShowItemInfo, hydrateItemInfo] =
   createPersistedSignal("showItemInfo", false, false);
 
+export type Point = { x: number; y: number };
+
 export const [itemInfo, setItemInfo] = createSignal<ItemInfo>();
+/** Mouse position when the item was copied, in overlay pixels. */
+export const [itemAnchor, setItemAnchor] = createSignal<Point>();
+
+/** Moving the mouse this far from the item closes the tooltip. */
+export const CLOSE_DISTANCE = 40;
+const POLL_MS = 100;
+let poll: ReturnType<typeof setInterval> | undefined;
+
+const pointer = async (): Promise<Point | undefined> => {
+  try {
+    const [x, y] = await invoke<[number, number]>("pointer_position");
+    return { x, y };
+  } catch {
+    return undefined;
+  }
+};
 
 export const hideItemInfo = () => {
+  if (poll) clearInterval(poll);
+  poll = undefined;
   setItemInfo(undefined);
+  setItemAnchor(undefined);
+};
+
+export const movedAway = (from: Point, to: Point) =>
+  Math.hypot(to.x - from.x, to.y - from.y) > CLOSE_DISTANCE;
+
+/** Closes the tooltip once the mouse leaves the item, like Exile UI. */
+const watchPointer = (from: Point) => {
+  if (poll) clearInterval(poll);
+  poll = setInterval(async () => {
+    const now = await pointer();
+    if (now && movedAway(from, now)) hideItemInfo();
+  }, POLL_MS);
 };
 
 /**
- * One keypress: one advanced copy (Ctrl+Alt+C), then show the item. While a
- * tooltip is open, the key only closes it and sends nothing to the game.
+ * One keypress: one advanced copy (Ctrl+Alt+C), then show the item at the
+ * mouse. While a tooltip is open, the key only closes it and sends nothing.
  */
 export const scanItemInfo = async () => {
   if (itemInfo()) {
@@ -28,10 +61,12 @@ export const scanItemInfo = async () => {
     const item = parseAdvancedItem(copy);
     if (!item) {
       info("item-info: clipboard is not an item");
-      hideItemInfo();
       return;
     }
+    const at = await pointer();
+    setItemAnchor(at);
     setItemInfo(() => item);
+    if (at) watchPointer(at);
   } catch (e) {
     error(`item-info: ${e}`);
   }

@@ -247,6 +247,20 @@ fn os_copy(app: AppHandle, advanced: Option<bool>) -> Result<String, String> {
     }
 }
 
+/// The mouse position in overlay coordinates, read from X11 (the game runs on
+/// Xwayland). Reading the pointer sends nothing to the game.
+#[tauri::command(async)]
+fn pointer_position() -> Result<(i32, i32), String> {
+    use enigo::Mouse;
+    let enigo = Enigo::new(&Settings::default()).map_err(|e| e.to_string())?;
+    let (x, y) = enigo.location().map_err(|e| e.to_string())?;
+    #[cfg(target_os = "linux")]
+    let (ox, oy) = layer_shell::origin();
+    #[cfg(not(target_os = "linux"))]
+    let (ox, oy) = (0, 0);
+    Ok((x - ox, y - oy))
+}
+
 // ---------------------------------------------------------------------------
 // alt_tab: automate alt+tab
 // ---------------------------------------------------------------------------
@@ -376,6 +390,7 @@ pub fn run() {
             discover_game_files,
             current_area,
             current_character,
+            pointer_position,
             set_overlay_interactive,
             game_copy_settings,
             os_copy,
