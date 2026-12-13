@@ -9,7 +9,6 @@ import { setShowLayout, showLayout } from "../Layout/Layout";
 import { setShowInventory, showInventory } from "../Inventory/Inventory";
 import { setShowPrice, showPrice } from "../Price/Price";
 import { WidgetToggle } from "./WidgetToggle";
-import { startTour } from "../Help/Tour";
 import { setShowSession, showSession } from "../Sessions/Sessions";
 import { checkKwinRule, offerKwin } from "@/lib/KWin";
 import { KWinRuleCard } from "./KWinRuleCard";
@@ -28,7 +27,7 @@ const steps = [
   {
     title: "You're ready",
     description:
-      "Everything is configured. Take a quick tour of the widgets, or jump straight into the game.",
+      "Everything is configured. In game, press your overlay shortcut to edit the overlay.",
   },
 ] as const;
 
@@ -99,15 +98,10 @@ export function SetupFlow() {
     return true;
   };
 
-  const finish = async (tour: boolean) => {
+  const finish = async () => {
     setShowSetup(false);
     await store.set("showSetup", false);
     await store.save();
-
-    if (tour) {
-      startTour("complete");
-      return;
-    }
 
     enablePassthrough();
   };
@@ -316,17 +310,10 @@ export function SetupFlow() {
           <div class="flex items-center gap-2">
             <button
               type="button"
-              class="btn btn-ghost btn-sm min-w-32"
-              onClick={() => finish(false)}
-            >
-              Skip for now
-            </button>
-            <button
-              type="button"
               class="btn btn-primary btn-sm min-w-32"
-              onClick={() => finish(true)}
+              onClick={() => finish()}
             >
-              Take a tour
+              Done
             </button>
           </div>
         </Show>

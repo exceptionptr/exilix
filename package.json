@@ -30,7 +30,6 @@
     "@tauri-apps/plugin-process": "~2.4.0",
     "@tauri-apps/plugin-store": "~2.5.1",
     "dompurify": "^3.5.1",
-    "driver.js": "^1.14.0",
     "solid-js": "^2.0.4"
   },
   "devDependencies": {

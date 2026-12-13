@@ -32,7 +32,6 @@ import { SetupFlow, showSetup } from "./components/Settings/SetupFlow";
 import { Settings } from "./components/Settings/Settings";
 import { showSettings } from "./components/Settings/SettingsState";
 import { error, info } from "@tauri-apps/plugin-log";
-import { activeTour } from "./components/Help/Tour";
 import { HydratePersistedSignals } from "./lib/CreatePersistedSignal";
 import { Session, showSession } from "./components/Sessions/Sessions";
 import {
@@ -54,7 +53,7 @@ function App() {
 
   const close = (e: KeyboardEvent) => {
     if (e.key !== "Escape") return;
-    if (activeTour() || showSetup()) return;
+    if (showSetup()) return;
     e.preventDefault();
     enablePassthrough();
   };
