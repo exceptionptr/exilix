@@ -2,12 +2,12 @@
 
 Real data only. Note the source of every file here.
 
-| Path | Source | License |
-| --- | --- | --- |
-| `logs/client-sample.txt` | PoE2 `Client.txt` (Steam, Proton), redacted. See `logs/README.md`. | Game output |
-| `logs/area-codes-seen.txt` | Every `Generating level … area "<code>"` code in the same log, 2026-05 to 2026-12. | Game output |
-| `items/advanced-ring.txt`, `items/helmet-new.txt`, `items/two-hand-mace.txt` | Item text copied from the game, from path-of-upgrading `tests/itemtexts.h` (Corey Deli). | MIT |
-| `game/action-keys.ini` | The `[ACTION_KEYS]` section of a real `poe2_production_Config.ini` (Proton), plus a redacted `[LOGIN]` section to prove it is skipped. | Game output |
+| Path                                                                         | Source                                                                                                                                 | License     |
+| ---------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------- | ----------- |
+| `logs/client-sample.txt`                                                     | PoE2 `Client.txt` (Steam, Proton), redacted. See `logs/README.md`.                                                                     | Game output |
+| `logs/area-codes-seen.txt`                                                   | Every `Generating level … area "<code>"` code in the same log, 2026-05 to 2026-12.                                                     | Game output |
+| `items/advanced-ring.txt`, `items/helmet-new.txt`, `items/two-hand-mace.txt` | Item text copied from the game, from path-of-upgrading `tests/itemtexts.h` (Corey Deli).                                               | MIT         |
+| `game/action-keys.ini`                                                       | The `[ACTION_KEYS]` section of a real `poe2_production_Config.ini` (Proton), plus a redacted `[LOGIN]` section to prove it is skipped. | Game output |
 
 ## Still needed (capture in game)
 

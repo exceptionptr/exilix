@@ -56,9 +56,12 @@ Copied files keep that notice in `src/assets/exile-ui/LICENSE.md`;
   where the images stay up. Choices last for the session, as in Exile UI.
   Not ported: the alignment toggle, dragging, mouse-wheel resizing (a size
   slider in settings instead) and the Alt lock. Number keys: while the
-  layouts are shown, the hotkey's modifiers with 1-9 pick a layout and with
-  0 reset the zone (Ctrl+2, Ctrl+0), so choosing needs no edit mode and the
-  game keeps focus (owner, 2026-12-13). They are registered only while the
+  layouts are shown, the hotkey's modifiers with the layout keys (default
+  3-9 and 0, eight keys for the at most eight layouts; 1 and 2 are the
+  game's flask keys) pick a layout, and with the reset key (default minus)
+  reset the zone (Ctrl+3, Ctrl+-). Each tile
+  shows its key top right. Choosing needs no edit mode and the game keeps
+  focus (owner, 2026-12-13). They are registered only while the
   layouts are shown.
 
 - Map-info: the item-info hotkey over a waystone opens the panel, as

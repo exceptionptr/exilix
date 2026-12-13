@@ -71,23 +71,23 @@ PathOfBuilding-PoE2 `868135a` (2026-12-12).
 
 ### Missing from the spec
 
-| Spec item (7.1) | Status |
-| --- | --- |
-| All current acts | **Incomplete** (acts 5–6 missing; see above) |
-| Zone-aware guide | Present |
-| Current and next zone preview | **Missing.** Only the current group is shown. |
-| Mandatory and optional objectives | Present only as styling (`text-warning italic` "Optional:"). There is no data flag. |
-| Quest rewards | Present (`reward`) |
-| Permanent skill-point rewards | Present as reward text. Not structured. |
-| Automatic progression from Client.txt | Present (area + NPC quotes) |
-| Manual progression | Present (click task, manual zone in editor) |
-| Campaign timer | Partial: `Sessions` records zone-to-zone times. There is no act or campaign timer. |
-| Character-specific progress | Partial: `Profiles.ts` snapshots. Detection is fragile. |
-| Guide editor | Present (`ZoneEditor.tsx`; uses legacy daisyUI 4 classes, see `AGENTS.md`) |
-| Import/export | Present (tray menu). **No validation**: any JSON replaces the guide (`Guide.ts:231-257`). |
-| League-start mode | **Missing** |
-| Optional objectives toggle | **Missing** |
-| Guide updates for existing users | **Missing.** The stored guide always wins over the bundled one. |
+| Spec item (7.1)                       | Status                                                                                    |
+| ------------------------------------- | ----------------------------------------------------------------------------------------- |
+| All current acts                      | **Incomplete** (acts 5–6 missing; see above)                                              |
+| Zone-aware guide                      | Present                                                                                   |
+| Current and next zone preview         | **Missing.** Only the current group is shown.                                             |
+| Mandatory and optional objectives     | Present only as styling (`text-warning italic` "Optional:"). There is no data flag.       |
+| Quest rewards                         | Present (`reward`)                                                                        |
+| Permanent skill-point rewards         | Present as reward text. Not structured.                                                   |
+| Automatic progression from Client.txt | Present (area + NPC quotes)                                                               |
+| Manual progression                    | Present (click task, manual zone in editor)                                               |
+| Campaign timer                        | Partial: `Sessions` records zone-to-zone times. There is no act or campaign timer.        |
+| Character-specific progress           | Partial: `Profiles.ts` snapshots. Detection is fragile.                                   |
+| Guide editor                          | Present (`ZoneEditor.tsx`; uses legacy daisyUI 4 classes, see `AGENTS.md`)                |
+| Import/export                         | Present (tray menu). **No validation**: any JSON replaces the guide (`Guide.ts:231-257`). |
+| League-start mode                     | **Missing**                                                                               |
+| Optional objectives toggle            | **Missing**                                                                               |
+| Guide updates for existing users      | **Missing.** The stored guide always wins over the bundled one.                           |
 
 ### Gem tracking
 

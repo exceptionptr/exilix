@@ -1,6 +1,7 @@
 import { createSignal, createStore } from "solid-js";
 import { createPersistedSignal } from "@/lib/PersistedSignal";
 import { EMPTY_SELECTION, type ImageOp, type ZoneSelection } from "./decoder";
+import { DEFAULT_LAYOUT_KEYS, DEFAULT_RESET_KEYS } from "./digitKeys";
 
 export const [showActDecoder, setShowActDecoder, hydrateActDecoder] =
   createPersistedSignal("showActDecoder", true, true);
@@ -8,6 +9,20 @@ export const [showActDecoder, setShowActDecoder, hydrateActDecoder] =
 /** Image scale; Exile UI's PoE2 default is 0.7 of the 600 px images. */
 export const [actDecoderSize, setActDecoderSize, hydrateActDecoderSize] =
   createPersistedSignal("actDecoderSize", 0.7, 0.7);
+
+/** Keys that pick a layout by number, and the keys that reset the zone. */
+export const [layoutKeys, setLayoutKeys, hydrateLayoutKeys] =
+  createPersistedSignal(
+    "actDecoderLayoutKeys",
+    DEFAULT_LAYOUT_KEYS,
+    DEFAULT_LAYOUT_KEYS,
+  );
+export const [resetKeys, setResetKeys, hydrateResetKeys] =
+  createPersistedSignal(
+    "actDecoderResetKeys",
+    DEFAULT_RESET_KEYS,
+    DEFAULT_RESET_KEYS,
+  );
 
 /** Whether the hotkey has opened the act-decoder (it toggles). */
 export const [decoderOpen, setDecoderOpen] = createSignal(false);

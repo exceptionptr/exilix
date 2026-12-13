@@ -17,14 +17,14 @@ engineering inventory, not legal advice.
 
 ### Bundled data and assets with unknown provenance
 
-| Asset | Size | Provenance in the repo | Concern |
-| --- | --- | --- | --- |
-| `src/assets/guide.json` | 54 KB, 105 areas | None recorded | Community-authored guide text. Author and source not stated. |
-| `src/assets/layouts.json` | 54 KB, 94 areas | None recorded | Layout positions, probably hand-made by Vyary. **[R]** |
-| `src/assets/towns.json` | 101 area code → name | None recorded | Game strings (GGG). |
-| `src/assets/augments.json` | 33 KB, rune/soul-core text → name | None recorded | Game data (GGG), probably derived from the trade API or game files. |
-| `src/assets/icons/*.webp` (49) | | None recorded | Probably game art or community-made icons. **[R]** before redistribution under a new brand. |
-| `src-tauri/icons/*` | | Qutm app icon | Must be replaced (spec 2.3: own branding). |
+| Asset                          | Size                              | Provenance in the repo | Concern                                                                                     |
+| ------------------------------ | --------------------------------- | ---------------------- | ------------------------------------------------------------------------------------------- |
+| `src/assets/guide.json`        | 54 KB, 105 areas                  | None recorded          | Community-authored guide text. Author and source not stated.                                |
+| `src/assets/layouts.json`      | 54 KB, 94 areas                   | None recorded          | Layout positions, probably hand-made by Vyary. **[R]**                                      |
+| `src/assets/towns.json`        | 101 area code → name              | None recorded          | Game strings (GGG).                                                                         |
+| `src/assets/augments.json`     | 33 KB, rune/soul-core text → name | None recorded          | Game data (GGG), probably derived from the trade API or game files.                         |
+| `src/assets/icons/*.webp` (49) |                                   | None recorded          | Probably game art or community-made icons. **[R]** before redistribution under a new brand. |
+| `src-tauri/icons/*`            |                                   | Qutm app icon          | Must be replaced (spec 2.3: own branding).                                                  |
 
 - **[V]** `src/components/Price/utils/ItemClasses.ts` and `CreateQuery.ts`
   hard-code trade API category and stat ids. These are API facts, not
@@ -34,13 +34,13 @@ engineering inventory, not legal advice.
 
 ### JavaScript (`package.json`)
 
-| Package | Version | Purpose | License **[I]** |
-| --- | --- | --- | --- |
-| `solid-js`, `@solidjs/web` | ^2.0.4 | UI | MIT |
-| `@tauri-apps/api` + plugins (clipboard-manager, dialog, fs, global-shortcut, http, log, opener, process, store, updater) | 2.x | Tauri bindings | MIT / Apache-2.0 |
-| `@tanstack/hotkeys` | ^0.42.0 | Shortcut recorder | MIT |
-| `dompurify` | ^3.5.1 | `safeHtml` | MPL-2.0 or Apache-2.0 |
-| `driver.js` | ^1.14.0 | Guided tours | MIT |
+| Package                                                                                                                  | Version | Purpose           | License **[I]**       |
+| ------------------------------------------------------------------------------------------------------------------------ | ------- | ----------------- | --------------------- |
+| `solid-js`, `@solidjs/web`                                                                                               | ^2.0.4  | UI                | MIT                   |
+| `@tauri-apps/api` + plugins (clipboard-manager, dialog, fs, global-shortcut, http, log, opener, process, store, updater) | 2.x     | Tauri bindings    | MIT / Apache-2.0      |
+| `@tanstack/hotkeys`                                                                                                      | ^0.42.0 | Shortcut recorder | MIT                   |
+| `dompurify`                                                                                                              | ^3.5.1  | `safeHtml`        | MPL-2.0 or Apache-2.0 |
+| `driver.js`                                                                                                              | ^1.14.0 | Guided tours      | MIT                   |
 
 Dev: `@tauri-apps/cli`, `@solidjs/vite-plugin`, `@solidjs/diagnostics`,
 `@solidjs/start-devtools`, `@types/node`, `tailwindcss`, `@tailwindcss/vite`,
@@ -51,13 +51,13 @@ Dev: `@tauri-apps/cli`, `@solidjs/vite-plugin`, `@solidjs/diagnostics`,
 
 ### Rust (`src-tauri/Cargo.toml`, versions from `Cargo.lock`)
 
-| Crate | Purpose | Notes |
-| --- | --- | --- |
-| `tauri` 2 (`tray-icon`) | Runtime | |
-| `tauri-plugin-{opener,log,store,process,dialog,fs,http,clipboard-manager,global-shortcut,single-instance,updater}` 2 | Plugins | `global-shortcut` → `global-hotkey` 0.8 (X11 only on Linux). `clipboard-manager` → `arboard` 3.7 (`wl-clipboard-rs` + `x11rb`). |
-| `enigo` 0.6.1 | Synthetic Ctrl+C and Alt+Tab | Linux backend: `x11rb` + `xkbcommon` (XTest). `AGENTS.md`: ask before touching. |
-| `tokio` 1 (`fs`, `io-util`, `time`) | `tail_file` | |
-| `serde`, `serde_json` | | |
+| Crate                                                                                                                | Purpose                      | Notes                                                                                                                           |
+| -------------------------------------------------------------------------------------------------------------------- | ---------------------------- | ------------------------------------------------------------------------------------------------------------------------------- |
+| `tauri` 2 (`tray-icon`)                                                                                              | Runtime                      |                                                                                                                                 |
+| `tauri-plugin-{opener,log,store,process,dialog,fs,http,clipboard-manager,global-shortcut,single-instance,updater}` 2 | Plugins                      | `global-shortcut` → `global-hotkey` 0.8 (X11 only on Linux). `clipboard-manager` → `arboard` 3.7 (`wl-clipboard-rs` + `x11rb`). |
+| `enigo` 0.6.1                                                                                                        | Synthetic Ctrl+C and Alt+Tab | Linux backend: `x11rb` + `xkbcommon` (XTest). `AGENTS.md`: ask before touching.                                                 |
+| `tokio` 1 (`fs`, `io-util`, `time`)                                                                                  | `tail_file`                  |                                                                                                                                 |
+| `serde`, `serde_json`                                                                                                |                              |                                                                                                                                 |
 
 - **[V]** The JS plugins are pinned with `~` (same minor), and the crates use
   `"2"`. `AGENTS.md` requires the same minor on both sides. `bun run update`
@@ -90,12 +90,12 @@ Dev: `@tauri-apps/cli`, `@solidjs/vite-plugin`, `@solidjs/diagnostics`,
 
 ## Reference projects: what may be reused
 
-| Project | License as found | Code reuse | Data reuse |
-| --- | --- | --- | --- |
-| Exile UI (`Lailloken/Exile-UI`) | MIT, `LICENSE.md`, © 2022 Lailloken | AutoHotkey, not directly reusable. Behavior and UX only. | Guide, areas, gems JSON: MIT covers the repository, but much of it is game data (area names, gem names). Keep the MIT notice. Record the commit. Do not ship game art from `img/` under our brand. |
-| Sin's Guide (`jay9297/SinsGuide`) | **No LICENSE file.** `pyproject.toml` and README say MIT, and `metainfo.xml` says `project_license MIT`. | **[R]** Treat as "intent MIT, not formally granted" until the author adds a LICENSE file. Read it for ideas only. Re-implement, do not copy. | Its guide and gem data are, by its own README, **adapted from Exile UI**. Take the data from Exile UI (the clearer source), not from Sin's Guide. |
-| Path of Building PoE2 | MIT (`LICENSE.md`, © 2016 David Gowor; also bundles third-party licenses, for example PUC-Rio Lua) | Lua, not reused. The format knowledge is documented in `build-import.md`. | `src/Data/*.lua` is generated from game files and marked `Gem data (c) Grinding Gear Games`. The MIT grant does not cover GGG's rights. Same position as every community tool. Record the source and do not claim it as ours. |
-| Path of Upgrading (`coreydeli/path-of-upgrading`) | MIT, `LICENSE`, © 2026 Corey Deli. Files carry `SPDX-License-Identifier: MIT`. | C++/Qt. Not reusable directly. The patterns are useful (layer-shell overlay, KGlobalAccel, Xwayland XTest game input, test fakes). | `data/slotmods.json`: **[R]** check provenance before use. |
+| Project                                           | License as found                                                                                         | Code reuse                                                                                                                                   | Data reuse                                                                                                                                                                                                                    |
+| ------------------------------------------------- | -------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Exile UI (`Lailloken/Exile-UI`)                   | MIT, `LICENSE.md`, © 2022 Lailloken                                                                      | AutoHotkey, not directly reusable. Behavior and UX only.                                                                                     | Guide, areas, gems JSON: MIT covers the repository, but much of it is game data (area names, gem names). Keep the MIT notice. Record the commit. Do not ship game art from `img/` under our brand.                            |
+| Sin's Guide (`jay9297/SinsGuide`)                 | **No LICENSE file.** `pyproject.toml` and README say MIT, and `metainfo.xml` says `project_license MIT`. | **[R]** Treat as "intent MIT, not formally granted" until the author adds a LICENSE file. Read it for ideas only. Re-implement, do not copy. | Its guide and gem data are, by its own README, **adapted from Exile UI**. Take the data from Exile UI (the clearer source), not from Sin's Guide.                                                                             |
+| Path of Building PoE2                             | MIT (`LICENSE.md`, © 2016 David Gowor; also bundles third-party licenses, for example PUC-Rio Lua)       | Lua, not reused. The format knowledge is documented in `build-import.md`.                                                                    | `src/Data/*.lua` is generated from game files and marked `Gem data (c) Grinding Gear Games`. The MIT grant does not cover GGG's rights. Same position as every community tool. Record the source and do not claim it as ours. |
+| Path of Upgrading (`coreydeli/path-of-upgrading`) | MIT, `LICENSE`, © 2026 Corey Deli. Files carry `SPDX-License-Identifier: MIT`.                           | C++/Qt. Not reusable directly. The patterns are useful (layer-shell overlay, KGlobalAccel, Xwayland XTest game input, test fakes).           | `data/slotmods.json`: **[R]** check provenance before use.                                                                                                                                                                    |
 
 ## Required process (from spec 2.3, made concrete)
 

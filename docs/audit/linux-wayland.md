@@ -7,19 +7,19 @@ Tags: **[V]** verified in source, **[I]** inferred from dependency behavior,
 
 ## Summary
 
-| Function | Mechanism | Native Wayland? | Status |
-| --- | --- | --- | --- |
-| Overlay window | Tauri/tao + GTK3 + WebKitGTK, transparent, maximized | **[I]** Yes when GTK picks the Wayland backend (the default when `WAYLAND_DISPLAY` is set). Nothing forces `GDK_BACKEND=x11`. | **[R]** |
-| Always on top | `alwaysOnTop: true` in the config | **[I]** Ignored on Wayland, because xdg-shell has no stacking control | Relies on the KWin rule |
-| Stacking above the game | KWin window rule `layer=overlay`, `above=true`, forced (`kwin-rule.sh`) | KWin-specific | **[R]** Opt-in. Offered only on KDE Wayland. |
-| Click-through | `setIgnoreCursorEvents` (`Passthrough.ts`) | **[I]** GTK sets an empty input region, which Wayland supports | **[R]** |
-| Global hotkeys | `tauri-plugin-global-shortcut` → `global-hotkey` 0.8 → `x11rb` (`Cargo.lock`) | **No.** X11 key grabs on Xwayland. | **[R]**, see below |
-| Item copy (Ctrl+C) | `enigo` 0.6.1, built with `x11rb` + `xkbcommon` only (no `libei`/`wayland` features, `Cargo.lock:1003-1020`) | **No.** XTest on Xwayland. | **[R]** |
-| Alt+Tab "return to game" | `enigo` XTest Alt+Tab (`lib.rs:264-287`) | **No** | **[I]** Probably does nothing on Wayland |
-| Clipboard read/write | `tauri-plugin-clipboard-manager` → `arboard` 3.7 with `wl-clipboard-rs` and `x11rb` (`Cargo.lock:68-85`) | **[I]** Yes, through a data-control protocol when `WAYLAND_DISPLAY` is set | **[R]** |
-| Game focus detection | `Client.txt` lines `[WINDOW] Gained focus` / `Lost focus` (`lib.rs:65-99`) | Independent of the compositor | **[V]** (logic) |
-| Multi-monitor | `maximize()` on one output. Widget positions are raw CSS pixels. | n/a | Not handled |
-| Game and Steam detection | None. Manual file picker. | n/a | Missing |
+| Function                 | Mechanism                                                                                                    | Native Wayland?                                                                                                               | Status                                       |
+| ------------------------ | ------------------------------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------- |
+| Overlay window           | Tauri/tao + GTK3 + WebKitGTK, transparent, maximized                                                         | **[I]** Yes when GTK picks the Wayland backend (the default when `WAYLAND_DISPLAY` is set). Nothing forces `GDK_BACKEND=x11`. | **[R]**                                      |
+| Always on top            | `alwaysOnTop: true` in the config                                                                            | **[I]** Ignored on Wayland, because xdg-shell has no stacking control                                                         | Relies on the KWin rule                      |
+| Stacking above the game  | KWin window rule `layer=overlay`, `above=true`, forced (`kwin-rule.sh`)                                      | KWin-specific                                                                                                                 | **[R]** Opt-in. Offered only on KDE Wayland. |
+| Click-through            | `setIgnoreCursorEvents` (`Passthrough.ts`)                                                                   | **[I]** GTK sets an empty input region, which Wayland supports                                                                | **[R]**                                      |
+| Global hotkeys           | `tauri-plugin-global-shortcut` → `global-hotkey` 0.8 → `x11rb` (`Cargo.lock`)                                | **No.** X11 key grabs on Xwayland.                                                                                            | **[R]**, see below                           |
+| Item copy (Ctrl+C)       | `enigo` 0.6.1, built with `x11rb` + `xkbcommon` only (no `libei`/`wayland` features, `Cargo.lock:1003-1020`) | **No.** XTest on Xwayland.                                                                                                    | **[R]**                                      |
+| Alt+Tab "return to game" | `enigo` XTest Alt+Tab (`lib.rs:264-287`)                                                                     | **No**                                                                                                                        | **[I]** Probably does nothing on Wayland     |
+| Clipboard read/write     | `tauri-plugin-clipboard-manager` → `arboard` 3.7 with `wl-clipboard-rs` and `x11rb` (`Cargo.lock:68-85`)     | **[I]** Yes, through a data-control protocol when `WAYLAND_DISPLAY` is set                                                    | **[R]**                                      |
+| Game focus detection     | `Client.txt` lines `[WINDOW] Gained focus` / `Lost focus` (`lib.rs:65-99`)                                   | Independent of the compositor                                                                                                 | **[V]** (logic)                              |
+| Multi-monitor            | `maximize()` on one output. Widget positions are raw CSS pixels.                                             | n/a                                                                                                                           | Not handled                                  |
+| Game and Steam detection | None. Manual file picker.                                                                                    | n/a                                                                                                                           | Missing                                      |
 
 ## The window
 
@@ -132,7 +132,7 @@ Tags: **[V]** verified in source, **[I]** inferred from dependency behavior,
   - Hotkeys do not work while the browser, Discord or other native Wayland
     apps are focused. That is acceptable for an in-game hotkey, but it is
     undocumented.
-  **[R]** for all of the above.
+    **[R]** for all of the above.
 - **[V]** Registration failure is handled badly. In `Shortcut.ts:38-46`, the
   `catch` calls `registerShortcut(name, shortcuts[name], ...)` again. On the
   **first** registration `shortcuts[name]` is still `undefined`, so a failed
@@ -234,20 +234,20 @@ For each row, record the Plasma version, the Xwayland version, PoE2's
 display mode, `GDK_BACKEND`, `PROTON_ENABLE_WAYLAND`, and whether the KWin
 rule is installed.
 
-| # | Scenario | Expected |
-| --- | --- | --- |
-| W1 | Launch, game not running | Overlay invisible. Tray present. No CPU use beyond the tail poll. |
-| W2 | Game borderless, KWin rule **off** | Document whether the widgets are covered. |
-| W3 | Game borderless, KWin rule **on** | Widgets above the game. The game keeps focus. |
-| W4 | Game exclusive fullscreen | Document the behavior. |
-| W5 | Toggle passthrough with the hotkey while the game is focused | Clicks reach the overlay. Toggle again: clicks reach the game. |
-| W6 | Toggle hotkey while the overlay is focused | Document (expected: does not fire). |
-| W7 | Alt+D over an item | Price widget opens. `os_copy` log shows `waited` < 500 ms. |
-| W8 | Alt+D with an image on the clipboard | Document the data loss. |
-| W9 | Click the backdrop after a price check | Game regains focus? (expected: no) |
-| W10 | Second monitor, game on monitor 2 | Which output the overlay maximizes on. |
-| W11 | Mixed scale 100% / 150% | Widget positions and text sharpness. |
-| W12 | Unplug or replug a monitor while running | Recovery. |
-| W13 | `PROTON_ENABLE_WAYLAND=1` | Copy and hotkeys. |
-| W14 | Rename the binary or app id | The KWin rule still matches? (expected: no) |
-| W15 | Bind a hotkey that is already taken | No endless retry. The error is visible in the UI. |
+| #   | Scenario                                                     | Expected                                                          |
+| --- | ------------------------------------------------------------ | ----------------------------------------------------------------- |
+| W1  | Launch, game not running                                     | Overlay invisible. Tray present. No CPU use beyond the tail poll. |
+| W2  | Game borderless, KWin rule **off**                           | Document whether the widgets are covered.                         |
+| W3  | Game borderless, KWin rule **on**                            | Widgets above the game. The game keeps focus.                     |
+| W4  | Game exclusive fullscreen                                    | Document the behavior.                                            |
+| W5  | Toggle passthrough with the hotkey while the game is focused | Clicks reach the overlay. Toggle again: clicks reach the game.    |
+| W6  | Toggle hotkey while the overlay is focused                   | Document (expected: does not fire).                               |
+| W7  | Alt+D over an item                                           | Price widget opens. `os_copy` log shows `waited` < 500 ms.        |
+| W8  | Alt+D with an image on the clipboard                         | Document the data loss.                                           |
+| W9  | Click the backdrop after a price check                       | Game regains focus? (expected: no)                                |
+| W10 | Second monitor, game on monitor 2                            | Which output the overlay maximizes on.                            |
+| W11 | Mixed scale 100% / 150%                                      | Widget positions and text sharpness.                              |
+| W12 | Unplug or replug a monitor while running                     | Recovery.                                                         |
+| W13 | `PROTON_ENABLE_WAYLAND=1`                                    | Copy and hotkeys.                                                 |
+| W14 | Rename the binary or app id                                  | The KWin rule still matches? (expected: no)                       |
+| W15 | Bind a hotkey that is already taken                          | No endless retry. The error is visible in the UI.                 |

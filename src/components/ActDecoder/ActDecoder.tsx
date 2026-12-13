@@ -1,11 +1,13 @@
 import { createEffect, For, onSettled, Show } from "solid-js";
 import { createShortcut, shortcuts } from "@/lib/Shortcut";
-import { digitShortcuts, setDigitKeys } from "./digitKeys";
+import { decoderKeys, setDecoderKeys } from "./digitKeys";
 import { passthrough } from "@/lib/Passthrough";
 import { tracker } from "../Zone/utils/Tracker";
 import {
   actDecoderSize,
   decoderOpen,
+  layoutKeys,
+  resetKeys,
   opsOf,
   resetAllZones,
   resetZone,
@@ -52,8 +54,9 @@ const control = (name: string) =>
 /**
  * Exile UI's act-decoder: the current zone's possible layouts in a column on
  * the left edge; its key shows and hides them, and while they are shown
- * that key's modifiers with 1-9 pick a layout by its number (Ctrl+Tab,
- * then Ctrl+2: the second layout) and with 0 reset the zone. In edit mode the images stay
+ * that key's modifiers with the layout keys pick a layout (Ctrl+Tab, then
+ * Ctrl+3: the layout marked 3) and with a reset key reset the zone. Each
+ * tile shows its key top right. In edit mode the images stay
  * up and can be narrowed down: click a layout to open its sub-layouts or
  * keep only it, right-click to rule it out, and turn or flip an image to
  * match the minimap.
@@ -76,22 +79,32 @@ export function ActDecoder() {
     `min(${Math.round(600 * actDecoderSize() * (isNote(name) ? 0.66 : 1))}px, calc((100vh - 4em) / ${count() + 0.33}))`;
 
   const shownNow = () => layouts().length > 0 && (decoderOpen() || editing());
+  const keys = () =>
+    decoderKeys(
+      shortcuts["actDecoder"] ?? "Control+Tab",
+      layoutKeys(),
+      resetKeys(),
+    );
+  /** The key label on a layout's tile, when there is a choice. */
+  const keyOf = (name: string) =>
+    count() > 1 ? keys().layouts[numbered().indexOf(name)]?.label : undefined;
   createEffect(
-    () =>
-      shownNow()
-        ? digitShortcuts(shortcuts["actDecoder"] ?? "Control+Tab")
-        : [],
-    (keys) =>
-      void setDigitKeys([...keys], (n) => {
-        if (n === 0) {
-          resetZone(area());
-          return;
-        }
-        const name = count() > 1 ? numbered()[n - 1] : undefined;
-        if (name) pick(name);
-      }),
+    () => (shownNow() ? keys() : undefined),
+    (k) => {
+      const map = new Map<string, () => void>();
+      if (k) {
+        for (const r of k.reset) map.set(r, () => resetZone(area()));
+        k.layouts.forEach(({ shortcut }, i) =>
+          map.set(shortcut, () => {
+            const name = count() > 1 ? numbered()[i] : undefined;
+            if (name) pick(name);
+          }),
+        );
+      }
+      void setDecoderKeys(map);
+    },
   );
-  onSettled(() => () => void setDigitKeys([], () => {}));
+  onSettled(() => () => void setDecoderKeys(new Map()));
 
   return (
     <Show when={shownNow()}>
@@ -139,15 +152,17 @@ export function ActDecoder() {
         <For each={shown()}>
           {(name) => (
             <div class="flex items-start gap-1">
-              <span class="w-[1.2em] text-center font-bold text-white text-shadow-lg">
-                <Show when={!isNote(name) && count() > 1}>
-                  {numbered().indexOf(name) + 1}
-                </Show>
-              </span>
               <div
-                class="ex-frame overflow-hidden rounded-none"
+                class="ex-frame relative overflow-hidden rounded-none"
                 style={{ width: size(name), height: size(name) }}
               >
+                <Show when={!isNote(name) && keyOf(name)}>
+                  {(key) => (
+                    <span class="ex-panel pointer-events-none absolute top-1 right-1 z-10 min-w-[1.6em] px-1 text-center font-bold text-ex-gold">
+                      {key()}
+                    </span>
+                  )}
+                </Show>
                 <img
                   class={["h-full w-full", { "cursor-pointer": editing() }]}
                   style={{

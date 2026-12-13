@@ -1,5 +1,9 @@
 // Uses the real file names of Exile UI's PoE2 layouts (src/assets/exile-ui/zones-2).
-import { digitShortcuts } from "@/components/ActDecoder/digitKeys";
+import {
+  DEFAULT_LAYOUT_KEYS,
+  DEFAULT_RESET_KEYS,
+  decoderKeys,
+} from "@/components/ActDecoder/digitKeys";
 import { expect, test } from "bun:test";
 import { readdirSync } from "node:fs";
 import { join } from "node:path";
@@ -66,11 +70,32 @@ test("rotate and flip like Exile UI", () => {
   expect(canRotate("g1_13_1", "1")).toBe(true);
 });
 
-test("number keys use the act-decoder hotkey's modifiers, main-row digits", () => {
-  const keys = digitShortcuts("Control+Tab");
-  expect(keys[0]).toBe("Control+Digit0");
-  expect(keys[9]).toBe("Control+Digit9");
-  expect(digitShortcuts("Control+Shift+Tab")[2]).toBe("Control+Shift+Digit2");
-  // A hotkey without modifiers keeps the bare digits (flasks) for the game.
-  expect(digitShortcuts("F3")[1]).toBe("Control+Digit1");
+test("decoder keys: the hotkey's modifiers, 3-9 and 0 pick, minus resets", () => {
+  const keys = decoderKeys(
+    "Control+Tab",
+    DEFAULT_LAYOUT_KEYS,
+    DEFAULT_RESET_KEYS,
+  );
+  expect(keys.layouts.map((k) => k.label)).toEqual([
+    "3",
+    "4",
+    "5",
+    "6",
+    "7",
+    "8",
+    "9",
+    "0",
+  ]);
+  expect(keys.layouts[0]!.shortcut).toBe("Control+3");
+  expect(keys.reset).toEqual(["Control+-"]);
+  expect(decoderKeys("Control+Shift+Tab", "3", "0").layouts[0]!.shortcut).toBe(
+    "Control+Shift+3",
+  );
+  // A hotkey without modifiers keeps the bare keys (flasks) for the game.
+  expect(decoderKeys("F3", "3", "0").reset).toEqual(["Control+0"]);
+});
+
+test("decoder keys: typed lists, no repeats, reset keys win, no '+'", () => {
+  const keys = decoderKeys("Control+Tab", "3, 4 4  0 = a+b", "0 -");
+  expect(keys.layouts.map((k) => k.label)).toEqual(["3", "4", "="]);
 });

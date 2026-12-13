@@ -36,7 +36,15 @@ import {
 } from "../MapInfo/MapInfoState";
 import { modSetting, RANK_COLORS } from "../MapInfo/waystone";
 import {
+  DEFAULT_LAYOUT_KEYS,
+  DEFAULT_RESET_KEYS,
+} from "../ActDecoder/digitKeys";
+import {
   actDecoderSize,
+  layoutKeys,
+  resetKeys,
+  setLayoutKeys,
+  setResetKeys,
   setActDecoderSize,
   setShowActDecoder,
   showActDecoder,
@@ -475,8 +483,38 @@ function ActDecoderPage() {
         <Section title="hotkey">
           <ShortcutRecorder
             name="actDecoder"
-            description="show or hide the layouts. while shown, its modifiers with 1-9 pick a layout and with 0 reset the zone (ctrl+2, ctrl+0)"
+            description="show or hide the layouts"
           />
+          <Row
+            label="layout keys"
+            description="with the hotkey's modifiers, in order: the key is shown on each layout"
+          >
+            <input
+              type="text"
+              class="ex-input w-40 font-mono"
+              value={layoutKeys()}
+              onChange={(e) =>
+                setLayoutKeys(
+                  e.currentTarget.value.trim() || DEFAULT_LAYOUT_KEYS,
+                )
+              }
+            />
+          </Row>
+          <Row label="reset keys" description="reset the current zone">
+            <input
+              type="text"
+              class="ex-input w-40 font-mono"
+              value={resetKeys()}
+              onChange={(e) =>
+                setResetKeys(e.currentTarget.value.trim() || DEFAULT_RESET_KEYS)
+              }
+            />
+          </Row>
+          <span class="ex-hint">
+            keys are separated by spaces, e.g. 3 4 5. with ctrl+tab: ctrl+3
+            picks the layout marked 3, ctrl+- resets the zone. they work only
+            while the layouts are shown.
+          </span>
         </Section>
       </Show>
     </>

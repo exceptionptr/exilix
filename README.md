@@ -18,13 +18,13 @@ runs on other Linux desktops.
 
 ## Features
 
-| Feature            | What it does                                                                                                                                                                                               | Default hotkey |
-| ------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------- |
-| **Act-tracker**    | Exile UI's campaign guide at the bottom of the screen. It turns the page when you enter the next zone, with league-start steps, optional steps and level recommendations.                                  |                |
-| **Act-decoder**    | Exile UI's zone layout images at the left edge, for the zone you are in. `Ctrl+1`-`9` picks a layout by its number, `Ctrl+0` resets the zone. In edit mode you can also rule out, flip and rotate layouts. | `Ctrl+Tab`     |
-| **Item-info**      | Exile UI's item panel under the game's tooltip: base stats, mod tiers and icons, unique roll quality.                                                                                                      | `Ctrl+D`       |
-| **Map-info**       | On a waystone, the same key shows its mods grouped and coloured by the rank you give them, its stats and a mod bar.                                                                                        | `Ctrl+D`       |
-| **Search-strings** | A menu of your own searches. A click fills the game's search box (stash, vendor). Off by default.                                                                                                          | `Ctrl+Shift+S` |
+| Feature            | What it does                                                                                                                                                                                                                                          | Default hotkey |
+| ------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------- |
+| **Act-tracker**    | Exile UI's campaign guide at the bottom of the screen. It turns the page when you enter the next zone, with league-start steps, optional steps and level recommendations.                                                                             |                |
+| **Act-decoder**    | Exile UI's zone layout images at the left edge, for the zone you are in. `Ctrl+3`-`9` and `Ctrl+0` pick the layout marked with that key, `Ctrl+-` resets the zone (keys can be changed). In edit mode you can also rule out, flip and rotate layouts. | `Ctrl+Tab`     |
+| **Item-info**      | Exile UI's item panel under the game's tooltip: base stats, mod tiers and icons, unique roll quality.                                                                                                                                                 | `Ctrl+D`       |
+| **Map-info**       | On a waystone, the same key shows its mods grouped and coloured by the rank you give them, its stats and a mod bar.                                                                                                                                   | `Ctrl+D`       |
+| **Search-strings** | A menu of your own searches. A click fills the game's search box (stash, vendor). Off by default.                                                                                                                                                     | `Ctrl+Shift+S` |
 
 **Builds:** Path of Building 2 exports `.build` files for the game's own
 build planner, which shows the tree path, gems and items in game. Under

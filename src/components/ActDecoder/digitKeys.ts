@@ -3,38 +3,70 @@ import { error } from "@tauri-apps/plugin-log";
 import { showOverlay } from "@/lib/ShowOverlay";
 
 /**
- * The number keys of the act-decoder: the hotkey's modifiers with the
- * main-row digits (not the numpad); 1-9 pick a layout, 0 resets the zone. With no modifier, Control
- * is used, so the bare digits (flasks) stay with the game.
+ * Default keys (owner, 2026-12-13): 3 to 9 and 0 pick a layout, minus
+ * resets the zone. 1 and 2 are the game's default flask keys. That is 8
+ * layout keys, the most layouts the PoE2 data shows at once (g1_5).
  */
-export const digitShortcuts = (decoderKey: string) => {
-  const parts = decoderKey.split("+");
-  const mods = parts.slice(0, -1).join("+") || "Control";
-  return [0, 1, 2, 3, 4, 5, 6, 7, 8, 9].map((n) => `${mods}+Digit${n}`);
-};
+export const DEFAULT_LAYOUT_KEYS = "3 4 5 6 7 8 9 0";
+export const DEFAULT_RESET_KEYS = "-";
 
-let active: string[] = [];
+/** Keys typed in settings: split on spaces or commas; "+" is not a key. */
+export const parseKeys = (text: string) =>
+  text
+    .split(/[\s,]+/)
+    .map((k) => k.trim())
+    .filter((k) => k && !k.includes("+"));
+
+export interface DecoderKeys {
+  /** Per layout number: the key shown on the tile and its shortcut. */
+  layouts: { label: string; shortcut: string }[];
+  reset: string[];
+}
 
 /**
- * Registers the number keys while the act-decoder is shown, and only then,
- * so they never take keys from the game otherwise. `press(n)` gets the
- * digit (0-9).
+ * The act-decoder's number keys: the hotkey's modifiers with each key.
+ * With no modifier, Control is used, so the bare keys stay with the game.
+ * A layout key that is also a reset key is dropped, and so are repeats.
  */
-export const setDigitKeys = async (
-  keys: string[],
-  press: (n: number) => void,
-) => {
+export const decoderKeys = (
+  decoderKey: string,
+  layoutKeys: string,
+  resetKeys: string,
+): DecoderKeys => {
+  const parts = decoderKey.split("+");
+  const mods = parts.slice(0, -1).join("+") || "Control";
+  const seen = new Set<string>();
+  const unique = (k: string) => {
+    const id = k.toUpperCase();
+    if (seen.has(id)) return false;
+    seen.add(id);
+    return true;
+  };
+  const reset = parseKeys(resetKeys).filter(unique);
+  const layouts = parseKeys(layoutKeys)
+    .filter(unique)
+    .map((label) => ({ label, shortcut: `${mods}+${label}` }));
+  return { layouts, reset: reset.map((k) => `${mods}+${k}`) };
+};
+
+let active = new Map<string, () => void>();
+
+/**
+ * Registers these shortcuts while the act-decoder is shown, and only then,
+ * so they never take keys from the game otherwise.
+ */
+export const setDecoderKeys = async (keys: Map<string, () => void>) => {
   const old = active;
   active = keys;
-  for (const key of old) {
-    if (!keys.includes(key)) await unregister(key).catch(() => {});
+  for (const key of old.keys()) {
+    if (!keys.has(key)) await unregister(key).catch(() => {});
   }
-  for (const [i, key] of keys.entries()) {
-    if (old.includes(key)) continue;
+  for (const key of keys.keys()) {
+    if (old.has(key)) continue;
     // After a page reload the app may still hold the old page's keys.
     await unregister(key).catch(() => {});
     await register(key, (e) => {
-      if (e.state === "Pressed" && showOverlay()) press(i);
+      if (e.state === "Pressed" && showOverlay()) active.get(key)?.();
     }).catch((e) => error(`act-decoder: ${key}: ${e}`));
   }
 };

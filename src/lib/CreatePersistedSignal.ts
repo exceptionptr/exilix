@@ -18,6 +18,8 @@ import {
 import {
   hydrateActDecoder,
   hydrateActDecoderSize,
+  hydrateLayoutKeys,
+  hydrateResetKeys,
 } from "@/components/ActDecoder/ActDecoderState";
 import {
   hydrateGuideLeagueStart,
@@ -46,6 +48,8 @@ export const HydratePersistedSignals = async () => {
     hydrateSearchStringList(),
     hydrateActDecoder(),
     hydrateActDecoderSize(),
+    hydrateLayoutKeys(),
+    hydrateResetKeys(),
     hydrateGuideFadeSeconds(),
     hydrateRTL(),
     hydrateDev(),

@@ -88,19 +88,19 @@ crates/poe2-builds (or src-tauri/src/builds/)
 
 ## Test plan
 
-| ID | Fixture | Expected |
-| --- | --- | --- |
-| B1 | Code with `-`/`_` and no padding | Decodes |
-| B2 | Code with standard `+`/`/` | Decodes (be lenient) |
-| B3 | Truncated code | `DecodeError::Zlib`, no panic |
-| B4 | 50 MB decompressed bomb | Refused by the size cap |
-| B5 | `<PathOfBuilding>` (PoE1) | Clear "PoE1 build" error |
-| B6 | Build with 3 SkillSets, `activeSkillSet=2` | Active set 2. Others kept. |
-| B7 | Legacy `<Skill>` directly under `<Skills>` | Parsed as set 1 |
-| B8 | Gem with only `skillId` | Resolved through the gem DB |
-| B9 | Gem with unknown `gemId` | Warning, kept as unknown |
-| B10 | Removed socket groups (`removedSkillId`) | Not counted as requirements |
-| B11 | Multiple `<Spec>` with different tree versions | Each spec's version recorded |
+| ID  | Fixture                                                   | Expected                         |
+| --- | --------------------------------------------------------- | -------------------------------- |
+| B1  | Code with `-`/`_` and no padding                          | Decodes                          |
+| B2  | Code with standard `+`/`/`                                | Decodes (be lenient)             |
+| B3  | Truncated code                                            | `DecodeError::Zlib`, no panic    |
+| B4  | 50 MB decompressed bomb                                   | Refused by the size cap          |
+| B5  | `<PathOfBuilding>` (PoE1)                                 | Clear "PoE1 build" error         |
+| B6  | Build with 3 SkillSets, `activeSkillSet=2`                | Active set 2. Others kept.       |
+| B7  | Legacy `<Skill>` directly under `<Skills>`                | Parsed as set 1                  |
+| B8  | Gem with only `skillId`                                   | Resolved through the gem DB      |
+| B9  | Gem with unknown `gemId`                                  | Warning, kept as unknown         |
+| B10 | Removed socket groups (`removedSkillId`)                  | Not counted as requirements      |
+| B11 | Multiple `<Spec>` with different tree versions            | Each spec's version recorded     |
 | B12 | Round trip: fixtures exported by the current PoB2 release | Snapshot of the normalized model |
 
 Fixtures must be real exports from PoB2, stored under
