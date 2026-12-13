@@ -4,7 +4,6 @@ import { JSX } from "@solidjs/web/jsx-runtime";
 import { info } from "@tauri-apps/plugin-log";
 import { createSignal, onSettled, Show, untrack } from "solid-js";
 import { autoWidgetWidth } from "./Settings/SettingsState";
-import { anchorFromRect, anchorStyle, type AnchorPoint } from "@/lib/Anchor";
 
 type Pos = { x: number; y: number };
 const MIN_WIDTH = 200;
@@ -21,9 +20,9 @@ export function WidgetBase(props: {
   id?: string;
   startFromBottom?: boolean;
   /**
-   * Exile UI-style placement (see lib/Anchor.ts): bottom center above the
-   * experience bar until moved, then anchored to the nearest screen edges.
-   * Right-click the move handle to reset.
+   * Fixed placement instead of a dragged position. "bottom-center" is where
+   * Exile UI puts its act-tracker: centered on the monitor, growing upward
+   * from the bottom edge (leveling tracker.ahk:3308-3311).
    */
   anchor?: "bottom-center";
   /** Hides the widget without unmounting it (Exile UI's fade). */
@@ -35,10 +34,6 @@ export function WidgetBase(props: {
   );
   const [width, setWidth] = createSignal(untrack(() => props.defaultWidth));
   const [dragging, setDragging] = createSignal(false);
-  const [anchorPoint, setAnchorPoint] = createSignal<AnchorPoint | null>(null);
-  let anchorDrag:
-    | { x: number; y: number; rect: DOMRect; last: AnchorPoint | null }
-    | undefined;
   let resizeState:
     { startX: number; startWidth: number; last: number } | undefined;
   let resizeFrame = 0;
@@ -82,55 +77,6 @@ export function WidgetBase(props: {
     offset = undefined;
     setDragging(false);
     void save("Pos", last);
-  };
-
-  const onAnchorStart = (e: PointerEvent) => {
-    if (e.button !== 0 || !container) return;
-    e.preventDefault();
-    (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId);
-    anchorDrag = {
-      x: e.clientX,
-      y: e.clientY,
-      rect: container.getBoundingClientRect(),
-      last: anchorPoint(),
-    };
-    setDragging(true);
-  };
-
-  const onAnchorMove = (e: PointerEvent) => {
-    if (!anchorDrag) return;
-    const { rect } = anchorDrag;
-    anchorDrag.last = anchorFromRect(
-      {
-        left: rect.left + e.clientX - anchorDrag.x,
-        top: rect.top + e.clientY - anchorDrag.y,
-        width: rect.width,
-        height: rect.height,
-      },
-      window.innerWidth,
-      window.innerHeight,
-    );
-    if (!frame) {
-      frame = requestAnimationFrame(() => {
-        frame = 0;
-        if (anchorDrag) setAnchorPoint(anchorDrag.last);
-      });
-    }
-  };
-
-  const onAnchorEnd = () => {
-    if (!anchorDrag) return;
-    const last = anchorDrag.last;
-    anchorDrag = undefined;
-    setDragging(false);
-    setAnchorPoint(last);
-    void save("Anchor", last);
-  };
-
-  const onAnchorReset = (e: MouseEvent) => {
-    e.preventDefault();
-    setAnchorPoint(null);
-    void save("Anchor", null);
   };
 
   const onResizeStart = (e: PointerEvent) => {
@@ -186,7 +132,7 @@ export function WidgetBase(props: {
   };
 
   const save = async (
-    suffix: "Pos" | "Transparency" | "Width" | "Anchor",
+    suffix: "Pos" | "Transparency" | "Width",
     value: unknown,
   ) => {
     await store.set(`${props.name}${suffix}`, value);
@@ -194,13 +140,11 @@ export function WidgetBase(props: {
   };
 
   const load = async () => {
-    const [savedP, savedT, savedW, savedA] = await Promise.all([
+    const [savedP, savedT, savedW] = await Promise.all([
       store.get<Pos>(`${props.name}Pos`),
       store.get<number>(`${props.name}Transparency`),
       store.get<number>(`${props.name}Width`),
-      store.get<AnchorPoint | null>(`${props.name}Anchor`),
     ]);
-    if (savedA) setAnchorPoint(savedA);
 
     info(`${props.name} loaded pos: ${JSON.stringify(savedP)}`);
 
@@ -224,8 +168,13 @@ export function WidgetBase(props: {
         { invisible: props.hidden },
       ]}
       style={
-        props.anchor
-          ? anchorStyle(anchorPoint())
+        props.anchor === "bottom-center"
+          ? {
+              left: "50%",
+              // Above PoE2's experience bar (Exile UI's "exp-bar offset").
+              bottom: "var(--ex-expbar-offset)",
+              transform: "translateX(-50%)",
+            }
           : { left: `${pos().x}px`, top: `${pos().y}px` }
       }
     >
@@ -239,20 +188,14 @@ export function WidgetBase(props: {
           "background-color": `color-mix(in srgb, #000 ${transparency()}%, transparent)`,
         }}
       >
-        <Show when={!passthrough()}>
+        <Show when={!passthrough() && !props.anchor}>
           <div
             id="widget-move"
-            title={
-              props.anchor ? "Drag to move, right-click to reset" : undefined
-            }
             class="relative cursor-move h-5 -mb-5 z-10 select-none text-base-100 hover:text-base-content/40 flex items-center justify-center"
-            onPointerDown={(e) =>
-              props.anchor ? onAnchorStart(e) : onStart(e)
-            }
-            onPointerMove={(e) => (props.anchor ? onAnchorMove(e) : onMove(e))}
-            onPointerUp={() => (props.anchor ? onAnchorEnd() : onEnd())}
-            onPointerCancel={() => (props.anchor ? onAnchorEnd() : onEnd())}
-            onContextMenu={(e) => props.anchor && onAnchorReset(e)}
+            onPointerDown={onStart}
+            onPointerMove={onMove}
+            onPointerUp={onEnd}
+            onPointerCancel={onEnd}
           >
             <svg
               xmlns="http://www.w3.org/2000/svg"
@@ -275,7 +218,7 @@ export function WidgetBase(props: {
             </svg>
           </div>
 
-          <Show when={!autoWidgetWidth() && !props.anchor}>
+          <Show when={!autoWidgetWidth()}>
             <div
               onPointerDown={onResizeStart}
               onPointerMove={onResizeMove}
