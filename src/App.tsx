@@ -1,5 +1,11 @@
 import { createEffect, createSignal, onSettled, Show } from "solid-js";
-import { applyExileTheme, expbarOffset, fontOffset } from "./lib/ExileTheme";
+import {
+  applyExileTheme,
+  expbarOffset,
+  fontOffset,
+  panelOpacity,
+} from "./lib/ExileTheme";
+import { Toolbar } from "./components/Toolbar";
 import "./App.css";
 import {
   enablePassthrough,
@@ -40,9 +46,10 @@ function App() {
   const [startComplete, setStartComplete] = createSignal(false);
   createShortcut("overlay", "Control+Shift+F", true, togglePassthrough);
   createEffect(
-    () => [fontOffset(), expbarOffset()] as const,
+    () => [fontOffset(), expbarOffset(), panelOpacity()] as const,
     // One look, Exile UI's default gray theme.
-    ([offset, expbar]) => applyExileTheme("gray", offset, expbar),
+    ([offset, expbar, opacity]) =>
+      applyExileTheme("gray", offset, expbar, opacity),
   );
 
   const close = (e: KeyboardEvent) => {
@@ -127,6 +134,10 @@ function App() {
             }
           }}
         />
+      </Show>
+
+      <Show when={!passthrough() && startComplete()}>
+        <Toolbar />
       </Show>
 
       <Guard name="SetupFlow" show={showSetup()}>

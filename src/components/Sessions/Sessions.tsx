@@ -82,8 +82,6 @@ export function Session() {
         name="session"
         defaultPos={{ x: 235, y: 850 }}
         defaultWidth={200}
-        defaultTransparency={25}
-        transparencySlider
         extraPanel
         extraChildren={<TimeTable />}
         startFromBottom={true}

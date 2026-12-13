@@ -11,10 +11,8 @@ const MIN_WIDTH = 200;
 export function WidgetBase(props: {
   name: string;
   defaultPos: Pos;
-  defaultTransparency: number;
   defaultWidth: number;
   children: JSX.Element;
-  transparencySlider?: boolean;
   extraPanel?: boolean;
   extraChildren?: JSX.Element;
   id?: string;
@@ -29,9 +27,6 @@ export function WidgetBase(props: {
   hidden?: boolean;
 }) {
   const [pos, setPos] = createSignal<Pos>(untrack(() => props.defaultPos));
-  const [transparency, setTransparency] = createSignal(
-    untrack(() => props.defaultTransparency),
-  );
   const [width, setWidth] = createSignal(untrack(() => props.defaultWidth));
   const [dragging, setDragging] = createSignal(false);
   let resizeState:
@@ -122,34 +117,20 @@ export function WidgetBase(props: {
     void save("Width", last);
   };
 
-  const updateTransparency = (value: number) => {
-    if (!frame) {
-      frame = requestAnimationFrame(() => {
-        frame = 0;
-        setTransparency(value);
-      });
-    }
-  };
-
-  const save = async (
-    suffix: "Pos" | "Transparency" | "Width",
-    value: unknown,
-  ) => {
+  const save = async (suffix: "Pos" | "Width", value: unknown) => {
     await store.set(`${props.name}${suffix}`, value);
     await store.save();
   };
 
   const load = async () => {
-    const [savedP, savedT, savedW] = await Promise.all([
+    const [savedP, savedW] = await Promise.all([
       store.get<Pos>(`${props.name}Pos`),
-      store.get<number>(`${props.name}Transparency`),
       store.get<number>(`${props.name}Width`),
     ]);
 
     info(`${props.name} loaded pos: ${JSON.stringify(savedP)}`);
 
     if (savedP) setPos(savedP);
-    if (savedT) setTransparency(savedT);
     if (savedW) {
       info(`saved width for ${props.name}: ${savedW}`);
       setWidth(savedW);
@@ -185,7 +166,6 @@ export function WidgetBase(props: {
           width:
             !autoWidgetWidth() && !props.anchor ? `${width()}px` : undefined,
           "max-width": props.anchor ? "50vw" : undefined,
-          "background-color": `color-mix(in srgb, #000 ${transparency()}%, transparent)`,
         }}
       >
         <Show when={!passthrough() && !props.anchor}>
@@ -255,37 +235,15 @@ export function WidgetBase(props: {
         >
           {props.children}
         </div>
-
-        <Show when={!passthrough() && props.transparencySlider}>
-          <div
-            class={
-              // An anchored widget keeps its place in edit mode: the slider
-              // floats above it instead of adding a row that pushes it up.
-              props.anchor
-                ? "ex-panel absolute bottom-full left-0 mb-1 bg-black/80"
-                : undefined
-            }
-          >
-            <TransparencySlider
-              value={transparency()}
-              onInput={(v) => updateTransparency(v)}
-              onChange={(v) => save("Transparency", v)}
-              floating={!!props.anchor}
-            />
-          </div>
-        </Show>
       </div>
 
       <Show when={props.extraPanel}>
         <div class={["h-0", { "self-end": props.startFromBottom }]}>
           <div
             class={[
-              "relative h-auto backdrop-blur-md rounded-2xl ring-1 ring-base-content/5",
+              "ex-frame relative h-auto",
               { "-translate-y-full": props.startFromBottom },
             ]}
-            style={{
-              "background-color": `color-mix(in oklch, var(--color-base-200) ${transparency()}%, transparent)`,
-            }}
           >
             <div
               class={[
@@ -298,58 +256,6 @@ export function WidgetBase(props: {
           </div>
         </div>
       </Show>
-    </div>
-  );
-}
-
-function TransparencySlider(props: {
-  value: number;
-  onInput: (v: number) => void;
-  onChange: (v: number) => void;
-  floating?: boolean;
-}) {
-  return (
-    <div
-      id="widget-transparency"
-      class={["flex gap-0.5", { "border-t border-ex-button": !props.floating }]}
-    >
-      <div class="flex items-center gap-2 px-5 py-3 w-65 justify-end">
-        <svg
-          xmlns="http://www.w3.org/2000/svg"
-          class="w-4 h-4 text-base-content/40"
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          stroke-width="2"
-          stroke-linecap="round"
-          stroke-linejoin="round"
-        >
-          <circle cx="12" cy="12" r="10" />
-          <path d="M12 2v20" />
-        </svg>
-        <input
-          type="range"
-          min={0}
-          max={100}
-          value={props.value}
-          class="range range-xs"
-          step={1}
-          onInput={(e) => props.onInput(Number(e.currentTarget.value))}
-          onChange={(e) => props.onChange(Number(e.currentTarget.value))}
-        />
-        <svg
-          xmlns="http://www.w3.org/2000/svg"
-          class="w-4 h-4 text-base-content/80"
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          stroke-width="2"
-          stroke-linecap="round"
-          stroke-linejoin="round"
-        >
-          <circle cx="12" cy="12" r="10" />
-        </svg>
-      </div>
     </div>
   );
 }

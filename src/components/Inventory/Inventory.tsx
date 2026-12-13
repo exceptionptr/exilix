@@ -59,8 +59,6 @@ export function Inventory() {
         name="inventory"
         defaultPos={{ x: 1335, y: 355 }}
         defaultWidth={530}
-        defaultTransparency={90}
-        transparencySlider
       >
         <div class="p-3 overflow-x-auto">
           <table class="table table-sm bg-transparent">

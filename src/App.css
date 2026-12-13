@@ -55,6 +55,7 @@
   --ex-font-size: 14pt;
   /* PoE2's experience bar is about 1.8% of the screen height. */
   --ex-expbar-offset: 1.8vh;
+  --ex-panel-alpha: 25%;
 }
 
 @theme inline {
@@ -68,14 +69,25 @@
   /* Exile UI panel: black, thin border in the theme's button color, slightly
      rounded, white small caps. Text is lower-cased like Exile UI's strings so
      a small-caps font draws every letter at the same height. */
+  /* Box of every overlay panel: black at the global opacity (toolbar
+     slider), thin border in the theme color. */
+  .ex-frame,
+  .ex-panel {
+    border: 1px solid var(--ex-button);
+    border-radius: 4px;
+    background-color: color-mix(
+      in srgb,
+      #000 var(--ex-panel-alpha),
+      transparent
+    );
+  }
+  /* A frame with Exile UI's text: white lower-case small caps. */
   .ex-panel {
     font-family: var(--font-ex);
     font-size: var(--ex-font-size);
     line-height: 1.25;
     color: #fff;
     text-transform: lowercase;
-    border: 1px solid var(--ex-button);
-    border-radius: 4px;
   }
   .ex-panel :is(input, textarea, select, [contenteditable]) {
     text-transform: none;

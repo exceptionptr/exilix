@@ -68,11 +68,28 @@ export const hydrateFontOffset = async () => {
 export const [expbarOffset, setExpbarOffset, hydrateExpbarOffset] =
   createPersistedSignal("exileExpbarOffset", 1.8, 1.8);
 
+/**
+ * Background opacity of every widget panel, in percent black. One value for
+ * all widgets (it replaced the per-widget transparency sliders).
+ */
+export const [panelOpacity, setPanelOpacity, hydratePanelOpacityKey] =
+  createPersistedSignal("exilePanelOpacity", 25, 25);
+
+/** Loads the opacity; before it existed, the zone guide's value is used. */
+export const hydratePanelOpacity = async () => {
+  if ((await store.get<number>("exilePanelOpacity")) === undefined) {
+    const zone = await store.get<number>("zoneTransparency");
+    if (typeof zone === "number") return setPanelOpacity(zone);
+  }
+  await hydratePanelOpacityKey();
+};
+
 /** Writes the theme and font size to the root element's CSS variables. */
 export const applyExileTheme = (
   theme: ExileThemeName,
   offset: number,
   expbar = 1.8,
+  opacity = 25,
   height = window.innerHeight,
 ) => {
   const root = document.documentElement;
@@ -80,6 +97,7 @@ export const applyExileTheme = (
   root.style.setProperty("--ex-button", colors.button);
   root.style.setProperty("--ex-fill", colors.fill);
   root.style.setProperty("--ex-expbar-offset", `${expbar}vh`);
+  root.style.setProperty("--ex-panel-alpha", `${opacity}%`);
   root.style.setProperty(
     "--ex-font-size",
     `${fontSizeForHeight(height) + BASE_FONT_OFFSET + offset}pt`,

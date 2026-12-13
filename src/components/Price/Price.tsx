@@ -39,8 +39,6 @@ export function Price() {
         name="price"
         defaultPos={{ x: 615, y: 15 }}
         defaultWidth={450}
-        defaultTransparency={85}
-        transparencySlider
         extraPanel={item.MiscFilters.filters.identified?.value === false}
         extraChildren={
           <ItemPicker

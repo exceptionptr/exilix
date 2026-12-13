@@ -123,11 +123,11 @@ const createSteps = async (category: string): Promise<DriveStep[]> => {
         },
       },
       {
-        element: "#widget-transparency",
+        element: "#toolbar",
         popover: {
-          title: "Adjust transparency",
+          title: "Toolbar",
           description:
-            "Use the slider at the bottom to make the widget more see-through, so it stays out of your way while you play.",
+            "Open settings, and set the background opacity of all widgets at once, so they stay out of your way while you play.",
         },
       },
     );
