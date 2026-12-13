@@ -88,6 +88,6 @@ Copied files keep that notice in `src/assets/exile-ui/LICENSE.md`;
 
 ## Open
 
-Qutm's remaining extras (price check, inventory, session, profiles) are not
-in the list above. ADR 0001 E7 kept the price check; the owner decides
-whether these stay.
+Nothing. Qutm's extras (price check, inventory, session) were removed in
+ADR 0004; character profiles stay, they hold each character's guide
+progress.
