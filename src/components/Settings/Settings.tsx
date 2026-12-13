@@ -1,5 +1,19 @@
 import { filePath, selectFile } from "@/lib/File";
-import { createSignal, For, Match, onSettled, Show, Switch } from "solid-js";
+import {
+  importBuildFiles,
+  plannerDir,
+  plannerResult,
+  showPlannerDir,
+} from "@/lib/BuildPlanner";
+import {
+  createMemo,
+  createSignal,
+  For,
+  Match,
+  onSettled,
+  Show,
+  Switch,
+} from "solid-js";
 import { ShortcutRecorder } from "../ShortcutRecorder";
 import {
   character,
@@ -232,6 +246,8 @@ function GeneralPage() {
         </div>
       </Section>
 
+      <BuildPlannerSection />
+
       <Section title="look">
         <Slider
           label="text size"
@@ -270,6 +286,69 @@ function GeneralPage() {
         </div>
       </Section>
     </>
+  );
+}
+
+/**
+ * Copies .build files (PoB2's export for the game's BuildPlanner) into the
+ * BuildPlanner folder in the game's prefix, found from the Client.txt path.
+ */
+function BuildPlannerSection() {
+  const dir = createMemo(() => plannerDir(filePath()));
+  return (
+    <Section title="build planner">
+      <span class="ex-hint">
+        path of building 2 exports .build files for the game's build planner,
+        which shows the passive tree path, gems and items in game. add .build
+        files or .zip files of them here.
+      </span>
+      <Show
+        when={dir()}
+        fallback={
+          <span class="ex-hint text-[#ff8000]">
+            the game's documents folder was not found next to client.txt. start
+            the game once, or copy the files into documents/my games/path of
+            exile 2/buildplanner in its prefix.
+          </span>
+        }
+      >
+        {(folder) => (
+          <>
+            <div class="flex gap-2">
+              <input
+                type="text"
+                class="ex-input min-w-0 flex-1 truncate font-mono text-[0.8em]"
+                value={folder()}
+                readonly
+              />
+              <button
+                type="button"
+                class="ex-button"
+                onClick={() => showPlannerDir(folder())}
+              >
+                show
+              </button>
+            </div>
+            <div>
+              <button
+                type="button"
+                class="ex-button"
+                onClick={() => importBuildFiles(filePath())}
+              >
+                add .build or .zip files
+              </button>
+            </div>
+          </>
+        )}
+      </Show>
+      <Show when={plannerResult()}>
+        {(r) => (
+          <span class={["ex-hint", { "text-[#ff8000]": !r().ok }]}>
+            {r().text}
+          </span>
+        )}
+      </Show>
+    </Section>
   );
 }
 

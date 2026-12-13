@@ -26,6 +26,13 @@ runs on other Linux desktops.
 | **Map-info**       | On a waystone, the same key shows its mods grouped and coloured by the rank you give them, its stats and a mod bar.                                                       | `Ctrl+D`       |
 | **Search-strings** | A menu of your own searches. A click fills the game's search box (stash, vendor). Off by default.                                                                         | `Ctrl+Shift+S` |
 
+**Builds:** Path of Building 2 exports `.build` files for the game's own
+build planner, which shows the tree path, gems and items in game. Under
+Linux its folder is deep inside the game's Proton prefix; Settings > general
+
+> build planner finds it from your `Client.txt` and copies `.build` files,
+> or `.zip` files of them, into it.
+
 `Ctrl+Shift+F` switches between playing (clicks go to the game) and edit
 mode (move widgets, open Settings from the toolbar, set the background
 opacity). Every hotkey can be changed in Settings.

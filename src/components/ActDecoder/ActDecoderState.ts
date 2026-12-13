@@ -28,7 +28,15 @@ export const selectionOf = (areaId: string) =>
 
 export const setSelection = (areaId: string, sel: ZoneSelection) =>
   setSelections((s) => {
-    s[key(areaId)] = { subzone: sel.subzone, exclude: [...sel.exclude] };
+    const zone = s[key(areaId)];
+    // Change the fields of a zone already in the store (only what moved
+    // re-renders); add the zone the first time.
+    if (!zone) {
+      s[key(areaId)] = { subzone: sel.subzone, exclude: [...sel.exclude] };
+      return;
+    }
+    zone.subzone = sel.subzone;
+    zone.exclude = [...sel.exclude];
   });
 
 export const opsOf = (areaId: string, name: string) =>

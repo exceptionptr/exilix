@@ -1,3 +1,4 @@
+mod build_planner;
 mod client_log;
 mod game;
 #[cfg(target_os = "linux")]
@@ -410,6 +411,31 @@ fn install_kwin_rule() -> Result<(), String> {
 
 // ---------------------------------------------------------------------------
 
+/// The game's BuildPlanner folder for the game whose log is `client_txt`
+/// (build_planner.rs), or None when the game's documents folder is not
+/// found.
+#[tauri::command]
+fn build_planner_dir(client_txt: String) -> Option<String> {
+    build_planner::planner_dir(std::path::Path::new(&client_txt))
+        .map(|d| d.to_string_lossy().into_owned())
+}
+
+/// Copies `.build` files, also out of `.zip` files, into the BuildPlanner
+/// folder. Returns the file names written.
+#[tauri::command(async)]
+fn install_build_files(client_txt: String, files: Vec<String>) -> Result<Vec<String>, String> {
+    let dir = build_planner::planner_dir(std::path::Path::new(&client_txt))
+        .ok_or("the game's documents folder was not found")?;
+    let files: Vec<std::path::PathBuf> = files.into_iter().map(Into::into).collect();
+    let names = build_planner::install(&dir, &files)?;
+    info!(
+        "build planner: installed {} into {}",
+        names.join(", "),
+        dir.display()
+    );
+    Ok(names)
+}
+
 /// Waystone started as a build of Qutm, which kept its settings in the
 /// `qutm` data dir. On the first start, copy that `store.json` over so guide
 /// progress, profiles and settings carry over (ADR 0001 D2). The old files
@@ -483,6 +509,8 @@ pub fn run() {
             current_character,
             pointer_position,
             fill_search,
+            build_planner_dir,
+            install_build_files,
             set_overlay_interactive,
             game_copy_settings,
             os_copy,
