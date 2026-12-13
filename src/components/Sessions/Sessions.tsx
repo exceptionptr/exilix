@@ -86,13 +86,9 @@ export function Session() {
         extraChildren={<TimeTable />}
         startFromBottom={true}
       >
-        <div class="flex items-baseline justify-between gap-4 p-3">
-          <span class="text-xs font-medium uppercase tracking-wider text-base-content/50">
-            Total time:
-          </span>
-          <span class="font-mono text-lg font-semibold tabular-nums px-4">
-            {fmtDuration(0, total())}
-          </span>
+        <div class="flex items-baseline justify-between gap-4 px-3 py-1 pr-8">
+          <span>play time</span>
+          <span class="tabular-nums">{fmtDuration(0, total())}</span>
         </div>
 
         <TimeTableSettings />
@@ -108,7 +104,7 @@ export function TimeTableSettings() {
     <Show when={!passthrough()}>
       <div
         class={[
-          "absolute top-1 h-5 w-1 cursor-pointer p-1 text-base-content/50 hover:text-base-content transition-colors z-11 right-5",
+          "absolute top-1 right-5 z-11 h-5 w-1 cursor-pointer p-1 text-white/50 transition-colors hover:text-ex-gold",
         ]}
         onMouseDown={() => setShowTimesTable((s) => !s)}
       >
@@ -159,48 +155,32 @@ export function TimeTable() {
           hidden: passthrough(),
         }}
       >
-        <div class="p-3 text-sm">
-          <h2 class="mb-2 text-xs font-semibold uppercase tracking-wider text-base-content/50">
-            Session Times
-          </h2>
+        <div class="flex flex-col gap-1 px-3 py-2">
+          <h2 class="ex-heading">sessions</h2>
 
           <Show
             when={session().length > 0}
-            fallback={
-              <p class="text-base-content/50">
-                No sessions yet. Enter an area.
-              </p>
-            }
+            fallback={<p class="ex-hint">no sessions yet. enter an area.</p>}
           >
-            <table class="table table-sm">
+            <table class="w-full border-separate border-spacing-x-3 border-spacing-y-1">
               <thead>
-                <tr class="border-b border-base-content/10">
-                  <th class="text-xs font-medium uppercase tracking-wider text-base-content/50">
-                    Start
-                  </th>
-                  <th class="text-xs font-medium uppercase tracking-wider text-base-content/50">
-                    End
-                  </th>
-                  <th class="text-right text-xs font-medium uppercase tracking-wider text-base-content/50">
-                    Duration
-                  </th>
+                <tr class="ex-hint text-left">
+                  <th class="font-normal">start</th>
+                  <th class="font-normal">end</th>
+                  <th class="text-right font-normal">duration</th>
                 </tr>
               </thead>
               <tbody>
                 <For each={session().slice().reverse()}>
                   {(s) => (
-                    <tr class="border-b border-base-content/5">
+                    <tr>
                       <td>
-                        <div class="font-medium">{s.startZone}</div>
-                        <div class="text-xs text-base-content/50">
-                          {fmtTime(s.start)}
-                        </div>
+                        <div>{s.startZone}</div>
+                        <div class="ex-hint">{fmtTime(s.start)}</div>
                       </td>
                       <td>
-                        <div class="font-medium">{s.endZone || "—"}</div>
-                        <div class="text-xs text-base-content/50">
-                          {fmtTime(s.end)}
-                        </div>
+                        <div>{s.endZone || "—"}</div>
+                        <div class="ex-hint">{fmtTime(s.end)}</div>
                       </td>
                       <td class="text-right tabular-nums">
                         {fmtDuration(s.start, s.end)}

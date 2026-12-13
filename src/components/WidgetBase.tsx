@@ -241,7 +241,7 @@ export function WidgetBase(props: {
         <div class={["h-0", { "self-end": props.startFromBottom }]}>
           <div
             class={[
-              "ex-frame relative h-auto",
+              "ex-panel relative h-auto",
               { "-translate-y-full": props.startFromBottom },
             ]}
           >
