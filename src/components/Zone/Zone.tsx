@@ -1,4 +1,4 @@
-import { For, onSettled, Show } from "solid-js";
+import { createEffect, createSignal, For, onSettled, Show } from "solid-js";
 import { WidgetBase } from "../WidgetBase";
 import {
   initTracker,
@@ -18,6 +18,7 @@ import { loadGuide, saveGuide } from "./utils/Guide";
 import { initCharacterTracker, stopCharacterTracker } from "./utils/Character";
 import { ZoneEditor, ZoneEditorSettings } from "./ZoneEditor";
 import { GuideControls } from "./GuideControls";
+import { guideFade, guideFadeSeconds, guideHidden } from "./utils/Fade";
 import { getCurrentWindow } from "@tauri-apps/api/window";
 import { error } from "@tauri-apps/plugin-log";
 import { dev, RTL } from "../Settings/SettingsState";
@@ -38,6 +39,17 @@ export const safeHtml = (html: string) =>
   });
 
 export function Zone() {
+  // Exile UI's fade: restart the timer whenever the guide changes.
+  const [faded, setFaded] = createSignal(false);
+  createEffect(
+    () => [tracker.zone, content(), guideFade(), guideFadeSeconds()] as const,
+    ([, , fade, seconds]) => {
+      setFaded(false);
+      if (!fade) return;
+      const timer = setTimeout(() => setFaded(true), seconds * 1000);
+      return () => clearTimeout(timer);
+    },
+  );
   const onLoad = () => {
     loadTowns();
     loadGuide();
@@ -81,6 +93,12 @@ export function Zone() {
       <WidgetBase
         name="zone"
         anchor="bottom-center"
+        hidden={guideHidden({
+          fade: guideFade(),
+          faded: faded(),
+          interactive: !passthrough(),
+          areaCode: tracker.zone,
+        })}
         defaultPos={{ x: 20, y: 170 }}
         defaultWidth={450}
         defaultTransparency={25}
@@ -89,12 +107,7 @@ export function Zone() {
         extraChildren={<ZoneEditor />}
         id="zone"
       >
-        <div
-          class={[
-            "ex-row px-3 py-1 text-shadow-lg",
-            { "text-end": RTL() },
-          ]}
-        >
+        <div class={["ex-row px-3 py-1 text-shadow-lg", { "text-end": RTL() }]}>
           {`${towns[tracker.zone]} - Zone Level: ${tracker.zoneLevel}`}
         </div>
 
@@ -148,9 +161,7 @@ export function Zone() {
                       />
                     </Show>
                     <div
-                      class={[
-                        { "line-through opacity-60": done() },
-                      ]}
+                      class={[{ "line-through opacity-60": done() }]}
                       // oxlint-disable-next-line solid/no-innerhtml -- sanitized by safeHtml (DOMPurify)
                       innerHTML={safeHtml(task().text)}
                     />

@@ -10,6 +10,10 @@ import {
   hydrateExpbarOffset,
   hydrateFontOffset,
 } from "./ExileTheme";
+import {
+  hydrateGuideFade,
+  hydrateGuideFadeSeconds,
+} from "@/components/Zone/utils/Fade";
 import { hydrateZone } from "@/components/Zone/Zone";
 import { hydrateLayout } from "@/components/Layout/Layout";
 import { hydratePrice } from "@/components/Price/Price";
@@ -21,6 +25,8 @@ export const HydratePersistedSignals = async () => {
     hydrateExileTheme(),
     hydrateFontOffset(),
     hydrateExpbarOffset(),
+    hydrateGuideFade(),
+    hydrateGuideFadeSeconds(),
     hydrateRTL(),
     hydrateTextSlider(),
     hydrateDev(),
