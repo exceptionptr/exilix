@@ -10,20 +10,18 @@ test("no pointer: top center, as before", () => {
   });
 });
 
-test("item in the right half: tooltip left of the mouse", () => {
-  // inventory on the right of a 3440x1440 screen
+test("item in the right half: left of the mouse, under the game tooltip", () => {
+  // inventory on the right of a 3440x1440 screen (the reported case)
   expect(placeTooltip({ x: 3000, y: 700 }, 3440, 1440)).toEqual({
     right: "464px",
-    top: "700px",
-    transform: "translateY(-50%)",
+    top: "712px",
   });
 });
 
-test("item in the left half near the bottom: right of it, growing up", () => {
+test("item low on the screen: above the mouse", () => {
   expect(placeTooltip({ x: 400, y: 1300 }, 3440, 1440)).toEqual({
     left: "424px",
-    top: "1300px",
-    transform: "translateY(-100%)",
+    bottom: "152px",
   });
 });
 
