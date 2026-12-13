@@ -1,7 +1,8 @@
 import { store } from "@/lib/Store";
 import { listen } from "@tauri-apps/api/event";
 import { error, info } from "@tauri-apps/plugin-log";
-import { createStore } from "solid-js";
+import { createStore, flush } from "solid-js";
+import { invoke } from "@tauri-apps/api/core";
 
 export interface Character {
   name: string;
@@ -41,6 +42,29 @@ export const initCharacterTracker = () => {
     listening = undefined;
     return () => {};
   });
+};
+
+/**
+ * Sets the character from the newest level-up line in Client.txt, so the
+ * level is known at startup. Keeps a character the user named in settings
+ * unless the log's newest level-up is that character.
+ */
+export const restoreCharacter = async (filePath: string) => {
+  try {
+    await loadCharacter();
+    const up = await invoke<Character | null>("current_character", {
+      filePath,
+    });
+    if (!up) return;
+    if (character.name && character.name !== up.name) return;
+    if (character.level >= up.level && character.class === up.class) return;
+    info(`character from Client.txt: ${up.class} level ${up.level}`);
+    setCharacter(() => ({ ...up }));
+    flush();
+    await saveCharacter();
+  } catch (e) {
+    error("reading character: " + e);
+  }
 };
 
 export const stopCharacterTracker = async () => {

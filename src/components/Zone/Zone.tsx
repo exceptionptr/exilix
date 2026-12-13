@@ -17,7 +17,7 @@ import { loadTowns, towns } from "./utils/Towns";
 import { loadGuide, saveGuide } from "./utils/Guide";
 import { initCharacterTracker, stopCharacterTracker } from "./utils/Character";
 import { ZoneEditor, ZoneEditorSettings } from "./ZoneEditor";
-import { LevelWarning } from "./LevelWarning";
+import { GuideControls } from "./GuideControls";
 import { getCurrentWindow } from "@tauri-apps/api/window";
 import { error } from "@tauri-apps/plugin-log";
 import { dev, RTL } from "../Settings/SettingsState";
@@ -98,7 +98,6 @@ export function Zone() {
           {`${towns[tracker.zone]} - Zone Level: ${tracker.zoneLevel}`}
         </div>
 
-        <LevelWarning />
         <Show when={dev()}>
           <ZoneEditorSettings />
         </Show>
@@ -170,6 +169,8 @@ export function Zone() {
             }}
           </For>
         </div>
+
+        <GuideControls />
       </WidgetBase>
     </Show>
   );

@@ -80,6 +80,11 @@ pub fn last_area(text: &str) -> Option<AreaInfo> {
     text.lines().rev().find_map(parse_area)
 }
 
+/// The last level-up in `text`.
+pub fn last_level_up(text: &str) -> Option<LevelUp> {
+    text.lines().rev().find_map(parse_level_up)
+}
+
 pub fn parse_level_up(line: &str) -> Option<LevelUp> {
     let (before, after) = line.split_once(" is now level ")?;
     let who = before.rsplit_once(": ")?.1; // "Name (Class)"
@@ -238,6 +243,12 @@ mod tests {
             Some("G1_town".to_string())
         );
         assert_eq!(last_area("no areas here\n"), None);
+    }
+
+    #[test]
+    fn last_level_up_is_the_newest() {
+        let up = last_level_up(SAMPLE).unwrap();
+        assert_eq!((up.name.as_str(), up.level), ("Hero", 2));
     }
 
     #[test]

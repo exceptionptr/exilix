@@ -186,11 +186,11 @@ const createSteps = async (category: string): Promise<DriveStep[]> => {
         },
       },
       {
-        element: "#level-warning",
+        element: "#guide-controls",
         popover: {
-          title: "Level warning",
+          title: "Level and experience",
           description:
-            "If your level is too high or too low for this zone's experience threshold, a warning appears here.",
+            "Your level, and the zone's experience: the safe level range in green, or the experience penalty in orange.",
           side: "right",
         },
       },

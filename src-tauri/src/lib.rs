@@ -55,19 +55,30 @@ fn tail_file(
     Ok(())
 }
 
+/// The last `max` bytes of a file, as text.
+fn read_tail(path: &str, max: u64) -> Result<String, String> {
+    use std::io::{Read, Seek, SeekFrom};
+    let mut file = std::fs::File::open(path).map_err(|e| format!("{path}: {e}"))?;
+    let len = file.metadata().map_err(|e| e.to_string())?.len();
+    file.seek(SeekFrom::Start(len.saturating_sub(max)))
+        .map_err(|e| e.to_string())?;
+    let mut bytes = Vec::new();
+    file.read_to_end(&mut bytes).map_err(|e| e.to_string())?;
+    Ok(String::from_utf8_lossy(&bytes).into_owned())
+}
+
 /// The zone the player is in now, from the end of Client.txt. Reads at most
 /// the last 2 MiB.
 #[tauri::command]
 fn current_area(file_path: String) -> Result<Option<client_log::AreaInfo>, String> {
-    use std::io::{Read, Seek, SeekFrom};
-    const TAIL: u64 = 2 * 1024 * 1024;
-    let mut file = std::fs::File::open(&file_path).map_err(|e| format!("{file_path}: {e}"))?;
-    let len = file.metadata().map_err(|e| e.to_string())?.len();
-    file.seek(SeekFrom::Start(len.saturating_sub(TAIL)))
-        .map_err(|e| e.to_string())?;
-    let mut bytes = Vec::new();
-    file.read_to_end(&mut bytes).map_err(|e| e.to_string())?;
-    Ok(client_log::last_area(&String::from_utf8_lossy(&bytes)))
+    Ok(client_log::last_area(&read_tail(&file_path, 2 << 20)?))
+}
+
+/// The most recent level-up in Client.txt (last 16 MiB), so the guide knows
+/// the character's level at startup.
+#[tauri::command]
+fn current_character(file_path: String) -> Result<Option<client_log::LevelUp>, String> {
+    Ok(client_log::last_level_up(&read_tail(&file_path, 16 << 20)?))
 }
 
 /// Lets the layer-shell overlay take the keyboard only while it is
@@ -349,6 +360,7 @@ pub fn run() {
             tail_file,
             discover_game_files,
             current_area,
+            current_character,
             set_overlay_interactive,
             game_copy_settings,
             os_copy,
