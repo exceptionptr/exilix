@@ -44,3 +44,9 @@ strip = true
 [target.'cfg(not(any(target_os = "android", target_os = "ios")))'.dependencies]
 tauri-plugin-global-shortcut = "2"
 tauri-plugin-single-instance = "2"
+
+# Layer-shell overlay on Wayland (src/layer_shell.rs). gtk is the version
+# Tauri already builds; libc provides dlopen for libgtk-layer-shell.
+[target.'cfg(target_os = "linux")'.dependencies]
+gtk = "0.19"
+libc = "0.2"

@@ -1,5 +1,7 @@
 mod client_log;
 mod game;
+#[cfg(target_os = "linux")]
+mod layer_shell;
 mod tail;
 
 use client_log::LogEvent;
@@ -66,6 +68,23 @@ fn current_area(file_path: String) -> Result<Option<client_log::AreaInfo>, Strin
     let mut bytes = Vec::new();
     file.read_to_end(&mut bytes).map_err(|e| e.to_string())?;
     Ok(client_log::last_area(&String::from_utf8_lossy(&bytes)))
+}
+
+/// Lets the layer-shell overlay take the keyboard only while it is
+/// interactive. No-op without layer-shell.
+#[tauri::command]
+fn set_overlay_interactive(window: tauri::WebviewWindow, interactive: bool) {
+    #[cfg(target_os = "linux")]
+    {
+        let w = window.clone();
+        let _ = window.run_on_main_thread(move || {
+            if let Ok(gtk_window) = w.gtk_window() {
+                layer_shell::set_interactive(&gtk_window, interactive);
+            }
+        });
+    }
+    #[cfg(not(target_os = "linux"))]
+    let _ = (window, interactive);
 }
 
 /// Path of Exile 2 files found in the user's Steam libraries.
@@ -282,9 +301,28 @@ fn install_kwin_rule() -> Result<(), String> {
 pub fn run() {
     tauri::Builder::default()
         .manage(TailControl::default())
-        .setup(|_| {
+        .setup(|app| {
             if let Ok(duration) = SystemTime::now().duration_since(UNIX_EPOCH) {
                 info!("tauri start: {}", duration.as_millis());
+            }
+            // The window starts hidden (tauri.conf.json) so it can become a
+            // layer-shell surface before GTK first shows it.
+            if let Some(window) = app.get_webview_window("main") {
+                #[cfg(target_os = "linux")]
+                if let Ok(gtk_window) = window.gtk_window() {
+                    for (i, model, g) in layer_shell::monitors(&gtk_window) {
+                        info!(
+                            "monitor {i}: {model} {}x{} at {},{}",
+                            g.width(),
+                            g.height(),
+                            g.x(),
+                            g.y()
+                        );
+                    }
+                    let layered = layer_shell::apply(&gtk_window);
+                    info!("layer-shell overlay: {layered}");
+                }
+                window.show()?;
             }
             Ok(())
         })
@@ -306,6 +344,7 @@ pub fn run() {
             tail_file,
             discover_game_files,
             current_area,
+            set_overlay_interactive,
             game_copy_settings,
             os_copy,
             alt_tab,

@@ -21,6 +21,7 @@
         "decorations": false,
         "focusable": true,
         "focus": false,
+        "visible": false,
         "shadow": false,
         "width": 0,
         "height": 0

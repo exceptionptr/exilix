@@ -3146,6 +3146,8 @@ name = "qutm"
 version = "0.8.9"
 dependencies = [
  "enigo",
+ "gtk",
+ "libc",
  "serde",
  "serde_json",
  "tauri",
