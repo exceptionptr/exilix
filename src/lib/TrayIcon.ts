@@ -12,7 +12,7 @@ import {
   importLayouts,
   resetLayoutZone,
 } from "@/components/Layout/LayoutState";
-import { setShowSettings } from "@/components/Settings/Settings";
+import { setShowSettings } from "@/components/Settings/SettingsState";
 import { resetTracker } from "@/components/Zone/utils/Tracker";
 import { resetCharacter } from "@/components/Zone/utils/Character";
 import { startTour } from "@/components/Help/Tour";

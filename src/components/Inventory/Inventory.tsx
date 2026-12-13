@@ -14,7 +14,7 @@ import { createShortcut } from "@/lib/Shortcut";
 import { getCurrentWindow } from "@tauri-apps/api/window";
 import { error } from "@tauri-apps/plugin-log";
 import { overviews, loadOverviews } from "@/lib/Overviews";
-import { createPersistedSignal } from "@/lib/CreatePersistedSignal";
+import { createPersistedSignal } from "@/lib/PersistedSignal";
 
 export const [showInventory, setShowInventory, hydrateInventory] =
   createPersistedSignal("showInventory", false, false);

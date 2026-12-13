@@ -9,7 +9,10 @@
     "build": "vite build",
     "serve": "vite preview",
     "tauri": "tauri",
-    "lint": "oxlint src",
+    "lint": "oxlint src tests",
+    "typecheck": "tsc --noEmit && tsc --noEmit -p tests/tsconfig.json",
+    "test": "bun test",
+    "test:rust": "cargo test --manifest-path src-tauri/Cargo.toml",
     "update": "bun update --latest && cd src-tauri && cargo update"
   },
   "license": "Apache-2.0",

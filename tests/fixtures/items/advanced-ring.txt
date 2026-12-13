@@ -1,0 +1,19 @@
+Item Class: Rings
+Rarity: Rare
+Storm Loop
+Sapphire Ring
+--------
+Requirements:
+Level: 40
+--------
+Item Level: 75
+--------
+{ Implicit Modifier }
++24(20-30)% to Cold Resistance (implicit)
+--------
+{ Prefix Modifier "Hale" (Tier: 4) — Life }
++62(55-69) to maximum Life
+{ Suffix Modifier "of the Squall" (Tier: 3) — Elemental, Lightning, Resistance }
++30(26-30)% to Lightning Resistance
+{ Suffix Modifier "of the Fox" — Attribute }
++12(9-15) to Strength and Dexterity

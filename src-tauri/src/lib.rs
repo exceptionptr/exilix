@@ -1,5 +1,7 @@
+mod client_log;
+
+use client_log::LogEvent;
 use enigo::{Direction, Enigo, Key, Keyboard, Settings};
-use serde::Serialize;
 use std::process::Command;
 use std::thread;
 use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
@@ -13,95 +15,6 @@ use tokio::io::{AsyncBufReadExt, AsyncSeekExt, BufReader, SeekFrom};
 // ---------------------------------------------------------------------------
 // tail_file: track Client.txt and emit signals
 // ---------------------------------------------------------------------------
-
-#[derive(Clone, Serialize)]
-struct AreaInfo {
-    level: u32,
-    code: String,
-}
-
-fn parse_area(line: &str) -> Option<AreaInfo> {
-    let rest = line.split_once("Generating level ")?.1;
-    let (level, rest) = rest.split_once(" area \"")?;
-    let code = rest.split_once('"')?.0;
-
-    if code.is_empty() {
-        return None;
-    }
-
-    Some(AreaInfo {
-        level: level.parse().ok()?,
-        code: code.to_string(),
-    })
-}
-
-#[derive(Clone, Serialize)]
-struct LevelUp {
-    name: String,
-    class: String,
-    level: u32,
-}
-
-fn parse_level_up(line: &str) -> Option<LevelUp> {
-    let (before, after) = line.split_once(" is now level ")?;
-    let who = before.rsplit_once(": ")?.1; // "Name (Class)"
-    let (name, class) = who.split_once(" (")?;
-    let class = class.strip_suffix(')')?;
-    let level = after.split_whitespace().next()?.parse().ok()?;
-
-    Some(LevelUp {
-        name: name.to_string(),
-        class: class.to_string(),
-        level,
-    })
-}
-
-#[derive(Clone, Serialize)]
-struct OverlayFocus {
-    show: bool,
-    source: String,
-}
-
-fn parse_overlay(line: &str) -> Option<OverlayFocus> {
-    if line.contains("[STARTUP] Loading Start") {
-        Some(OverlayFocus {
-            show: true,
-            source: "start".to_string(),
-        })
-    } else if line.contains("[WINDOW] Gained focus") {
-        Some(OverlayFocus {
-            show: true,
-            source: "gained".to_string(),
-        })
-    } else if line.contains("Set Source") && !line.contains("unknown") {
-        Some(OverlayFocus {
-            show: true,
-            source: "menuClosed".to_string(),
-        })
-    } else if line.contains("[WINDOW] Lost focus") {
-        Some(OverlayFocus {
-            show: false,
-            source: "lost".to_string(),
-        })
-    } else if line.contains("Closing game gracefully") {
-        Some(OverlayFocus {
-            show: false,
-            source: "close".to_string(),
-        })
-    } else if line.contains("Set Source [(unknown)]") {
-        Some(OverlayFocus {
-            show: false,
-            source: "menu".to_string(),
-        })
-    } else {
-        None
-    }
-}
-
-fn parse_quote(line: &str) -> Option<&str> {
-    let quote = line.trim_end().rsplit_once(": ")?.1;
-    (!quote.is_empty()).then_some(quote)
-}
 
 #[tauri::command]
 async fn tail_file(window: Window, file_path: String) -> Result<(), String> {
@@ -124,14 +37,14 @@ async fn tail_file(window: Window, file_path: String) -> Result<(), String> {
             continue;
         }
 
-        if let Some(show) = parse_overlay(&line) {
-            let _ = window.emit("show-overlay", show);
-        } else if let Some(level_up) = parse_level_up(&line) {
-            let _ = window.emit("character-level-up", level_up);
-        } else if let Some(area) = parse_area(&line) {
-            let _ = window.emit("area-entered", area);
-        } else if let Some(quote) = parse_quote(&line) {
-            let _ = window.emit("log-quote", quote);
+        if let Some(event) = client_log::classify(&line) {
+            let name = event.name();
+            let _ = match event {
+                LogEvent::Overlay(show) => window.emit(name, show),
+                LogEvent::LevelUp(level_up) => window.emit(name, level_up),
+                LogEvent::Area(area) => window.emit(name, area),
+                LogEvent::Quote(quote) => window.emit(name, quote),
+            };
         }
 
         line.clear();

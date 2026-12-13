@@ -1,0 +1,15 @@
+Item Class: Two Hand Maces
+Rarity: Rare
+Brute Knell
+Forge Maul
+--------
+Physical Damage: 100-160 (augmented)
+Fire Damage: 20-40 (augmented)
+Critical Hit Chance: 5.00%
+Attacks per Second: 1.10
+--------
+Item Level: 70
+--------
+120% increased Physical Damage
+Adds 20 to 40 Fire Damage
++40 to Strength

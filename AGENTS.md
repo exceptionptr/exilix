@@ -32,13 +32,24 @@ data may be older than these. When unsure, read the docs instead of guessing:
 
 - `bun install`
 - `bun run tauri dev`: run the app
-- `bun run lint`: oxlint with the Solid 2 rules
-- `bunx tsc --noEmit`: typecheck (`build` does not typecheck)
+- `bun run lint`: oxlint with the Solid 2 rules (`src` and `tests`)
+- `bun run typecheck`: app and tests (`build` does not typecheck)
+- `bun test`: frontend tests in `tests/` (Tauri packages are stubbed in
+  `tests/setup/tauri-mocks.ts`)
 - `bun run build`: frontend build
+- `bun run test:rust`: Rust unit tests
 - `cargo check --manifest-path src-tauri/Cargo.toml`: after Rust changes
 
-There are no tests. Before finishing, run typecheck, lint and build, and add no
-new warnings. Say what you could not verify in the running app.
+Before finishing, run typecheck, lint, `bun test`, build, and for Rust
+changes `bun run test:rust`, and add no new warnings. Say what you could not
+verify in the running app.
+
+Tests use real data only: copied item text, `Client.txt` lines and API
+responses go in `tests/fixtures/` with their source noted, and personal
+names and chat are redacted. A known bug is written as `test.failing` with
+the correct expectation; turn it into `test` when the bug is fixed. Modules
+that tests import must not import `.tsx` files: keep state and logic in
+`.ts` modules (for example `Settings/SettingsState.ts`).
 
 ## Layout
 

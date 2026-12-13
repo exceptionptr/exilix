@@ -1,0 +1,19 @@
+# Test fixtures
+
+Real data only. Note the source of every file here.
+
+| Path | Source | License |
+| --- | --- | --- |
+| `logs/client-sample.txt` | PoE2 `Client.txt` (Steam, Proton), redacted. See `logs/README.md`. | Game output |
+| `logs/area-codes-seen.txt` | Every `Generating level … area "<code>"` code in the same log, 2026-05 to 2026-12. | Game output |
+| `items/advanced-ring.txt`, `items/helmet-new.txt`, `items/two-hand-mace.txt` | Item text copied from the game, from path-of-upgrading `tests/itemtexts.h` (Corey Deli). | MIT |
+| `trade/stats-subset.json` | `GET https://www.pathofexile.com/api/trade2/data/stats` on 2026-12-13, trimmed to the entries the item fixtures use (55 of 9272). | GGG API response |
+
+## Still needed (capture in game)
+
+The parser scenarios in `docs/audit/price-check.md` (P6–P17) need more
+copied items: a unique, an unidentified unique, a waystone, a skill gem, a
+weapon with elemental damage, items with runes and soul cores, a fractured
+item, a currency stack, and each in both plain (Ctrl+C) and advanced
+(Ctrl+Alt+C) form. Paste each into `items/<name>.txt` and remove the
+character name if one appears.

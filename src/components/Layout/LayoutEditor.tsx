@@ -1,6 +1,6 @@
 import { passthrough } from "@/lib/Passthrough";
 import { Accessor, createSignal, For, onSettled, Setter, Show } from "solid-js";
-import { RTL } from "../Settings/Settings";
+import { RTL } from "../Settings/SettingsState";
 import {
   addIcon,
   removeIcon,

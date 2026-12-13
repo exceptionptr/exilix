@@ -11,7 +11,7 @@ import { WidgetBase } from "../WidgetBase";
 import { passthrough } from "@/lib/Passthrough";
 import { getCurrentWindow } from "@tauri-apps/api/window";
 import { error } from "@tauri-apps/plugin-log";
-import { createPersistedSignal } from "@/lib/CreatePersistedSignal";
+import { createPersistedSignal } from "@/lib/PersistedSignal";
 
 export const [showSession, setShowSession, hydrateSession] =
   createPersistedSignal("showSession", false, true);

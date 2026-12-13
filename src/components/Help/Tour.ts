@@ -25,7 +25,7 @@ import {
 import { loadTowns } from "../Zone/utils/Towns";
 import { loadGuide } from "../Zone/utils/Guide";
 import { error } from "@tauri-apps/plugin-log";
-import { autoWidgetWidth } from "../Settings/Settings";
+import { autoWidgetWidth } from "../Settings/SettingsState";
 import { showSession } from "../Sessions/Sessions";
 import {
   initSessionTracker,

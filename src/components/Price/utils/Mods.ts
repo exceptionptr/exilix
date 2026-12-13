@@ -3,7 +3,7 @@ import { fetch } from "@tauri-apps/plugin-http";
 import { store } from "@/lib/Store";
 import { createSignal, createStore } from "solid-js";
 import pkg from "../../../../package.json";
-import { league } from "@/components/Settings/Settings";
+import { league } from "@/components/Settings/SettingsState";
 
 export interface ApiResponse {
   result: StatCategory[];
@@ -22,6 +22,15 @@ export interface StatEntry {
 }
 
 export type Mods = Record<string, Record<string, string>>;
+
+/** Turns the trade2 `data/stats` response into category → text → stat id. */
+export const toModsTable = (data: ApiResponse): Mods =>
+  data.result.reduce<Mods>((acc, category) => {
+    acc[category.id] = Object.fromEntries(
+      category.entries.map((entry) => [entry.text, entry.id]),
+    );
+    return acc;
+  }, {});
 
 export const [mods, setMods] = createStore<Mods>({});
 const [modsLeague, setModsLeague] = createSignal("");
@@ -50,14 +59,7 @@ export const fetchMods = async () => {
       throw new Error("Invalid API response format: 'result' array missing");
     }
 
-    const result = data.result.reduce<Mods>((acc, category) => {
-      acc[category.id] = Object.fromEntries(
-        category.entries.map((entry) => [entry.text, entry.id]),
-      );
-      return acc;
-    }, {});
-
-    return result;
+    return toModsTable(data);
   } catch (e) {
     error("fetching mods: " + e);
   }

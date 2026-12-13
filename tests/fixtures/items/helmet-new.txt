@@ -1,0 +1,23 @@
+Item Class: Helmets
+Rarity: Rare
+Doom Visage
+Expert Visored Helm
+--------
+Quality: +20% (augmented)
+Armour: 312 (augmented)
+--------
+Requirements:
+Level: 65
+Str: 101
+--------
+Sockets: S
+--------
+Item Level: 79
+--------
++12% to Cold Resistance (rune)
+--------
++89 to maximum Life
++32% to Fire Resistance
++11% to all Elemental Resistances
++14 to Strength
+12% reduced Attribute Requirements

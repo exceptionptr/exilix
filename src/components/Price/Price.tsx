@@ -16,7 +16,7 @@ import {
 import { ItemRenderer } from "./ItemRenderer";
 import { createShortcut } from "@/lib/Shortcut";
 import { loadMods } from "./utils/Mods";
-import { createPersistedSignal } from "@/lib/CreatePersistedSignal";
+import { createPersistedSignal } from "@/lib/PersistedSignal";
 
 export const [showPrice, setShowPrice, hydratePrice] = createPersistedSignal(
   "showPrice",

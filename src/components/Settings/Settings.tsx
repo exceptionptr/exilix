@@ -15,7 +15,21 @@ import { WidgetToggle } from "./WidgetToggle";
 import { enablePassthrough } from "@/lib/Passthrough";
 import { clearInventory } from "../Inventory/InventoryState";
 import { startTour } from "../Help/Tour";
-import { createPersistedSignal } from "@/lib/CreatePersistedSignal";
+import {
+  autoWidgetWidth,
+  dev,
+  league,
+  RTL,
+  setAutoWidgetWidth,
+  setDev,
+  setLeague,
+  setRTL,
+  setShowSettings,
+  setTextSlider,
+  showSettings,
+  TEXT_SIZES,
+  textSlider,
+} from "./SettingsState";
 import { resetTracker } from "../Zone/utils/Tracker";
 import { resetLayoutZone } from "../Layout/LayoutState";
 import { resetSession } from "../Sessions/SessionsState";
@@ -34,14 +48,6 @@ import {
 } from "@/lib/Profiles";
 import { checkKwinRule, offerKwin } from "@/lib/KWin";
 import { KWinRuleCard } from "./KWinRuleCard";
-
-const TEXT_SIZES = [
-  "text-xs",
-  "text-sm",
-  "text-base",
-  "text-lg",
-  "text-xl",
-] as const;
 
 const TABS = [
   {
@@ -67,31 +73,6 @@ const TABS = [
 ] as const;
 
 type TabId = (typeof TABS)[number]["id"];
-
-export const [textSlider, setTextSlider, hydrateTextSlider] =
-  createPersistedSignal("textSize", 1, 1);
-export const [RTL, setRTL, hydrateRTL] = createPersistedSignal(
-  "RTL",
-  false,
-  false,
-);
-export const [dev, setDev, hydrateDev] = createPersistedSignal(
-  "dev",
-  false,
-  false,
-);
-export const [league, setLeague, hydrateLeague] = createPersistedSignal(
-  "league",
-  "Conquerors of Wraeclast",
-  "Conquerors of Wraeclast",
-);
-export const [autoWidgetWidth, setAutoWidgetWidth, hydrateAutoWidgetWidth] =
-  createPersistedSignal("autoWidgetWidth", false, true);
-
-export const textSize = () => TEXT_SIZES[textSlider()];
-export const textSizeSmall = () => TEXT_SIZES[Math.max(textSlider() - 1, 0)];
-
-export const [showSettings, setShowSettings] = createSignal(false);
 
 export function Settings() {
   const [tab, setTab] = createSignal<TabId>("general");

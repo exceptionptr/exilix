@@ -3,7 +3,7 @@ import { store } from "@/lib/Store";
 import { JSX } from "@solidjs/web/jsx-runtime";
 import { info } from "@tauri-apps/plugin-log";
 import { createSignal, onSettled, Show, untrack } from "solid-js";
-import { autoWidgetWidth } from "./Settings/Settings";
+import { autoWidgetWidth } from "./Settings/SettingsState";
 
 type Pos = { x: number; y: number };
 const MIN_WIDTH = 200;

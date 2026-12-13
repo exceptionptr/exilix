@@ -19,7 +19,7 @@ import {
   moveTaskUp,
   removeTask,
 } from "./utils/Guide";
-import { RTL } from "../Settings/Settings";
+import { RTL } from "../Settings/SettingsState";
 
 export const [openEditor, setOpenEditor] = createSignal(false);
 

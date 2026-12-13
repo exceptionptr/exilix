@@ -1,0 +1,26 @@
+2026/05/31 08:51:18 ***** LOG FILE OPENING *****
+2026/05/31 08:51:19 329169 bdfe0c38 [INFO Client 300] [STARTUP] Loading Start
+2026/05/31 08:51:20 329322 7fbd1225 [INFO Client 300] [SCENE] Set Source [(unknown)]
+2026/05/31 08:51:21 330564 528852be [INFO Client 300] [WINDOW] Lost focus
+2026/05/31 08:51:42 351730 528852ff [INFO Client 300] [WINDOW] Gained focus
+2026/05/31 08:51:45 354774 d5a3275d [WARN Client 300] OODLE ERROR : newLZ_get_offsets_excesses failed
+2026/05/31 15:48:42 25372014 7fbd1225 [INFO Client 300] [SCENE] Set Source [(null)]
+2026/05/31 15:48:42 25372087 78f666a3 [WARN Client 300] Atlas input suspension DISABLED
+2026/05/31 15:48:42 25372110 2caa233f [DEBUG Client 300] Generating level 1 area "G1_1" with seed 4046136655
+2026/05/31 15:48:43 25372375 f0c29df1 [INFO Client 300] Tile hash: 804175057
+2026/05/31 15:49:06 25395655 3ef23347 [INFO Client 300] #Player1: global chat message
+2026/05/31 15:56:58 25867861 3ef23347 [INFO Client 300] : Hero (Ranger) is now level 2
+2026/05/31 15:58:00 25929552 f4ab5af9 [INFO Client 300] Successfully allocated passive skill id: projectiles15, name: Projectile Damage
+2026/05/31 15:58:09 25938484 3ef23347 [INFO Client 300] The Bloated Miller: Saw you in half!
+2026/05/31 16:05:07 26356747 2caa233f [DEBUG Client 300] Generating level 15 area "G1_town" with seed 1
+2026/05/31 16:07:16 26486157 7fbd1225 [INFO Client 300] [SCENE] Set Source [Clearfell]
+2026/06/01 21:57:25 52038535 3ef23347 [INFO Client 436] : Trade accepted.
+2026/06/01 21:57:28 52041622 3ef23347 [INFO Client 436] Finn: None of it's junk... Trust me.
+2026/06/04 15:14:22 19295349 3ef23347 [INFO Client 300] : You have received 2 Passive Skill Points.
+2026/06/04 15:14:22 19295349 3ef23347 [INFO Client 300] : You have received 2 Weapon Set Passive Skill Points.
+2026/06/04 22:06:14 44006772 3ef23347 [INFO Client 300] @From Player2: Hi, I would like to buy your item
+2026/06/07 13:36:39 4158573 3ef23347 [INFO Client 308] : 6 Death Crystals remaining
+2026/06/07 20:19:30 28329088 3ef23347 [INFO Client 300] : Hero has been slain.
+2026/06/13 21:54:38 42328883 3ef23347 [INFO Client 300] $Player3: trade chat message
+2026/12/12 23:58:45 53100420 3ef23181 [INFO Client 476] : OtherPlayer has joined the area.
+2026/05/31 08:56:50 659370 a1e4151a [INFO Client 300] Closing game gracefully

@@ -8,8 +8,8 @@ import {
   layoutZone,
   stopLayoutTracker,
 } from "./LayoutState";
-import { createPersistedSignal } from "@/lib/CreatePersistedSignal";
-import { dev } from "../Settings/Settings";
+import { createPersistedSignal } from "@/lib/PersistedSignal";
+import { dev } from "../Settings/SettingsState";
 import { LayoutEditor, LayoutEditorSettings } from "./LayoutEditor";
 
 export const [showLayout, setShowLayout, hydrateLayout] = createPersistedSignal(

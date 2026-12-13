@@ -26,8 +26,8 @@ import {
   textSize,
   textSizeSmall,
   textSlider,
-} from "../Settings/Settings";
-import { createPersistedSignal } from "@/lib/CreatePersistedSignal";
+} from "../Settings/SettingsState";
+import { createPersistedSignal } from "@/lib/PersistedSignal";
 import DOMPurify from "dompurify";
 import { passthrough } from "@/lib/Passthrough";
 
