@@ -48,7 +48,10 @@ Copied files keep that notice in `src/assets/exile-ui/LICENSE.md`;
 - Act-decoder: Exile UI shows the layouts while Tab is held. On Wayland a
   global shortcut takes its key from the game, and Tab is the game's map
   key, so Waystone uses its own key (default Ctrl+Tab, Exile UI's
-  "alternative hotkey"), held to show. The overlay takes either all clicks
+  "alternative hotkey"). It toggles the layouts instead of showing them
+  while held (owner, 2026-12-13). The images' black background is made
+  transparent, so the panel background with the global opacity shows
+  instead. The overlay takes either all clicks
   or none, so narrowing down, rotating and flipping happen in edit mode,
   where the images stay up. Choices last for the session, as in Exile UI.
   Not ported: the alignment toggle, dragging, mouse-wheel resizing (a size

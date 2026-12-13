@@ -4,12 +4,12 @@ import { passthrough } from "@/lib/Passthrough";
 import { tracker } from "../Zone/utils/Tracker";
 import {
   actDecoderSize,
-  decoderHeld,
+  decoderOpen,
   opsOf,
   resetAllZones,
   resetZone,
   selectionOf,
-  setDecoderHeld,
+  setDecoderOpen,
   setOps,
   setSelection,
   zoneChanged,
@@ -50,18 +50,14 @@ const control = (name: string) =>
 
 /**
  * Exile UI's act-decoder: the current zone's possible layouts in a column on
- * the left edge, shown while its key is held. In edit mode the images stay
+ * the left edge; its key shows and hides them. In edit mode the images stay
  * up and can be narrowed down: click a layout to open its sub-layouts or
  * keep only it, right-click to rule it out, and turn or flip an image to
  * match the minimap.
  */
 export function ActDecoder() {
-  createShortcut(
-    "actDecoder",
-    "Control+Tab",
-    false,
-    () => setDecoderHeld(false),
-    () => setDecoderHeld(true),
+  createShortcut("actDecoder", "Control+Tab", false, () =>
+    setDecoderOpen(!decoderOpen()),
   );
 
   const area = () => tracker.zone;
@@ -73,11 +69,22 @@ export function ActDecoder() {
     `min(${Math.round(600 * actDecoderSize() * (isNote(name) ? 0.66 : 1))}px, calc((100vh - 4em) / ${count() + 0.33}))`;
 
   return (
-    <Show when={layouts().length > 0 && (decoderHeld() || editing())}>
+    <Show when={layouts().length > 0 && (decoderOpen() || editing())}>
       <div
         id="act-decoder"
         class="fixed top-1/2 left-0 z-20 flex -translate-y-1/2 flex-col gap-[0.5vh] p-[0.5vh]"
       >
+        {/* The images are drawn on black: this filter turns the black
+            transparent, so the panel background below each image (global
+            opacity) shows through and lines and icons stay solid. */}
+        <svg class="absolute h-0 w-0" aria-hidden="true">
+          <filter id="act-decoder-black" color-interpolation-filters="sRGB">
+            <feColorMatrix
+              type="matrix"
+              values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  4 4 4 0 -0.25"
+            />
+          </filter>
+        </svg>
         <Show when={editing()}>
           <div class="flex gap-1">
             <Show when={zoneChanged(area())}>
@@ -111,12 +118,15 @@ export function ActDecoder() {
                 <Show when={!isNote(name) && count() > 1}>{i() + 1}</Show>
               </span>
               <div
-                class="overflow-hidden border border-ex-button"
+                class="ex-frame overflow-hidden rounded-none"
                 style={{ width: size(name), height: size(name) }}
               >
                 <img
                   class={["h-full w-full", { "cursor-pointer": editing() }]}
-                  style={{ transform: transformOf(opsOf(area(), name)) }}
+                  style={{
+                    transform: transformOf(opsOf(area(), name)),
+                    filter: "url(#act-decoder-black)",
+                  }}
                   src={imageOf(area(), name)}
                   alt={`layout ${name}`}
                   onClick={() =>

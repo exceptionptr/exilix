@@ -9,8 +9,8 @@ export const [showActDecoder, setShowActDecoder, hydrateActDecoder] =
 export const [actDecoderSize, setActDecoderSize, hydrateActDecoderSize] =
   createPersistedSignal("actDecoderSize", 0.7, 0.7);
 
-/** Whether the act-decoder key is held down. */
-export const [decoderHeld, setDecoderHeld] = createSignal(false);
+/** Whether the hotkey has opened the act-decoder (it toggles). */
+export const [decoderOpen, setDecoderOpen] = createSignal(false);
 
 /**
  * The player's choices per area, for this session (Exile UI keeps them in
