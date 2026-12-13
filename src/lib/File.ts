@@ -4,7 +4,7 @@ import { error, info } from "@tauri-apps/plugin-log";
 import { createSignal } from "solid-js";
 import { store } from "./Store";
 import { disablePassthrough } from "./Passthrough";
-import { setShowSetup } from "@/components/Settings/SetupFlow";
+import { setShowSettings } from "@/components/Settings/SettingsState";
 import { restoreCurrentZone } from "@/components/Zone/utils/Tracker";
 import { restoreCharacter } from "@/components/Zone/utils/Character";
 
@@ -81,8 +81,9 @@ export const initFileWatch = async () => {
     return;
   }
 
-  // First run: use the Client.txt found in Steam, so the setup flow starts
-  // with the path filled in. The user can still pick another file.
+  // First run: use the Client.txt found in Steam and open Settings, where
+  // the path, the overlay hotkey and the widgets are. The user can still
+  // pick another file.
   const found = (await discoverGameFiles()).clientTxt[0];
   if (found) {
     info(`found Client.txt: ${found}`);
@@ -92,5 +93,5 @@ export const initFileWatch = async () => {
   }
 
   disablePassthrough();
-  setShowSetup(true);
+  setShowSettings(true);
 };

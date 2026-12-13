@@ -1,7 +1,7 @@
 {
-  "name": "qutm",
-  "version": "0.9.6",
-  "description": "",
+  "name": "waystone",
+  "version": "0.1.0",
+  "description": "Exile UI for Path of Exile 2 on Linux",
   "type": "module",
   "scripts": {
     "start": "vite",

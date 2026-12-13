@@ -27,18 +27,13 @@ import {
   setShowActDecoder,
   showActDecoder,
 } from "../ActDecoder/ActDecoderState";
-import { setShowInventory, showInventory } from "../Inventory/Inventory";
-import { setShowPrice, showPrice } from "../Price/Price";
 import { enablePassthrough } from "@/lib/Passthrough";
-import { clearInventory } from "../Inventory/InventoryState";
 import {
   autoWidgetWidth,
   dev,
-  league,
   RTL,
   setAutoWidgetWidth,
   setDev,
-  setLeague,
   setRTL,
   setShowSettings,
   showSettings,
@@ -55,13 +50,6 @@ import {
 } from "../Zone/utils/GuideState";
 import { store } from "@/lib/Store";
 import { relaunch } from "@tauri-apps/plugin-process";
-import { resetSession } from "../Sessions/SessionsState";
-import {
-  fmtDuration,
-  playtime,
-  setShowSession,
-  showSession,
-} from "../Sessions/Sessions";
 import {
   activeProfile,
   saveProfile,
@@ -95,20 +83,10 @@ const PAGES = [
   { id: "item-info", label: "item-info", widget: true },
   { id: "map-info", label: "map-info", widget: true },
   { id: "search-strings", label: "search-strings", widget: true },
-  { id: "price", label: "price check", widget: true },
-  { id: "inventory", label: "inventory", widget: true },
-  { id: "session", label: "session", widget: true },
   { id: "profiles", label: "profiles" },
 ] as const;
 
 type PageId = (typeof PAGES)[number]["id"];
-
-const LEAGUES = [
-  "Conquerors of Wraeclast",
-  "HC Conquerors of Wraeclast",
-  "Standard",
-  "Hardcore",
-] as const;
 
 export function Settings() {
   const [page, setPage] = createSignal<PageId>("general");
@@ -188,15 +166,6 @@ export function Settings() {
               <Match when={page() === "search-strings"}>
                 <SearchStringsPage />
               </Match>
-              <Match when={page() === "price"}>
-                <PricePage />
-              </Match>
-              <Match when={page() === "inventory"}>
-                <InventoryPage />
-              </Match>
-              <Match when={page() === "session"}>
-                <SessionPage />
-              </Match>
               <Match when={page() === "profiles"}>
                 <ProfilesPage />
               </Match>
@@ -261,19 +230,6 @@ function GeneralPage() {
             </span>
           </Show>
         </div>
-        <Row label="league" description="used by the price check">
-          <select
-            class="ex-input"
-            value={league()}
-            onChange={(e) =>
-              setLeague(e.currentTarget.value as (typeof LEAGUES)[number])
-            }
-          >
-            <For each={LEAGUES}>
-              {(choice) => <option value={choice}>{choice}</option>}
-            </For>
-          </select>
-        </Row>
       </Section>
 
       <Section title="look">
@@ -395,12 +351,11 @@ function ActTrackerPage() {
           <div>
             <ConfirmButton
               label="clear progress"
-              question="clear zone progress, level and session?"
+              question="clear zone progress and level?"
               confirm="clear"
               onConfirm={() => {
                 resetTracker();
                 resetCharacter();
-                resetSession();
               }}
             />
           </div>
@@ -622,72 +577,6 @@ function ItemInfoPage() {
   );
 }
 
-function PricePage() {
-  return (
-    <>
-      <Section title="price check">
-        <Toggle
-          label="enable"
-          description="look up an item's price on the trade site"
-          checked={showPrice()}
-          onChange={setShowPrice}
-        />
-      </Section>
-      <Show when={showPrice()}>
-        <Section title="hotkey">
-          <ShortcutRecorder name="itemScan" description="check item price" />
-        </Section>
-      </Show>
-    </>
-  );
-}
-
-function InventoryPage() {
-  return (
-    <>
-      <Section title="inventory">
-        <Toggle
-          label="enable"
-          description="scan items and list their prices"
-          checked={showInventory()}
-          onChange={setShowInventory}
-        />
-      </Section>
-      <Show when={showInventory()}>
-        <Section title="hotkey">
-          <ShortcutRecorder
-            name="scanAndAdd"
-            description="scan and add an item"
-          />
-        </Section>
-        <Section title="data">
-          <div>
-            <ConfirmButton
-              label="clear inventory"
-              question="remove all scanned items?"
-              confirm="clear"
-              onConfirm={clearInventory}
-            />
-          </div>
-        </Section>
-      </Show>
-    </>
-  );
-}
-
-function SessionPage() {
-  return (
-    <Section title="session">
-      <Toggle
-        label="enable"
-        description="play time, without menus and alt-tab"
-        checked={showSession()}
-        onChange={setShowSession}
-      />
-    </Section>
-  );
-}
-
 function ProfilesPage() {
   const names = () => Object.keys(profiles);
 
@@ -731,7 +620,7 @@ function ProfilesPage() {
               return (
                 <Row
                   label={activeProfile() === name ? `${name} (current)` : name}
-                  description={`${p().character.class || "—"} · ${p().character.level} · ${p().tracker.zone || "no progress"} · ${fmtDuration(0, playtime(p().session))}`}
+                  description={`${p().character.class || "—"} · ${p().character.level} · ${p().tracker.zone || "no progress"}`}
                 >
                   <button
                     type="button"

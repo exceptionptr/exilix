@@ -1,0 +1,9 @@
+Waystone
+Copyright 2026 exceptionptr
+
+This product is derived from Qutm (https://github.com/Vyary/qutm),
+Copyright 2026 Vyary, licensed under the Apache License, Version 2.0.
+
+It includes data, images and ported logic from Exile UI
+(https://github.com/Lailloken/Exile-UI), Copyright (c) 2022 Lailloken,
+licensed under the MIT License (see src/assets/exile-ui/LICENSE.md).

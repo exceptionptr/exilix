@@ -29,9 +29,6 @@
       "allow": [
         {
           "url": "https://poe.ninja/*"
-        },
-        {
-          "url": "https://www.pathofexile.com/api/*"
         }
       ]
     }

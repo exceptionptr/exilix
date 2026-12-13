@@ -25,13 +25,12 @@ pub struct OverlayFocus {
 }
 
 /// One classified log line. The variants map 1:1 to the Tauri events
-/// `show-overlay`, `character-level-up`, `area-entered` and `log-quote`.
+/// `show-overlay`, `character-level-up` and `area-entered`.
 #[derive(Clone, Debug, PartialEq)]
 pub enum LogEvent {
     Overlay(OverlayFocus),
     LevelUp(LevelUp),
     Area(AreaInfo),
-    Quote(String),
 }
 
 impl LogEvent {
@@ -40,22 +39,19 @@ impl LogEvent {
             LogEvent::Overlay(_) => "show-overlay",
             LogEvent::LevelUp(_) => "character-level-up",
             LogEvent::Area(_) => "area-entered",
-            LogEvent::Quote(_) => "log-quote",
         }
     }
 }
 
 /// Classifies a line. The first parser that matches wins, in this order:
-/// overlay focus, level-up, area, quote.
+/// overlay focus, level-up, area.
 pub fn classify(line: &str) -> Option<LogEvent> {
     if let Some(focus) = parse_overlay(line) {
         Some(LogEvent::Overlay(focus))
     } else if let Some(level_up) = parse_level_up(line) {
         Some(LogEvent::LevelUp(level_up))
-    } else if let Some(area) = parse_area(line) {
-        Some(LogEvent::Area(area))
     } else {
-        parse_quote(line).map(|q| LogEvent::Quote(q.to_string()))
+        parse_area(line).map(LogEvent::Area)
     }
 }
 
@@ -124,51 +120,6 @@ pub fn parse_overlay(line: &str) -> Option<OverlayFocus> {
     }
 }
 
-/// The level (`INFO`, `DEBUG`, ...) and message of a game log line: the
-/// message is everything after the `[LEVEL Client N] ` marker.
-fn message(line: &str) -> Option<(&str, &str)> {
-    let open = line.find(" [")?;
-    let rest = &line[open + 2..];
-    let close = rest.find("] ")?;
-    let level = rest[..close].split_whitespace().next()?;
-    Some((level, &rest[close + 2..]))
-}
-
-/// Engine output that has the `Name: text` shape but is not dialogue.
-const NOT_DIALOGUE: &[&str] = &[
-    "Tile hash:",
-    "Doodad hash:",
-    "OODLE ERROR",
-    "Successfully allocated passive skill",
-    "Successfully unallocated passive skill",
-    "Enumerated device",
-    "Enumerated adapter",
-    "Failed to create effect graph node",
-    "BinkStreamer",
-    "Connect time to instance server",
-    "Connecting to instance server",
-    "Client-Safe Instance ID",
-    "Got Instance Details",
-    "Freeze actions:",
-    "[",
-];
-
-/// NPC dialogue and game system messages (`: You have received ...`).
-/// Player chat (`#` global, `$` trade, `%` party, `&` guild, `@` whispers),
-/// non-INFO lines and engine output are not quotes, so they never reach the
-/// frontend.
-pub fn parse_quote(line: &str) -> Option<&str> {
-    let (level, msg) = message(line.trim_end())?;
-    if level != "INFO"
-        || msg.starts_with(['#', '$', '%', '&', '@'])
-        || NOT_DIALOGUE.iter().any(|p| msg.starts_with(p))
-    {
-        return None;
-    }
-    let quote = msg.split_once(": ")?.1;
-    (!quote.is_empty()).then_some(quote)
-}
-
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -187,10 +138,6 @@ mod tests {
             level,
             code: code.into(),
         }))
-    }
-
-    fn quote(text: &str) -> Option<LogEvent> {
-        Some(LogEvent::Quote(text.into()))
     }
 
     /// Every line of the real fixture, with the event the tailer emits today.
@@ -213,19 +160,19 @@ mod tests {
                 class: "Ranger".into(),
                 level: 2,
             })),
-            None,                      // passive allocation
-            quote("Saw you in half!"), // NPC dialogue
+            None, // passive allocation
+            None, // NPC dialogue
             area(15, "G1_town"),
             overlay(true, "menuClosed"), // Set Source [Clearfell]
-            quote("Trade accepted."),
-            quote("None of it's junk... Trust me."),
-            quote("You have received 2 Passive Skill Points."),
-            quote("You have received 2 Weapon Set Passive Skill Points."),
+            None,
+            None,
+            None,
+            None,
             None, // whisper
-            quote("6 Death Crystals remaining"),
-            quote("Hero has been slain."),
+            None,
+            None,
             None, // trade chat
-            quote("OtherPlayer has joined the area."),
+            None,
             overlay(false, "close"),
         ];
 
@@ -281,27 +228,9 @@ mod tests {
         );
     }
 
-    const PREFIX: &str = "2026/05/31 15:58:09 25938484 3ef23347 [INFO Client 300] ";
-
-    #[test]
-    fn quote_ignores_empty_message() {
-        assert_eq!(parse_quote(&format!("{PREFIX}Finn: ")), None);
-        assert_eq!(parse_quote(&format!("{PREFIX}no separator here")), None);
-        assert_eq!(parse_quote("no marker: here"), None);
-    }
-
-    #[test]
-    fn quote_drops_every_chat_channel() {
-        for channel in ["#", "$", "%", "&", "@From ", "@To "] {
-            let line = format!("{PREFIX}{channel}Player1: hello");
-            assert_eq!(parse_quote(&line), None, "{line}");
-        }
-    }
-
     #[test]
     fn event_names_match_frontend_listeners() {
         assert_eq!(overlay(true, "x").unwrap().name(), "show-overlay");
         assert_eq!(area(1, "x").unwrap().name(), "area-entered");
-        assert_eq!(quote("x").unwrap().name(), "log-quote");
     }
 }

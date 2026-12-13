@@ -28,7 +28,6 @@ fn emit_log_event(window: &Window, line: &str) {
         LogEvent::Overlay(show) => window.emit(name, show),
         LogEvent::LevelUp(level_up) => window.emit(name, level_up),
         LogEvent::Area(area) => window.emit(name, area),
-        LogEvent::Quote(quote) => window.emit(name, quote),
     };
 }
 
@@ -377,7 +376,7 @@ fn rule_installed() -> bool {
             "--file",
             "kwinrulesrc",
             "--group",
-            "qutm-keep-above",
+            "waystone-keep-above",
             "--key",
             "layer",
         ])
@@ -411,11 +410,34 @@ fn install_kwin_rule() -> Result<(), String> {
 
 // ---------------------------------------------------------------------------
 
+/// Waystone started as a build of Qutm, which kept its settings in the
+/// `qutm` data dir. On the first start, copy that `store.json` over so guide
+/// progress, profiles and settings carry over (ADR 0001 D2). The old files
+/// stay where they are.
+fn migrate_old_store(app: &AppHandle) {
+    let Ok(dir) = app.path().app_data_dir() else {
+        return;
+    };
+    let new = dir.join("store.json");
+    let Some(old) = dir.parent().map(|p| p.join("qutm").join("store.json")) else {
+        return;
+    };
+    if new.exists() || !old.exists() {
+        return;
+    }
+    let copied = std::fs::create_dir_all(&dir).and_then(|_| std::fs::copy(&old, &new));
+    match copied {
+        Ok(_) => info!("migrated settings from {}", old.display()),
+        Err(e) => warn!("could not migrate settings from {}: {e}", old.display()),
+    }
+}
+
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
     tauri::Builder::default()
         .manage(TailControl::default())
         .setup(|app| {
+            migrate_old_store(app.handle());
             if let Ok(duration) = SystemTime::now().duration_since(UNIX_EPOCH) {
                 info!("tauri start: {}", duration.as_millis());
             }

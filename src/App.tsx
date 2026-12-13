@@ -29,16 +29,12 @@ import { SearchStrings } from "./components/SearchStrings/SearchStrings";
 import { showSearchStrings } from "./components/SearchStrings/SearchStringsState";
 import { showActDecoder } from "./components/ActDecoder/ActDecoderState";
 import { showItemInfo } from "./components/ItemInfo/ItemInfoState";
-import { Price, showPrice } from "./components/Price/Price";
 import { closeOverlay } from "./lib/CloseOverlay";
 import { invoke } from "@tauri-apps/api/core";
-import { Inventory, showInventory } from "./components/Inventory/Inventory";
-import { SetupFlow, showSetup } from "./components/Settings/SetupFlow";
 import { Settings } from "./components/Settings/Settings";
 import { showSettings } from "./components/Settings/SettingsState";
 import { error, info } from "@tauri-apps/plugin-log";
 import { HydratePersistedSignals } from "./lib/CreatePersistedSignal";
-import { Session, showSession } from "./components/Sessions/Sessions";
 import {
   initZoneChecker,
   loadProfiles,
@@ -58,7 +54,6 @@ function App() {
 
   const close = (e: KeyboardEvent) => {
     if (e.key !== "Escape") return;
-    if (showSetup()) return;
     e.preventDefault();
     enablePassthrough();
   };
@@ -150,10 +145,6 @@ function App() {
         <Toolbar />
       </Show>
 
-      <Guard name="SetupFlow" show={showSetup()}>
-        <SetupFlow />
-      </Guard>
-
       <div
         class={{
           hidden: !showOverlay() && passthrough(),
@@ -181,18 +172,6 @@ function App() {
           hidden: passthrough(),
         }}
       >
-        <Guard name="Price" show={showInventory()}>
-          <Inventory />
-        </Guard>
-
-        <Guard name="Price" show={showPrice()}>
-          <Price />
-        </Guard>
-
-        <Guard name="Session" show={showSession()}>
-          <Session />
-        </Guard>
-
         <Guard name="Settings" show={showSettings()}>
           <Settings />
         </Guard>

@@ -1,8 +1,8 @@
 [package]
-name = "qutm"
-version = "0.8.9"
-description = "Path of Exile 2 Overlay"
-authors = ["Vyary"]
+name = "waystone"
+version = "0.1.0"
+description = "Exile UI for Path of Exile 2 on Linux"
+authors = ["exceptionptr"]
 edition = "2024"
 
 # See more keys and their definitions at https://doc.rust-lang.org/cargo/reference/manifest.html
@@ -11,7 +11,7 @@ edition = "2024"
 # The `_lib` suffix may seem redundant but it is necessary
 # to make the lib name unique and wouldn't conflict with the bin name.
 # This seems to be only an issue on Windows, see https://github.com/rust-lang/cargo/issues/8519
-name = "qutm_lib"
+name = "waystone_lib"
 crate-type = ["staticlib", "cdylib", "rlib"]
 
 [build-dependencies]

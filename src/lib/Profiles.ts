@@ -1,11 +1,4 @@
 import {
-  OverlayFocus,
-  resetSession,
-  Session,
-  session,
-  setSession,
-} from "@/components/Sessions/SessionsState";
-import {
   Character,
   character,
   resetCharacter,
@@ -25,10 +18,14 @@ import { createSignal, createStore, flush, snapshot } from "solid-js";
 import { listen } from "@tauri-apps/api/event";
 import { error } from "@tauri-apps/plugin-log";
 
+interface OverlayFocus {
+  show: boolean;
+  source: string;
+}
+
 interface Profile {
   character: Character;
   tracker: Tracker;
-  session: Session[];
   savedAt: number;
 }
 
@@ -44,7 +41,6 @@ export const saveProfile = () => {
     s[character.name] = {
       character: clone(character),
       tracker: clone(tracker),
-      session: clone(session()),
       savedAt: Date.now(),
     };
   });
@@ -55,7 +51,6 @@ export const loadProfile = (charName: string) => {
   if (!p) return;
   setCharacter(() => clone(p.character));
   setTracker(() => clone(p.tracker));
-  setSession(() => clone(p.session));
   setActiveProfile(charName);
 };
 
@@ -70,7 +65,6 @@ export const characterSwitch = () => {
   saveProfile();
   resetTracker();
   resetCharacter();
-  resetSession();
   changeZone("G1_1");
 };
 
@@ -101,7 +95,7 @@ export const stopZoneChecker = () => {
   listeningArea = undefined;
   p?.then((unlisten) => unlisten());
   const po = listeningGame;
-  listeningArea = undefined;
+  listeningGame = undefined;
   po?.then((unlisten) => unlisten());
 };
 

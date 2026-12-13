@@ -1,94 +1,98 @@
 <div align="center">
 
-# Qutm
+<img src="src-tauri/icons/128x128@2x.png" width="96" alt="">
 
-**Quest Tracker Improved - a Path of Exile 2 overlay**
+# Waystone
 
-[Download](https://github.com/Vyary/qutm/releases/latest) · [Website](https://qutm.app) · [Changelog](https://qutm.app/changelog) · [Discord](https://discord.com/invite/TfpK2fnCmF) · [Patreon](https://patreon.com/qutm) · [Issues](https://github.com/Vyary/qutm/issues)
+**Exile UI for Path of Exile 2, on Linux**
 
 </div>
 
----
+Waystone is an overlay for Path of Exile 2 that brings
+[Exile UI](https://github.com/Lailloken/Exile-UI)'s features to Linux, with
+Exile UI's look and its data. It is built for KDE Plasma on Wayland and also
+runs on other Linux desktops.
 
-A lightweight, transparent overlay that guides you through the campaign without missing quests, items, or rewards.
-
-Qutm is built to be **simple and lightweight**, with **Linux & Windows as a main focus** (macOS builds are published too). It sticks to the essentials: a campaign zone guide, layout maps, and quick price checks. No account and no telemetry.
-
-> This product isn't affiliated with or endorsed by Grinding Gear Games in any way.
+> Waystone is not affiliated with or endorsed by Grinding Gear Games or by
+> Exile UI.
 
 ## Features
 
-- **Zone guide** - step-by-step progression, updated automatically as you change zones, with a built-in guide editor and import/export
-- **Layout widget** - points of interest for the current zone, with a built-in layout editor and import/export
-- **Price check** - hover an item and get its price, with filters and a link to open the trade search
-- **Inventory scan (Beta)** - add items to a virtual inventory and see the top 10 most expensive items
-- **Guided tours** - built-in walkthroughs for each widget
-- Minimal performance impact
+| Feature            | What it does                                                                                                                                                              | Default hotkey  |
+| ------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------- |
+| **Act-tracker**    | Exile UI's campaign guide at the bottom of the screen. It turns the page when you enter the next zone, with league-start steps, optional steps and level recommendations. |                 |
+| **Act-decoder**    | Exile UI's zone layout images at the left edge, for the zone you are in. In edit mode you pick, rule out, flip and rotate layouts.                                        | hold `Ctrl+Tab` |
+| **Item-info**      | Exile UI's item panel under the game's tooltip: base stats, mod tiers and icons, unique roll quality.                                                                     | `Ctrl+D`        |
+| **Map-info**       | On a waystone, the same key shows its mods grouped and coloured by the rank you give them, its stats and a mod bar.                                                       | `Ctrl+D`        |
+| **Search-strings** | A menu of your own searches. A click fills the game's search box (stash, vendor). Off by default.                                                                         | `Ctrl+Shift+S`  |
 
-## Default shortcuts
+`Ctrl+Shift+F` switches between playing (clicks go to the game) and edit
+mode (move widgets, open Settings from the toolbar, set the background
+opacity). Every hotkey can be changed in Settings.
 
-| Action | Shortcut |
-|---|---|
-| Interact / passthrough toggle | `Ctrl` + `Shift` + `F` |
-| Price check item | `Alt` + `D` |
-| Scan inventory (Beta) | `F5` |
-| Return to game | `Esc` |
+Coming next: stash-ninja, enchant finder and statlas. They read the game's
+screen when you press their key.
 
-All shortcuts can be changed in Settings.
+## Game safety
+
+Waystone reads the game's `Client.txt` log to follow your zone and level. It
+never reads game memory and never injects into the game. It sends keys to
+the game only when you press a key or click, and each press sends one
+action:
+
+- item-info and map-info: one `Ctrl+Alt+C`, to copy the item under the mouse;
+- search-strings, if you turn it on: `Ctrl+F`, `Delete`, `Ctrl+V`, `Enter`.
+
+It never moves, uses skills or flasks, clicks items or accepts trades, and
+nothing runs on a timer. There is no account and no telemetry.
+
+On KDE Plasma (Wayland), KDE asks once whether Waystone may control input
+devices. Tick "Always allow" and click Allow, or `Ctrl+D` cannot copy items.
 
 ## Install
 
-Download the latest version from the [Releases page](https://github.com/Vyary/qutm/releases/latest), run it, and follow the quick setup.
+There are no release builds yet. Build it from source (below), then run
+`src-tauri/target/release/waystone`, or install the `.deb`, `.rpm` or
+AppImage from `src-tauri/target/release/bundle/`.
 
-| Platform | Package |
-|---|---|
-| Linux | `.AppImage`, `.deb`, `.rpm`, Arch `.pkg.tar.zst` |
-| Windows | `.exe` or `.msi` |
-| macOS | `.dmg` (Apple Silicon and Intel) |
+On first start Waystone looks for `Client.txt` in your Steam libraries and
+opens Settings. If it is not found, pick it there (it is in the game's
+`logs` folder).
 
-Linux is the main focus. Windows and macOS builds are also available, and compatibility reports are welcome.
+The overlay covers the largest monitor. To choose another, start Waystone
+with `WAYSTONE_MONITOR=<index>`; the indexes are in the log
+(`~/.local/share/io.github.exceptionptr.waystone/logs/`).
 
-## Setup
-
-1. Select your `Client.txt` (in the game's `logs` folder)
-2. Set the overlay shortcut
-3. Choose your widgets and league (optionally take the guided tour)
-
-Qutm reads `Client.txt` to show or hide the overlay and track your current zone. When you press the price-check or inventory-scan shortcut, it sends a single `Ctrl+C` to the focused window and reads the clipboard once for the hovered item. The only other synthetic input is `Alt+Tab`, used when you click the overlay to return to the game.
-
-Qutm does not read game memory, inject code, capture the screen, or collect telemetry.
-
-## Other tools
-
-If you need something with a broader feature set, these community tools are worth a look:
-
-- [Exile-UI](https://github.com/Lailloken/Exile-UI) - AutoHotkey-based overlay for Path of Exile 1 and 2 with item info, price checking, campaign tracking, and other utilities.
-- [ExileCompass](https://github.com/juddisjudd/exilecompass) - Overlay for Path of Exile 1 and 2 with campaign progress tracking, reward checklists, build and gem management, stash search, and run timers.
-- [Exiled Exchange 2](https://github.com/Kvan7/Exiled-Exchange-2) - Path of Exile 2 price-checking overlay with trade search helpers, forked from Awakened PoE Trade.
-- [poe2k](https://poe2k.com/) - Path of Exile 2 tool database, with an overlay for price checks and trade lookups.
-- [Sidekick](https://github.com/Sidekick-Poe/Sidekick) - Companion app for Path of Exile 1 and 2 with price checking and map modifier warnings.
+For the overlay to stay above a fullscreen game on Wayland, install
+gtk-layer-shell (`gtk-layer-shell` on Arch and Fedora, `libgtk-layer-shell0`
+on Debian and Ubuntu). Without it, Waystone is a normal always-on-top
+window, and on KDE Settings offers a KWin rule that keeps it on top.
 
 ## Development
 
-**Requirements:** [Tauri prerequisites](https://v2.tauri.app/start/prerequisites/) for your platform
+Requirements: [Bun](https://bun.sh) and the
+[Tauri prerequisites](https://v2.tauri.app/start/prerequisites/) for Linux.
 
 ```bash
-git clone https://github.com/Vyary/qutm.git
-cd qutm
-npm install
-npm run tauri dev
+git clone https://github.com/exceptionptr/waystone.git
+cd waystone
+bun install
+bun run tauri dev      # run the app
+bun run tauri build    # release build and packages
 ```
 
-Build a release binary:
+Checks: `bun run typecheck`, `bun run lint`, `bun test`,
+`bun run test:rust`. `AGENTS.md` describes the code and its rules, and
+`docs/decisions/` records the product decisions.
 
-```bash
-npm run tauri build
-```
+## Credits and license
 
-## Contributing
+- [Exile UI](https://github.com/Lailloken/Exile-UI) by Lailloken (MIT): the
+  campaign guide, zone layouts, item and map data and icons in
+  `src/assets/exile-ui/`, and the logic Waystone ports.
+- [Qutm](https://github.com/Vyary/qutm) by Vyary (Apache 2.0): the code
+  Waystone started from.
 
-Bug reports, layout suggestions, and pull requests are welcome via [Issues](https://github.com/Vyary/qutm/issues) or the [Discord](https://discord.com/invite/TfpK2fnCmF).
-
-## License
-
-Apache License 2.0 - see [LICENSE](https://github.com/Vyary/qutm/blob/main/LICENSE).
+Waystone is licensed under the Apache License 2.0, see [LICENSE](LICENSE)
+and [NOTICE](NOTICE). The Exile UI files keep their MIT license
+(`src/assets/exile-ui/LICENSE.md`).

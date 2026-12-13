@@ -1,23 +1,24 @@
 # Waystone
 
 A Linux replacement for Exile UI for Path of Exile 2: the same PoE2 features,
-with the same look and feel. It started from Qutm's code (still branded Qutm
-in places until the rename, ADR 0001 D2) and is now an independent app.
-Linux (KDE Plasma Wayland) is the main target.
+with the same look and feel, using Exile UI's data (`src/assets/exile-ui/`,
+MIT). Linux (KDE Plasma Wayland) is the main target. The code started from
+Qutm (Apache 2.0, see `NOTICE`); none of Qutm's features remain (ADR 0004).
 
 Product and platform decisions are in `docs/decisions/`. Read
 `docs/decisions/0001-product-and-platform-decisions.md` before starting a
-feature. The audit and backlog are in `docs/audit/`.
+feature. Research notes (Exile UI parity, Linux, PoB import) are in
+`docs/audit/`.
 
 ## Stack (check before writing code)
 
-| Layer    | Use                             | Do not use                                   |
-| -------- | ------------------------------- | -------------------------------------------- |
-| UI       | **Solid 2.0** (`@solidjs/web`)  | Solid 1.x or React patterns                  |
-| Desktop  | **Tauri 2**                     | Tauri 1 APIs, `allowlist`, `@tauri-apps/api/tauri` |
-| CSS      | **Tailwind CSS 4** (CSS-first)  | `tailwind.config.js`, `@tailwind` directives |
-| Widgets  | **daisyUI 5**                   | daisyUI 4 class names                        |
-| Tooling  | Bun, Vite 8, TypeScript, oxlint | npm/yarn/pnpm lockfiles                      |
+| Layer   | Use                             | Do not use                                         |
+| ------- | ------------------------------- | -------------------------------------------------- |
+| UI      | **Solid 2.0** (`@solidjs/web`)  | Solid 1.x or React patterns                        |
+| Desktop | **Tauri 2**                     | Tauri 1 APIs, `allowlist`, `@tauri-apps/api/tauri` |
+| CSS     | **Tailwind CSS 4** (CSS-first)  | `tailwind.config.js`, `@tailwind` directives       |
+| Widgets | **daisyUI 5**                   | daisyUI 4 class names                              |
+| Tooling | Bun, Vite 8, TypeScript, oxlint | npm/yarn/pnpm lockfiles                            |
 
 Exact versions are in `package.json` and `src-tauri/Cargo.toml`. Your training
 data may be older than these. When unsure, read the docs instead of guessing:
@@ -57,7 +58,8 @@ that tests import must not import `.tsx` files: keep state and logic in
 - `src/Document.tsx`: HTML shell. There is no `index.html`
 - `src/components/<Feature>/`: UI and feature state
 - `src/lib/`: shared helpers (store, shortcuts, passthrough, profiles)
-- `src/assets/`: guide, layout and town data, icons
+- `src/assets/`: `exile-ui/` (Exile UI data and images, kept byte-identical)
+  and fonts
 - `src-tauri/src/lib.rs`: all Rust commands and plugin setup
 - `src-tauri/capabilities/`: permissions
 
@@ -95,10 +97,13 @@ Import from `src/` with the `@/` alias.
 - **`base-100` is transparent**, because this is an overlay. Components that
   default to it (modals, inputs, and so on) may need `bg-base-200`.
 - Class names must appear as complete strings in source. Do not assemble them
-  (`text-${color}`). This includes classes used inside guide JSON.
+  (`text-${color}`).
 - Do not use removed v4 classes: `form-control`, `label-text`,
   `input-bordered`, `select-bordered`, `card-bordered`, `card-compact`,
-  `btm-nav`. Some old ones remain in the editors; do not copy them.
+  `btm-nav`.
+- Shared widget styles are the `ex-*` classes in `src/App.css` and the
+  components in `src/components/ui/Ex.tsx`. Use them instead of daisyUI
+  widgets.
 
 ## Boundaries
 
