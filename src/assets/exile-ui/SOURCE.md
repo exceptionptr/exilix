@@ -9,3 +9,5 @@ From Exile UI (https://github.com/Lailloken/Exile-UI), MIT, see LICENSE.md.
 - item-info/: img/GUI/item info/*.png (the icons Iteminfo_ModCheck and the base row use)
 - zones-2/: img/GUI/act-decoder/zones 2/*.jpg (act-decoder zone layouts)
 - act-decoder/: img/GUI/flip.png, rotate.png, revert.png, revert_all.png
+- map-info-2.txt: data/english/map-info 2.txt
+- map-info/: img/GUI/map-info/{player 2 (as player_2), monsters, bosses, area}.png

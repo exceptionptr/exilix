@@ -12,6 +12,7 @@ import {
   hydratePanelOpacity,
 } from "./ExileTheme";
 import { hydrateItemInfo } from "@/components/ItemInfo/ItemInfoState";
+import { hydrateMapInfoMods } from "@/components/MapInfo/MapInfoState";
 import {
   hydrateActDecoder,
   hydrateActDecoderSize,
@@ -41,6 +42,7 @@ export const HydratePersistedSignals = async () => {
     hydrateGuideOptionals(),
     hydrateGuideRecommend(),
     hydrateItemInfo(),
+    hydrateMapInfoMods(),
     hydrateActDecoder(),
     hydrateActDecoderSize(),
     hydrateGuideFadeSeconds(),

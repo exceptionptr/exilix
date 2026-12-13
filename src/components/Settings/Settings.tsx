@@ -8,6 +8,13 @@ import {
 } from "../Zone/utils/Character";
 import { setShowZone, showZone } from "../Zone/Zone";
 import {
+  mapInfoDb,
+  mapInfoMods,
+  setModRank,
+  setModShown,
+} from "../MapInfo/MapInfoState";
+import { modSetting, RANK_COLORS } from "../MapInfo/waystone";
+import {
   actDecoderSize,
   setActDecoderSize,
   setShowActDecoder,
@@ -79,6 +86,7 @@ const PAGES = [
   { id: "act-tracker", label: "act-tracker", widget: true },
   { id: "act-decoder", label: "act-decoder", widget: true },
   { id: "item-info", label: "item-info", widget: true },
+  { id: "map-info", label: "map-info", widget: true },
   { id: "price", label: "price check", widget: true },
   { id: "inventory", label: "inventory", widget: true },
   { id: "session", label: "session", widget: true },
@@ -165,6 +173,9 @@ export function Settings() {
               </Match>
               <Match when={page() === "item-info"}>
                 <ItemInfoPage />
+              </Match>
+              <Match when={page() === "map-info"}>
+                <MapInfoPage />
               </Match>
               <Match when={page() === "price"}>
                 <PricePage />
@@ -423,6 +434,78 @@ function ActDecoderPage() {
           />
         </Section>
       </Show>
+    </>
+  );
+}
+
+function MapInfoPage() {
+  const groups = () =>
+    mapInfoDb.types.map((type) => ({
+      type,
+      // Mods that share an ID (two wordings of one mod) are listed once.
+      mods: Object.values(mapInfoDb.mods).filter(
+        (m, i, all) =>
+          m.type === type && all.findIndex((o) => o.id === m.id) === i,
+      ),
+    }));
+  return (
+    <>
+      <Section title="map-info">
+        <span class="ex-hint">
+          the item-info hotkey over a waystone shows its mods, grouped and
+          coloured by the rank you give them below. hidden mods are struck
+          through.
+        </span>
+      </Section>
+      <For each={groups()}>
+        {(group) => (
+          <Section title={group.type}>
+            <For each={group.mods}>
+              {(mod) => {
+                const setting = () => modSetting(mapInfoMods(), mod.id);
+                return (
+                  <div class="flex items-center gap-1">
+                    <span
+                      class={[
+                        "flex-1 truncate",
+                        { "line-through opacity-60": !setting().show },
+                      ]}
+                      style={{ color: RANK_COLORS[setting().rank] }}
+                    >
+                      {mod.text.replaceAll("(n)", " ")}
+                    </span>
+                    <For each={[0, 1, 2, 3, 4]}>
+                      {(rank) => (
+                        <button
+                          type="button"
+                          class={[
+                            "h-[1em] w-[1em] border",
+                            setting().rank === rank
+                              ? "border-ex-gold"
+                              : "border-ex-button",
+                          ]}
+                          style={{ "background-color": RANK_COLORS[rank] }}
+                          title={`rank ${rank}`}
+                          onClick={() => setModRank(mod.id, rank)}
+                        />
+                      )}
+                    </For>
+                    <input
+                      type="checkbox"
+                      class="ex-check"
+                      title="show"
+                      checked={setting().show}
+                      onChange={(e) =>
+                        setModShown(mod.id, e.currentTarget.checked)
+                      }
+                    />
+                  </div>
+                );
+              }}
+            </For>
+          </Section>
+        )}
+      </For>
     </>
   );
 }

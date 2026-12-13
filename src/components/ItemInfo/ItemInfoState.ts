@@ -11,6 +11,8 @@ export const [showItemInfo, setShowItemInfo, hydrateItemInfo] =
 export type Point = { x: number; y: number };
 
 export const [itemInfo, setItemInfo] = createSignal<ItemInfo>();
+/** The advanced copy behind `itemInfo` (map-info parses it again). */
+export const [itemCopy, setItemCopy] = createSignal("");
 /** Mouse position when the item was copied, in overlay pixels. */
 export const [itemAnchor, setItemAnchor] = createSignal<Point>();
 
@@ -65,6 +67,7 @@ export const scanItemInfo = async () => {
     }
     const at = await pointer();
     setItemAnchor(at);
+    setItemCopy(copy);
     setItemInfo(() => item);
     if (at) watchPointer(at);
   } catch (e) {

@@ -54,6 +54,11 @@ Copied files keep that notice in `src/assets/exile-ui/LICENSE.md`;
   Not ported: the alignment toggle, dragging, mouse-wheel resizing (a size
   slider in settings instead), number keys and the Alt lock.
 
+- Map-info: the item-info hotkey over a waystone opens the panel, as
+  Exile UI's omni-key does. Exile UI ranks mods with number keys while
+  hovering the panel; Waystone cannot see the hover while clicks pass
+  through, so ranks and visibility are set in Settings > map-info.
+
 ## Open
 
 Qutm's remaining extras (price check, inventory, session, profiles) are not

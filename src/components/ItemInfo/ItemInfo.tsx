@@ -4,10 +4,12 @@ import { tracker } from "../Zone/utils/Tracker";
 import {
   hideItemInfo,
   itemAnchor,
+  itemCopy,
   itemInfo,
   scanItemInfo,
 } from "./ItemInfoState";
 import { placeTooltip } from "./placement";
+import { MapInfoPanel } from "../MapInfo/MapInfo";
 import type { ItemInfo as Item, ModGroup } from "./parse";
 import {
   dividerColor,
@@ -43,7 +45,18 @@ export function ItemInfo() {
     () => hideItemInfo(),
   );
 
-  return <Show when={itemInfo()}>{(item) => <Tooltip item={item()} />}</Show>;
+  return (
+    <Show when={itemInfo()}>
+      {(item) => (
+        <Show
+          when={item().itemClass === "Waystones"}
+          fallback={<Tooltip item={item()} />}
+        >
+          <MapInfoPanel copy={itemCopy()} rarity={item().rarity} />
+        </Show>
+      )}
+    </Show>
+  );
 }
 
 /** Where the prefix/suffix and implicit dividers go (Exile UI order). */
