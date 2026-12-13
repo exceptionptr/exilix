@@ -8,6 +8,7 @@ Real data only. Note the source of every file here.
 | `logs/area-codes-seen.txt` | Every `Generating level … area "<code>"` code in the same log, 2026-05 to 2026-12. | Game output |
 | `items/advanced-ring.txt`, `items/helmet-new.txt`, `items/two-hand-mace.txt` | Item text copied from the game, from path-of-upgrading `tests/itemtexts.h` (Corey Deli). | MIT |
 | `trade/stats-subset.json` | `GET https://www.pathofexile.com/api/trade2/data/stats` on 2026-12-13, trimmed to the entries the item fixtures use (55 of 9272). | GGG API response |
+| `game/action-keys.ini` | The `[ACTION_KEYS]` section of a real `poe2_production_Config.ini` (Proton), plus a redacted `[LOGIN]` section to prove it is skipped. | Game output |
 
 ## Still needed (capture in game)
 

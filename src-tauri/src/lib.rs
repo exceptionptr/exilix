@@ -1,54 +1,71 @@
 mod client_log;
+mod game;
+mod tail;
 
 use client_log::LogEvent;
 use enigo::{Direction, Enigo, Key, Keyboard, Settings};
 use std::process::Command;
 use std::thread;
 use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
-use tauri::AppHandle;
+use tail::{LogTail, TailControl};
+use tauri::{AppHandle, Manager, State};
 use tauri::{Emitter, Window};
 use tauri_plugin_clipboard_manager::ClipboardExt;
 use tauri_plugin_log::log::{info, warn};
-use tokio::fs::File;
-use tokio::io::{AsyncBufReadExt, AsyncSeekExt, BufReader, SeekFrom};
 
 // ---------------------------------------------------------------------------
 // tail_file: track Client.txt and emit signals
 // ---------------------------------------------------------------------------
 
+fn emit_log_event(window: &Window, line: &str) {
+    let Some(event) = client_log::classify(line) else {
+        return;
+    };
+    let name = event.name();
+    let _ = match event {
+        LogEvent::Overlay(show) => window.emit(name, show),
+        LogEvent::LevelUp(level_up) => window.emit(name, level_up),
+        LogEvent::Area(area) => window.emit(name, area),
+        LogEvent::Quote(quote) => window.emit(name, quote),
+    };
+}
+
+/// Starts following `file_path` and returns once it is open. A second call
+/// replaces the first tail, so re-selecting the file never doubles events.
 #[tauri::command]
-async fn tail_file(window: Window, file_path: String) -> Result<(), String> {
-    let mut reader = BufReader::new(File::open(&file_path).await.map_err(|e| e.to_string())?);
-    reader
-        .seek(SeekFrom::End(0))
-        .await
-        .map_err(|e| e.to_string())?;
+fn tail_file(
+    window: Window,
+    control: State<'_, TailControl>,
+    file_path: String,
+) -> Result<(), String> {
+    let log = LogTail::open_at_end(&file_path).map_err(|e| format!("{file_path}: {e}"))?;
+    info!("tailing {}", log.path().display());
+    let lines = window.clone();
+    tail::spawn(
+        &control,
+        log,
+        move |line| emit_log_event(&lines, line),
+        move |e| {
+            warn!("reading Client.txt: {e}");
+            let _ = window.emit("client-log-error", e.to_string());
+        },
+    );
+    Ok(())
+}
 
-    let mut line = String::new();
-    loop {
-        let n = reader
-            .read_line(&mut line)
-            .await
-            .map_err(|e| e.to_string())?;
+/// Path of Exile 2 files found in the user's Steam libraries.
+#[tauri::command]
+fn discover_game_files(app: AppHandle) -> Result<game::GameFiles, String> {
+    let home = app.path().home_dir().map_err(|e| e.to_string())?;
+    Ok(game::discover(&home))
+}
 
-        // EOF or a half-written line: wait, then keep appending to `line`.
-        if n == 0 || !line.ends_with('\n') {
-            tokio::time::sleep(Duration::from_millis(50)).await;
-            continue;
-        }
-
-        if let Some(event) = client_log::classify(&line) {
-            let name = event.name();
-            let _ = match event {
-                LogEvent::Overlay(show) => window.emit(name, show),
-                LogEvent::LevelUp(level_up) => window.emit(name, level_up),
-                LogEvent::Area(area) => window.emit(name, area),
-                LogEvent::Quote(quote) => window.emit(name, quote),
-            };
-        }
-
-        line.clear();
-    }
+/// The game's key settings that decide which copy shortcut gives the
+/// advanced item text (ADR 0001 D5).
+#[tauri::command]
+fn game_copy_settings(config_path: String) -> Result<game::CopySettings, String> {
+    let text = std::fs::read_to_string(&config_path).map_err(|e| format!("{config_path}: {e}"))?;
+    Ok(game::copy_settings(&text))
 }
 
 // ---------------------------------------------------------------------------
@@ -249,6 +266,7 @@ fn install_kwin_rule() -> Result<(), String> {
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
     tauri::Builder::default()
+        .manage(TailControl::default())
         .setup(|_| {
             if let Ok(duration) = SystemTime::now().duration_since(UNIX_EPOCH) {
                 info!("tauri start: {}", duration.as_millis());
@@ -271,6 +289,8 @@ pub fn run() {
         .plugin(tauri_plugin_opener::init())
         .invoke_handler(tauri::generate_handler![
             tail_file,
+            discover_game_files,
+            game_copy_settings,
             os_copy,
             alt_tab,
             should_offer_kwin_rule,

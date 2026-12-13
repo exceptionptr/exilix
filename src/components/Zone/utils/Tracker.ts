@@ -24,6 +24,29 @@ export const [tracker, setTracker] = createStore<Tracker>({
   flags: {},
 });
 
+/** History length above which older duplicate entries are dropped. */
+export const HISTORY_LIMIT = 200;
+
+/**
+ * Bounds the zone history without changing what it answers. The guide only
+ * asks "has the player been in X" (`preq`, `condition`) and reads the two
+ * newest entries, so above the limit only older repeats of a zone are
+ * removed. Newest first, like `history`.
+ */
+export const trimHistory = (history: string[], limit = HISTORY_LIMIT) => {
+  if (history.length <= limit) return history;
+  const seen = new Set<string>();
+  return history.filter((zone, i) => {
+    if (i < 2) {
+      seen.add(zone);
+      return true;
+    }
+    if (seen.has(zone)) return false;
+    seen.add(zone);
+    return true;
+  });
+};
+
 let listening: Promise<() => void> | undefined;
 let loading: Promise<void> | undefined;
 
@@ -37,6 +60,7 @@ export const initTracker = () => {
         s.zone = e.payload.code;
         s.zoneLevel = e.payload.level;
         s.history.unshift(e.payload.code);
+        s.history = trimHistory(s.history);
       });
     }
   }).catch((e) => {
@@ -63,7 +87,7 @@ export const loadTracker = () =>
   (loading ??= store
     .get<Tracker>("tracker")
     .then((s) => {
-      if (s) setTracker(() => s);
+      if (s) setTracker(() => ({ ...s, history: trimHistory(s.history ?? []) }));
     })
     .catch((e) => {
       error(String(e));
@@ -90,6 +114,7 @@ export const changeZone = (zone: string) => {
     s.prevZone = s.zone;
     s.zone = zone;
     s.history.unshift(zone);
+    s.history = trimHistory(s.history);
   });
 };
 

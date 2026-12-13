@@ -7,6 +7,21 @@ import { disablePassthrough } from "./Passthrough";
 import { setShowSetup } from "@/components/Settings/SetupFlow";
 
 export const [filePath, setFilePath] = createSignal("");
+
+/** PoE2 files found in the user's Steam libraries (Rust `game::discover`). */
+export interface GameFiles {
+  clientTxt: string[];
+  config: string[];
+}
+
+export const discoverGameFiles = async (): Promise<GameFiles> => {
+  try {
+    return await invoke<GameFiles>("discover_game_files");
+  } catch (e) {
+    error("discovering game files: " + e);
+    return { clientTxt: [], config: [] };
+  }
+};
 export const [watching, setWatching] = createSignal(false);
 
 const startTailing = async (path: string) => {
@@ -25,7 +40,7 @@ export const selectFile = async () => {
       multiple: false,
       directory: false,
       defaultPath:
-        "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Path of Exile 2\\logs\\Client.txt",
+        filePath() || (await discoverGameFiles()).clientTxt[0] || undefined,
       filters: [
         {
           name: "Log Files",
@@ -60,6 +75,16 @@ export const initFileWatch = async () => {
     setFilePath(fp);
     if (!watching()) startTailing(fp);
     return;
+  }
+
+  // First run: use the Client.txt found in Steam, so the setup flow starts
+  // with the path filled in. The user can still pick another file.
+  const found = (await discoverGameFiles()).clientTxt[0];
+  if (found) {
+    info(`found Client.txt: ${found}`);
+    setFilePath(found);
+    await saveFilePath(found);
+    startTailing(found);
   }
 
   disablePassthrough();

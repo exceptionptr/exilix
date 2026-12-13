@@ -113,8 +113,48 @@ pub fn parse_overlay(line: &str) -> Option<OverlayFocus> {
     }
 }
 
+/// The level (`INFO`, `DEBUG`, ...) and message of a game log line: the
+/// message is everything after the `[LEVEL Client N] ` marker.
+fn message(line: &str) -> Option<(&str, &str)> {
+    let open = line.find(" [")?;
+    let rest = &line[open + 2..];
+    let close = rest.find("] ")?;
+    let level = rest[..close].split_whitespace().next()?;
+    Some((level, &rest[close + 2..]))
+}
+
+/// Engine output that has the `Name: text` shape but is not dialogue.
+const NOT_DIALOGUE: &[&str] = &[
+    "Tile hash:",
+    "Doodad hash:",
+    "OODLE ERROR",
+    "Successfully allocated passive skill",
+    "Successfully unallocated passive skill",
+    "Enumerated device",
+    "Enumerated adapter",
+    "Failed to create effect graph node",
+    "BinkStreamer",
+    "Connect time to instance server",
+    "Connecting to instance server",
+    "Client-Safe Instance ID",
+    "Got Instance Details",
+    "Freeze actions:",
+    "[",
+];
+
+/// NPC dialogue and game system messages (`: You have received ...`).
+/// Player chat (`#` global, `$` trade, `%` party, `&` guild, `@` whispers),
+/// non-INFO lines and engine output are not quotes, so they never reach the
+/// frontend.
 pub fn parse_quote(line: &str) -> Option<&str> {
-    let quote = line.trim_end().rsplit_once(": ")?.1;
+    let (level, msg) = message(line.trim_end())?;
+    if level != "INFO"
+        || msg.starts_with(['#', '$', '%', '&', '@'])
+        || NOT_DIALOGUE.iter().any(|p| msg.starts_with(p))
+    {
+        return None;
+    }
+    let quote = msg.split_once(": ")?.1;
     (!quote.is_empty()).then_some(quote)
 }
 
@@ -146,34 +186,34 @@ mod tests {
     #[test]
     fn classifies_every_fixture_line() {
         let expected: Vec<Option<LogEvent>> = vec![
-            None,                                       // LOG FILE OPENING
-            overlay(true, "start"),                     // [STARTUP] Loading Start
-            overlay(false, "menu"),                     // Set Source [(unknown)]
-            overlay(false, "lost"),                     // Lost focus
-            overlay(true, "gained"),                    // Gained focus
-            quote("newLZ_get_offsets_excesses failed"), // OODLE ERROR (see G3)
-            overlay(true, "menuClosed"),                // Set Source [(null)]
-            None,                                       // Atlas input suspension
+            None,                        // LOG FILE OPENING
+            overlay(true, "start"),      // [STARTUP] Loading Start
+            overlay(false, "menu"),      // Set Source [(unknown)]
+            overlay(false, "lost"),      // Lost focus
+            overlay(true, "gained"),     // Gained focus
+            None,                        // OODLE ERROR (WARN)
+            overlay(true, "menuClosed"), // Set Source [(null)]
+            None,                        // Atlas input suspension
             area(1, "G1_1"),
-            quote("804175057"),           // Tile hash (see G3)
-            quote("global chat message"), // global chat (see G3)
+            None, // Tile hash
+            None, // global chat
             Some(LogEvent::LevelUp(LevelUp {
                 name: "Hero".into(),
                 class: "Ranger".into(),
                 level: 2,
             })),
-            quote("Projectile Damage"), // passive allocation (see G3)
-            quote("Saw you in half!"),  // NPC dialogue
+            None,                      // passive allocation
+            quote("Saw you in half!"), // NPC dialogue
             area(15, "G1_town"),
             overlay(true, "menuClosed"), // Set Source [Clearfell]
             quote("Trade accepted."),
             quote("None of it's junk... Trust me."),
             quote("You have received 2 Passive Skill Points."),
             quote("You have received 2 Weapon Set Passive Skill Points."),
-            quote("Hi, I would like to buy your item"), // whisper (see G3)
+            None, // whisper
             quote("6 Death Crystals remaining"),
             quote("Hero has been slain."),
-            quote("trade chat message"), // trade chat (see G3)
+            None, // trade chat
             quote("OtherPlayer has joined the area."),
             overlay(false, "close"),
         ];
@@ -215,10 +255,43 @@ mod tests {
         );
     }
 
+    const PREFIX: &str = "2026/05/31 15:58:09 25938484 3ef23347 [INFO Client 300] ";
+
     #[test]
     fn quote_ignores_empty_message() {
-        assert_eq!(parse_quote("] Finn: "), None);
-        assert_eq!(parse_quote("no separator here"), None);
+        assert_eq!(parse_quote(&format!("{PREFIX}Finn: ")), None);
+        assert_eq!(parse_quote(&format!("{PREFIX}no separator here")), None);
+        assert_eq!(parse_quote("no marker: here"), None);
+    }
+
+    #[test]
+    fn quote_drops_every_chat_channel() {
+        for channel in ["#", "$", "%", "&", "@From ", "@To "] {
+            let line = format!("{PREFIX}{channel}Player1: hello");
+            assert_eq!(parse_quote(&line), None, "{line}");
+        }
+    }
+
+    /// Every quote the bundled guide listens for must still get through,
+    /// whether the game prints it as NPC dialogue or as a system message.
+    #[test]
+    fn every_guide_quote_passes_the_filter() {
+        let guide: serde_json::Value =
+            serde_json::from_str(include_str!("../../src/assets/guide.json")).unwrap();
+        let mut checked = 0;
+        for area in guide.as_object().unwrap().values() {
+            let Some(quotes) = area.get("quotes").and_then(|q| q.as_object()) else {
+                continue;
+            };
+            for quote in quotes.keys().filter(|q| !q.is_empty()) {
+                for speaker in ["Some Npc", ""] {
+                    let line = format!("{PREFIX}{speaker}: {quote}");
+                    assert_eq!(parse_quote(&line), Some(quote.trim_end()), "{line}");
+                }
+                checked += 1;
+            }
+        }
+        assert!(checked > 50, "only {checked} quotes checked");
     }
 
     #[test]

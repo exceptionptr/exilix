@@ -173,7 +173,7 @@ export function SetupFlow() {
                   <input
                     type="text"
                     class="input input-sm join-item flex-1 truncate font-mono"
-                    placeholder="...\Path of Exile 2\logs\Client.txt"
+                    placeholder=".../Path of Exile 2/logs/Client.txt"
                     value={filePath()}
                   />
                 </div>

@@ -16,6 +16,7 @@ const registerShortcut = async (
   shortcut: string,
   global: boolean,
   action: () => void,
+  fallback = true,
 ) => {
   try {
     await register(shortcut, (e) => {
@@ -39,9 +40,18 @@ const registerShortcut = async (
     setErrors((s) => {
       s[name] = true;
     });
-    error(`failed to register ${name}: ${e}`);
+    error(`failed to register ${name} as ${JSON.stringify(shortcut)}: ${e}`);
 
-    await registerShortcut(name, shortcuts[name], global, action);
+    // Put the previous binding back, once. If that fails too, the error
+    // flag stays set and the user picks another key.
+    const previous = shortcuts[name];
+    if (fallback && previous && previous !== shortcut) {
+      await registerShortcut(name, previous, global, action, false);
+      // Still report the key the user asked for as failed.
+      setErrors((s) => {
+        s[name] = true;
+      });
+    }
   }
 };
 
