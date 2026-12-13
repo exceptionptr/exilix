@@ -92,6 +92,11 @@ function App() {
 
     onLoad();
 
+    // The overlay is not a web page: no browser menu (Reload, Inspect
+    // Element). Widgets that need a right-click menu draw their own.
+    const blockContextMenu = (e: MouseEvent) => e.preventDefault();
+    document.addEventListener("contextmenu", blockContextMenu);
+
     let disposed = false;
     let unlisten: (() => void) | undefined;
 
@@ -107,6 +112,7 @@ function App() {
       `finished loading initial state in ${(performance.now() - s).toFixed(2)}ms`,
     );
     return () => {
+      document.removeEventListener("contextmenu", blockContextMenu);
       cleanUp();
       disposed = true;
       unlisten?.();
