@@ -12,9 +12,23 @@ import type { ItemInfo as Item, ModGroup } from "./parse";
 import {
   dividerColor,
   rollPercent,
+  TIER_COLORS,
   tierColor,
   uniqueRollColor,
 } from "./colors";
+import basesJson from "@/assets/exile-ui/item-bases-2.json";
+import dropsJson from "@/assets/exile-ui/item-drop-tiers-2.json";
+import {
+  averageRoll,
+  baseCells,
+  baseKind,
+  dropTier,
+  dropTierColorIndex,
+  findBase,
+  modIcon,
+  type BaseKind,
+  type Bases,
+} from "./exile";
 
 /**
  * Exile UI's item-info tooltip: each mod line with a bar showing where its
@@ -41,41 +55,85 @@ const dividerBefore = (groups: ModGroup[], i: number) => {
   return g.kind === "suffix" && prev.kind === "prefix";
 };
 
+const ICONS = import.meta.glob<string>("@/assets/exile-ui/item-info/*.png", {
+  eager: true,
+  query: "?url",
+  import: "default",
+});
+const icon = (name: string) =>
+  ICONS[`/src/assets/exile-ui/item-info/${name}.png`] ?? "";
+
+const bases = basesJson as unknown as Bases;
+const drops = dropsJson as Record<string, string>;
+
+/** Exile UI's square icon cell. */
+function IconCell(props: { name?: string }) {
+  return (
+    <div class="item-cell flex w-[1.6em] shrink-0 items-center justify-center">
+      <Show when={props.name}>
+        {(name) => <img class="h-[1.2em] w-auto" src={icon(name())} alt="" />}
+      </Show>
+    </div>
+  );
+}
+
+/** A value cell with a bar behind the number (base stats, item level). */
+function BarCell(props: { value: string; fill: number; best: boolean }) {
+  return (
+    <div class="item-cell relative w-[2.8em] shrink-0 text-center">
+      <div
+        class="absolute inset-y-0 left-0"
+        style={{
+          width: `${Math.max(0, Math.min(100, props.fill))}%`,
+          "background-color": props.best ? TIER_COLORS[1] : "#404040",
+        }}
+      />
+      <span class={["relative", { "text-black": props.best }]}>
+        {props.value}
+      </span>
+    </div>
+  );
+}
+
 function Tooltip(props: { item: Item }) {
   const unique = () => props.item.rarity === "Unique";
+  const entry = () => findBase(bases, props.item.itemClass, props.item.base);
+  const kind = () => baseKind(entry());
   return (
     <div
       id="item-info"
-      class="ex-panel ex-window fixed z-30 w-[25em] overflow-hidden"
+      class="ex-panel ex-window fixed z-30 w-[27em] overflow-hidden"
       style={placeTooltip(itemAnchor(), window.innerWidth, window.innerHeight)}
     >
-      <div class="flex">
-        <div class="item-cell flex-1 truncate px-2">
-          {props.item.name}
-          <Show when={props.item.base !== props.item.name}>
-            <span class="ex-hint"> · {props.item.base}</span>
+      <Show when={!unique()}>
+        <div class="flex">
+          <div class="item-cell flex-1 px-2 text-right">base</div>
+          <For each={baseCells(entry())}>
+            {(cell) => (
+              <>
+                <IconCell name={cell.icon} />
+                <BarCell
+                  value={`${cell.percent}%`}
+                  fill={cell.percent}
+                  best={cell.percent >= 100}
+                />
+              </>
+            )}
+          </For>
+          <Show when={props.item.itemLevel}>
+            {(ilvl) => (
+              <>
+                <IconCell name="ilvl" />
+                <BarCell
+                  value={String(ilvl())}
+                  fill={((ilvl() - 65) / 19) * 100}
+                  best={ilvl() >= 84}
+                />
+              </>
+            )}
           </Show>
         </div>
-        <Show when={props.item.itemLevel}>
-          {(ilvl) => (
-            <div
-              class="item-cell relative w-[2.5em] text-center"
-              title="item level"
-            >
-              <div
-                class="absolute inset-y-0 left-0"
-                style={{
-                  width: `${Math.max(0, Math.min(1, (ilvl() - 65) / 19)) * 100}%`,
-                  "background-color": ilvl() >= 84 ? "#00ff00" : "#404040",
-                }}
-              />
-              <span class={["relative", { "text-black": ilvl() >= 84 }]}>
-                {ilvl()}
-              </span>
-            </div>
-          )}
-        </Show>
-      </div>
+      </Show>
 
       <Show when={props.item.unidentified}>
         <div class="item-cell px-2 text-center">unidentified</div>
@@ -90,20 +148,64 @@ function Tooltip(props: { item: Item }) {
                 style={{ "background-color": dividerColor(props.item) }}
               />
             </Show>
-            <Group group={group} unique={unique()} />
+            <Group group={group} unique={unique()} kind={kind()} />
           </>
         )}
       </For>
+
+      <Show when={unique()}>
+        <UniqueSummary item={props.item} />
+      </Show>
     </div>
   );
 }
 
-function Group(props: { group: ModGroup; unique: boolean }) {
+const uniqueRolls = (item: Item) =>
+  item.groups
+    .filter((g) => g.kind !== "implicit")
+    .flatMap((g) => g.lines)
+    .flatMap((l): [number, number][] =>
+      l.roll
+        ? [[Math.abs(l.roll[1] - l.roll[0]), Math.abs(l.roll[2] - l.roll[0])]]
+        : [],
+    );
+
+/** Exile UI's last unique row: drop tier and the average roll. */
+function UniqueSummary(props: { item: Item }) {
+  const tier = () => dropTier(drops, props.item.name);
+  const tierColor = () => {
+    const i = dropTierColorIndex(tier());
+    return i < 0 ? "#ffffff" : TIER_COLORS[Math.min(i, 6)];
+  };
+  const rolls = () => uniqueRolls(props.item);
+  const average = () => averageRoll(rolls());
+  return (
+    <div class="flex">
+      <div class="item-cell flex-1" />
+      <div
+        class="item-cell px-2 text-center"
+        style={{
+          "background-color": tierColor(),
+          color: tierColor() === "#ffffff" ? "#ff0000" : "#000",
+        }}
+      >
+        {tier()} unique
+      </div>
+      <Show when={rolls().length > 1}>
+        <UniqueRoll percent={average()} />
+      </Show>
+    </div>
+  );
+}
+
+function Group(props: { group: ModGroup; unique: boolean; kind: BaseKind }) {
   const lines = () =>
     props.unique && props.group.kind !== "implicit"
       ? props.group.lines.filter((l) => l.roll)
       : props.group.lines;
   const showTier = () => !props.unique && props.group.kind !== "implicit";
+  const modIconName = () =>
+    modIcon(props.group.lines.map((l) => l.text).join("\n"), props.kind);
 
   return (
     <div class="flex">
@@ -125,26 +227,39 @@ function Group(props: { group: ModGroup; unique: boolean }) {
                 />
                 <span class="relative">{line.text}</span>
               </div>
-              <Show when={props.unique && props.group.kind !== "implicit"}>
+              <Show
+                when={props.unique && props.group.kind !== "implicit"}
+                fallback={
+                  <Show when={!props.unique}>
+                    <div class="item-cell w-[0.6em] shrink-0" />
+                  </Show>
+                }
+              >
                 <UniqueRoll percent={rollPercent(line.roll)} />
               </Show>
             </div>
           )}
         </For>
       </div>
-      <Show when={showTier()}>
-        <div
-          class="item-cell flex w-[2.5em] items-center justify-center text-black"
-          style={{
-            "background-color": tierColor(
-              props.group.tier,
-              props.group.fractured,
-            ),
-          }}
-          title={props.group.name}
+      <Show when={!props.unique}>
+        <Show
+          when={showTier()}
+          fallback={<div class="item-cell w-[2.5em] shrink-0" />}
         >
-          {props.group.tier}
-        </div>
+          <div
+            class="item-cell flex w-[2.5em] shrink-0 items-center justify-center text-black"
+            style={{
+              "background-color": tierColor(
+                props.group.tier,
+                props.group.fractured,
+              ),
+            }}
+            title={props.group.name}
+          >
+            {props.group.tier}
+          </div>
+        </Show>
+        <IconCell name={modIconName()} />
       </Show>
     </div>
   );
@@ -154,7 +269,7 @@ function UniqueRoll(props: { percent: number }) {
   const color = () => uniqueRollColor(props.percent);
   return (
     <div
-      class="item-cell w-[2.5em] text-center"
+      class="item-cell w-[2.5em] shrink-0 text-center"
       style={{
         "background-color": color(),
         color: color() === "#ffffff" ? "#ff0000" : "#000",
