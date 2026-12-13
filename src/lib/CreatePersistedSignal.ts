@@ -14,6 +14,10 @@ import {
 import { hydrateItemInfo } from "@/components/ItemInfo/ItemInfoState";
 import { hydrateMapInfoMods } from "@/components/MapInfo/MapInfoState";
 import {
+  hydrateSearchStringList,
+  hydrateSearchStrings,
+} from "@/components/SearchStrings/SearchStringsState";
+import {
   hydrateActDecoder,
   hydrateActDecoderSize,
 } from "@/components/ActDecoder/ActDecoderState";
@@ -43,6 +47,8 @@ export const HydratePersistedSignals = async () => {
     hydrateGuideRecommend(),
     hydrateItemInfo(),
     hydrateMapInfoMods(),
+    hydrateSearchStrings(),
+    hydrateSearchStringList(),
     hydrateActDecoder(),
     hydrateActDecoderSize(),
     hydrateGuideFadeSeconds(),

@@ -247,6 +247,75 @@ fn os_copy(app: AppHandle, advanced: Option<bool>) -> Result<String, String> {
     }
 }
 
+#[cfg(target_os = "macos")]
+const F_KEY: Key = Key::Other(3); // kVK_ANSI_F
+#[cfg(target_os = "windows")]
+const F_KEY: Key = Key::Other(0x46); // VK_F
+#[cfg(not(any(target_os = "macos", target_os = "windows")))]
+const F_KEY: Key = Key::Unicode('f');
+
+#[cfg(target_os = "macos")]
+const V_KEY: Key = Key::Other(9); // kVK_ANSI_V
+#[cfg(target_os = "windows")]
+const V_KEY: Key = Key::Other(0x56); // VK_V
+#[cfg(not(any(target_os = "macos", target_os = "windows")))]
+const V_KEY: Key = Key::Unicode('v');
+
+/// The game needs a moment to open and focus its search box after Ctrl+F.
+const SEARCH_OPEN_DELAY: Duration = Duration::from_millis(100);
+
+fn tap(enigo: &mut Enigo, key: Key) -> Result<(), String> {
+    enigo
+        .key(key, Direction::Press)
+        .map_err(|e| e.to_string())?;
+    thread::sleep(MID_DELAY);
+    enigo
+        .key(key, Direction::Release)
+        .map_err(|e| e.to_string())
+}
+
+fn tap_with_modifier(enigo: &mut Enigo, key: Key) -> Result<(), String> {
+    enigo
+        .key(MODIFIER, Direction::Press)
+        .map_err(|e| e.to_string())?;
+    thread::sleep(PRE_DELAY);
+    let result = tap(enigo, key);
+    let released = enigo
+        .key(MODIFIER, Direction::Release)
+        .map_err(|e| e.to_string());
+    result.and(released)
+}
+
+/// Search-strings (ADR 0001 E3, ADR 0003): one click on a menu entry fills
+/// the game's search box and nothing else: the text goes on the clipboard,
+/// then Ctrl+F, Delete, Ctrl+V, Enter, as Exile UI sends them. The text
+/// stays on the clipboard, as in Exile UI.
+#[tauri::command(async)]
+fn fill_search(app: AppHandle, text: String) -> Result<(), String> {
+    let _guard = match COPY_LOCK.try_lock() {
+        Ok(guard) => guard,
+        Err(std::sync::TryLockError::Poisoned(p)) => p.into_inner(),
+        Err(std::sync::TryLockError::WouldBlock) => {
+            return Err("Copy already in progress".into());
+        }
+    };
+    app.clipboard()
+        .write_text(text)
+        .map_err(|e| e.to_string())?;
+    let mut enigo = Enigo::new(&Settings::default()).map_err(|e| e.to_string())?;
+    let _ = enigo.key(Key::Shift, Direction::Release);
+    let _ = enigo.key(Key::Alt, Direction::Release);
+
+    tap_with_modifier(&mut enigo, F_KEY)?;
+    thread::sleep(SEARCH_OPEN_DELAY);
+    tap(&mut enigo, Key::Delete)?;
+    tap_with_modifier(&mut enigo, V_KEY)?;
+    thread::sleep(PRE_DELAY);
+    tap(&mut enigo, Key::Return)?;
+    info!("fill_search: sent");
+    Ok(())
+}
+
 /// The mouse position in overlay coordinates, read from X11 (the game runs on
 /// Xwayland). Reading the pointer sends nothing to the game.
 #[tauri::command(async)]
@@ -391,6 +460,7 @@ pub fn run() {
             current_area,
             current_character,
             pointer_position,
+            fill_search,
             set_overlay_interactive,
             game_copy_settings,
             os_copy,

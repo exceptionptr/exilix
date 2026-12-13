@@ -26,6 +26,14 @@ const disablePassthrough = () => {
   void appWindow.setFocus();
 };
 
+/**
+ * A menu (search-strings) takes clicks for a moment without switching to
+ * edit mode: the keyboard stays with the game. Ends with `false`.
+ */
+const captureClicks = (on: boolean) => {
+  if (passthrough()) void appWindow.setIgnoreCursorEvents(!on);
+};
+
 const togglePassthrough = () => {
   if (passthrough()) disablePassthrough();
   else enablePassthrough();
@@ -37,4 +45,5 @@ export {
   enablePassthrough,
   disablePassthrough,
   togglePassthrough,
+  captureClicks,
 };

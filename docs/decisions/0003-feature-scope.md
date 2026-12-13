@@ -59,6 +59,13 @@ Copied files keep that notice in `src/assets/exile-ui/LICENSE.md`;
   hovering the panel; Waystone cannot see the hover while clicks pass
   through, so ranks and visibility are set in Settings > map-info.
 
+- Search-strings: only Exile UI's "universal" list (hotkey, no screen
+  reading). The per-window lists that find the stash or vendor by image
+  search wait for the screen-capture spike (E4). While the menu is open
+  the overlay takes clicks without entering edit mode; a click on an
+  entry sends Ctrl+F, Delete, Ctrl+V, Enter (`fill_search`), the one
+  in-game action E3 allows for it. Off by default.
+
 ## Open
 
 Qutm's remaining extras (price check, inventory, session, profiles) are not

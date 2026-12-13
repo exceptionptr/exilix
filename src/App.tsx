@@ -25,6 +25,8 @@ import {
 import { Zone, showZone } from "./components/Zone/Zone";
 import { ItemInfo } from "./components/ItemInfo/ItemInfo";
 import { ActDecoder } from "./components/ActDecoder/ActDecoder";
+import { SearchStrings } from "./components/SearchStrings/SearchStrings";
+import { showSearchStrings } from "./components/SearchStrings/SearchStringsState";
 import { showActDecoder } from "./components/ActDecoder/ActDecoderState";
 import { showItemInfo } from "./components/ItemInfo/ItemInfoState";
 import { Price, showPrice } from "./components/Price/Price";
@@ -163,6 +165,10 @@ function App() {
 
         <Guard name="ActDecoder" show={showActDecoder()}>
           <ActDecoder />
+        </Guard>
+
+        <Guard name="SearchStrings" show={showSearchStrings()}>
+          <SearchStrings />
         </Guard>
 
         <Guard name="ItemInfo" show={showItemInfo()}>

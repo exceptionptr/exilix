@@ -8,6 +8,13 @@ import {
 } from "../Zone/utils/Character";
 import { setShowZone, showZone } from "../Zone/Zone";
 import {
+  searchStrings,
+  setSearchStrings,
+  setShowSearchStrings,
+  showSearchStrings,
+  type SearchString,
+} from "../SearchStrings/SearchStringsState";
+import {
   mapInfoDb,
   mapInfoMods,
   setModRank,
@@ -87,6 +94,7 @@ const PAGES = [
   { id: "act-decoder", label: "act-decoder", widget: true },
   { id: "item-info", label: "item-info", widget: true },
   { id: "map-info", label: "map-info", widget: true },
+  { id: "search-strings", label: "search-strings", widget: true },
   { id: "price", label: "price check", widget: true },
   { id: "inventory", label: "inventory", widget: true },
   { id: "session", label: "session", widget: true },
@@ -176,6 +184,9 @@ export function Settings() {
               </Match>
               <Match when={page() === "map-info"}>
                 <MapInfoPage />
+              </Match>
+              <Match when={page() === "search-strings"}>
+                <SearchStringsPage />
               </Match>
               <Match when={page() === "price"}>
                 <PricePage />
@@ -432,6 +443,80 @@ function ActDecoderPage() {
             name="actDecoder"
             description="hold to show the layouts (exile ui: tab)"
           />
+        </Section>
+      </Show>
+    </>
+  );
+}
+
+function SearchStringsPage() {
+  const update = (i: number, change: Partial<SearchString>) =>
+    setSearchStrings(
+      searchStrings().map((e, j) => (j === i ? { ...e, ...change } : e)),
+    );
+  return (
+    <>
+      <Section title="search-strings">
+        <Toggle
+          label="enable"
+          description="a menu of searches for the stash and vendor search box"
+          checked={showSearchStrings()}
+          onChange={setShowSearchStrings}
+        />
+        <span class="ex-hint">
+          the hotkey opens the menu at the mouse and sends nothing. clicking an
+          entry sends one search to the game: ctrl+f, delete, ctrl+v, enter. the
+          search text stays on the clipboard.
+        </span>
+      </Section>
+      <Show when={showSearchStrings()}>
+        <Section title="hotkey">
+          <ShortcutRecorder
+            name="searchStrings"
+            description="open or close the search menu"
+          />
+        </Section>
+        <Section title="searches">
+          <For each={searchStrings()}>
+            {(entry, i) => (
+              <div class="flex items-center gap-1">
+                <input
+                  class="ex-input w-[9em]"
+                  placeholder="name"
+                  value={entry.name}
+                  onChange={(e) => update(i(), { name: e.currentTarget.value })}
+                />
+                <input
+                  class="ex-input flex-1"
+                  placeholder="search text"
+                  value={entry.text}
+                  onChange={(e) => update(i(), { text: e.currentTarget.value })}
+                />
+                <button
+                  type="button"
+                  class="ex-button ex-danger"
+                  onClick={() =>
+                    setSearchStrings(
+                      searchStrings().filter((_, j) => j !== i()),
+                    )
+                  }
+                >
+                  remove
+                </button>
+              </div>
+            )}
+          </For>
+          <div>
+            <button
+              type="button"
+              class="ex-button"
+              onClick={() =>
+                setSearchStrings([...searchStrings(), { name: "", text: "" }])
+              }
+            >
+              add
+            </button>
+          </div>
         </Section>
       </Show>
     </>

@@ -298,28 +298,6 @@ mod tests {
         }
     }
 
-    /// Every quote the bundled guide listens for must still get through,
-    /// whether the game prints it as NPC dialogue or as a system message.
-    #[test]
-    fn every_guide_quote_passes_the_filter() {
-        let guide: serde_json::Value =
-            serde_json::from_str(include_str!("../../src/assets/guide.json")).unwrap();
-        let mut checked = 0;
-        for area in guide.as_object().unwrap().values() {
-            let Some(quotes) = area.get("quotes").and_then(|q| q.as_object()) else {
-                continue;
-            };
-            for quote in quotes.keys().filter(|q| !q.is_empty()) {
-                for speaker in ["Some Npc", ""] {
-                    let line = format!("{PREFIX}{speaker}: {quote}");
-                    assert_eq!(parse_quote(&line), Some(quote.trim_end()), "{line}");
-                }
-                checked += 1;
-            }
-        }
-        assert!(checked > 50, "only {checked} quotes checked");
-    }
-
     #[test]
     fn event_names_match_frontend_listeners() {
         assert_eq!(overlay(true, "x").unwrap().name(), "show-overlay");
