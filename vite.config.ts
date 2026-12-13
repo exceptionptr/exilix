@@ -9,7 +9,9 @@ const host = process.env.TAURI_DEV_HOST;
 export default defineConfig(() => ({
   plugins: [
     tailwindcss(),
-    solid({ start: true, diagnostics: true }), // add `ssr: true` for streaming SSR
+    // devtools: false keeps the dev toolbar from covering the game under the
+    // overlay. Errors still reach the app log.
+    solid({ start: { devtools: false }, diagnostics: true }), // add `ssr: true` for streaming SSR
   ],
   resolve: {
     alias: {

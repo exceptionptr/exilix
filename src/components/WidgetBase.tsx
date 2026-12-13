@@ -19,6 +19,12 @@ export function WidgetBase(props: {
   extraChildren?: JSX.Element;
   id?: string;
   startFromBottom?: boolean;
+  /**
+   * Fixed placement instead of a dragged position. "bottom-center" is where
+   * Exile UI puts its act-tracker: centered on the monitor, growing upward
+   * from the bottom edge (leveling tracker.ahk:3308-3311).
+   */
+  anchor?: "bottom-center";
 }) {
   const [pos, setPos] = createSignal<Pos>(untrack(() => props.defaultPos));
   const [transparency, setTransparency] = createSignal(
@@ -153,21 +159,28 @@ export function WidgetBase(props: {
   return (
     <div
       ref={(el) => (container = el)}
-      class={["absolute flex items-start gap-2", { "select-none": dragging() }]}
-      style={{
-        left: `${pos().x}px`,
-        top: `${pos().y}px`,
-      }}
+      class={[
+        "absolute flex gap-2",
+        props.anchor ? "items-end" : "items-start",
+        { "select-none": dragging() },
+      ]}
+      style={
+        props.anchor === "bottom-center"
+          ? { left: "50%", bottom: "0", transform: "translateX(-50%)" }
+          : { left: `${pos().x}px`, top: `${pos().y}px` }
+      }
     >
       <div
         id={props.id}
-        class="relative min-w-0 h-auto backdrop-blur-md rounded-2xl ring-1 ring-base-content/5"
+        class="ex-panel relative min-w-0 h-auto"
         style={{
-          width: !autoWidgetWidth() ? `${width()}px` : undefined,
-          "background-color": `color-mix(in oklch, var(--color-base-200) ${transparency()}%, transparent)`,
+          width:
+            !autoWidgetWidth() && !props.anchor ? `${width()}px` : undefined,
+          "max-width": props.anchor ? "50vw" : undefined,
+          "background-color": `color-mix(in srgb, #000 ${transparency()}%, transparent)`,
         }}
       >
-        <Show when={!passthrough()}>
+        <Show when={!passthrough() && !props.anchor}>
           <div
             id="widget-move"
             class="relative cursor-move h-5 -mb-5 z-10 select-none text-base-100 hover:text-base-content/40 flex items-center justify-center"
@@ -278,7 +291,7 @@ function TransparencySlider(props: {
   return (
     <div
       id="widget-transparency"
-      class="flex gap-0.5 bg-base-300/30 rounded-b-2xl border-t border-base-content/5"
+      class="flex gap-0.5 border-t border-ex-button"
     >
       <div class="flex items-center gap-2 px-5 py-3 w-65 justify-end">
         <svg

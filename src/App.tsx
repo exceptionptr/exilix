@@ -1,4 +1,5 @@
-import { createSignal, onSettled, Show } from "solid-js";
+import { createEffect, createSignal, onSettled, Show } from "solid-js";
+import { applyExileTheme, exileTheme, fontOffset } from "./lib/ExileTheme";
 import "./App.css";
 import {
   enablePassthrough,
@@ -38,6 +39,10 @@ import {
 function App() {
   const [startComplete, setStartComplete] = createSignal(false);
   createShortcut("overlay", "Control+Shift+F", true, togglePassthrough);
+  createEffect(
+    () => [exileTheme(), fontOffset()] as const,
+    ([theme, offset]) => applyExileTheme(theme, offset),
+  );
 
   const close = (e: KeyboardEvent) => {
     if (e.key !== "Escape") return;

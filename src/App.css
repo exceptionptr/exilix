@@ -37,6 +37,52 @@
   --noise: 0;
 }
 
+/* Exile UI look (src/lib/ExileTheme.ts sets the variables per theme). */
+@font-face {
+  font-family: "Waystone SC";
+  src: url("./assets/fonts/AlegreyaSC-Regular.ttf") format("truetype");
+  font-weight: 400;
+}
+@font-face {
+  font-family: "Waystone SC";
+  src: url("./assets/fonts/AlegreyaSC-Bold.ttf") format("truetype");
+  font-weight: 700;
+}
+
+:root {
+  --ex-button: #484848;
+  --ex-fill: #282828;
+  --ex-font-size: 14pt;
+}
+
+@theme inline {
+  --color-ex-button: var(--ex-button);
+  --color-ex-fill: var(--ex-fill);
+  --color-ex-enabled: #00ff00;
+  --font-ex: "Fontin SmallCaps", "Fontin-SmallCaps", "Waystone SC", serif;
+}
+
+@layer components {
+  /* Exile UI panel: black, thin border in the theme's button color, slightly
+     rounded, white small caps. Text is lower-cased like Exile UI's strings so
+     a small-caps font draws every letter at the same height. */
+  .ex-panel {
+    font-family: var(--font-ex);
+    font-size: var(--ex-font-size);
+    line-height: 1.25;
+    color: #fff;
+    text-transform: lowercase;
+    border: 1px solid var(--ex-button);
+    border-radius: 4px;
+  }
+  .ex-panel :is(input, textarea, select, [contenteditable]) {
+    text-transform: none;
+  }
+  .ex-row + .ex-row {
+    border-top: 1px solid var(--ex-button);
+  }
+}
+
 @theme {
   --color-poe-unique: #af6025;
   --color-poe-quest: #90ee90;

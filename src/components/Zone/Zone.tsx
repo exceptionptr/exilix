@@ -20,13 +20,7 @@ import { ZoneEditor, ZoneEditorSettings } from "./ZoneEditor";
 import { LevelWarning } from "./LevelWarning";
 import { getCurrentWindow } from "@tauri-apps/api/window";
 import { error } from "@tauri-apps/plugin-log";
-import {
-  dev,
-  RTL,
-  textSize,
-  textSizeSmall,
-  textSlider,
-} from "../Settings/SettingsState";
+import { dev, RTL } from "../Settings/SettingsState";
 import { createPersistedSignal } from "@/lib/PersistedSignal";
 import DOMPurify from "dompurify";
 import { passthrough } from "@/lib/Passthrough";
@@ -86,6 +80,7 @@ export function Zone() {
     <Show when={towns[tracker.zone] || dev()}>
       <WidgetBase
         name="zone"
+        anchor="bottom-center"
         defaultPos={{ x: 20, y: 170 }}
         defaultWidth={450}
         defaultTransparency={25}
@@ -96,7 +91,7 @@ export function Zone() {
       >
         <div
           class={[
-            `text-base-content text-shadow-lg leading-relaxed border-b border-base-content/5 px-5 py-3 ${textSize()}`,
+            "ex-row px-3 py-1 text-shadow-lg",
             { "text-end": RTL() },
           ]}
         >
@@ -110,7 +105,7 @@ export function Zone() {
 
         <div
           id="zone-tasks"
-          class={["px-5 py-3", { "space-y-1": textSlider() > 0 }]}
+          class="ex-row px-3 py-1 space-y-0.5 text-shadow-lg"
         >
           <For each={content().tasks} keyed={(task) => task.text}>
             {(task, i) => {
@@ -155,9 +150,7 @@ export function Zone() {
                     </Show>
                     <div
                       class={[
-                        "leading-6 text-base-content",
-                        textSize(),
-                        { "line-through": done() },
+                        { "line-through opacity-60": done() },
                       ]}
                       // oxlint-disable-next-line solid/no-innerhtml -- sanitized by safeHtml (DOMPurify)
                       innerHTML={safeHtml(task().text)}
@@ -165,9 +158,8 @@ export function Zone() {
                   </div>
                   <div
                     class={[
-                      "select-none italic ml-5 text-sm flex flex-col",
-                      textSizeSmall(),
-                      { "line-through": done() },
+                      "select-none ml-5 text-[0.8em] flex flex-col",
+                      { "line-through opacity-60": done() },
                       RTL() ? "text-left" : "text-right",
                     ]}
                     // oxlint-disable-next-line solid/no-innerhtml -- sanitized by safeHtml (DOMPurify)

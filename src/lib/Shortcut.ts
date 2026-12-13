@@ -17,7 +17,8 @@ const registerShortcut = async (
   global: boolean,
   action: () => void,
   fallback = true,
-) => {
+  reclaim = true,
+): Promise<void> => {
   try {
     await register(shortcut, (e) => {
       if (e.state !== "Released") return;
@@ -37,6 +38,13 @@ const registerShortcut = async (
       s[name] = false;
     });
   } catch (e) {
+    // After a page reload the app process still holds this page's earlier
+    // registration, bound to the discarded page. Drop it and register again.
+    if (reclaim && String(e).includes("already registered")) {
+      await unregisterShortcut(shortcut);
+      return registerShortcut(name, shortcut, global, action, fallback, false);
+    }
+
     setErrors((s) => {
       s[name] = true;
     });
@@ -46,7 +54,7 @@ const registerShortcut = async (
     // flag stays set and the user picks another key.
     const previous = shortcuts[name];
     if (fallback && previous && previous !== shortcut) {
-      await registerShortcut(name, previous, global, action, false);
+      await registerShortcut(name, previous, global, action, false, false);
       // Still report the key the user asked for as failed.
       setErrors((s) => {
         s[name] = true;
@@ -55,7 +63,8 @@ const registerShortcut = async (
   }
 };
 
-const unregisterShortcut = async (shortcut: string) => {
+const unregisterShortcut = async (shortcut: string | undefined) => {
+  if (!shortcut) return;
   try {
     await unregister(shortcut);
   } catch (e) {
