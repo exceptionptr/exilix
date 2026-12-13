@@ -80,7 +80,9 @@ const enterArea = (area: AreaEntered) => {
  * Sets the current zone from the end of Client.txt, so the guide and the
  * layout show the right zone right after start, before any zone change.
  */
-export const restoreCurrentZone = async (filePath: string) => {
+export const restoreCurrentZone = async (
+  filePath: string,
+): Promise<AreaEntered | null> => {
   try {
     await loadTracker();
     const area = await invoke<AreaEntered | null>("current_area", { filePath });
@@ -88,8 +90,10 @@ export const restoreCurrentZone = async (filePath: string) => {
       info(`current zone from Client.txt: ${area.code}`);
       enterArea(area);
     }
+    return area;
   } catch (e) {
     error("reading current zone: " + e);
+    return null;
   }
 };
 
