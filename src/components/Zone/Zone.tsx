@@ -10,6 +10,7 @@ import {
   lineVisible,
   parseLine,
   showBullets,
+  type Part,
 } from "./utils/ExileGuide";
 import {
   areas,
@@ -40,6 +41,9 @@ const ICONS = import.meta.glob<string>("@/assets/exile-ui/icons/*.png", {
 const icon = (name: string) =>
   ICONS[`/src/assets/exile-ui/icons/${name}.png`] ?? "";
 
+const textOf = (p: Part) => (p.kind === "text" ? p : { text: "", color: "" });
+const imgOf = (p: Part) => (p.kind === "img" ? p.name : "");
+
 function GuideLine(props: { line: string; bullets: boolean }) {
   const parsed = () =>
     parseLine(props.line, {
@@ -66,18 +70,23 @@ function GuideLine(props: { line: string; bullets: boolean }) {
           />
         </Show>
       </Show>
-      <For each={parsed().parts}>
-        {(part) =>
-          part.kind === "img" ? (
+      <For each={parsed().parts} keyed={false}>
+        {(part) => (
+          <Show
+            when={part().kind === "img"}
+            fallback={
+              <span style={{ color: textOf(part()).color }}>
+                {textOf(part()).text}
+              </span>
+            }
+          >
             <img
               class="mx-[0.2em] h-[1.1em] w-auto"
-              src={icon(part.name)}
-              alt={part.name}
+              src={icon(imgOf(part()))}
+              alt={imgOf(part())}
             />
-          ) : (
-            <span style={{ color: part.color }}>{part.text}</span>
-          )
-        }
+          </Show>
+        )}
       </For>
     </div>
   );
