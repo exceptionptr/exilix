@@ -139,13 +139,22 @@ fn ms(d: Duration) -> f64 {
     d.as_secs_f64() * 1000.0
 }
 
-fn send_copy(enigo: &mut Enigo) -> Result<(), String> {
+/// Sends one copy: Ctrl+C, or Ctrl+Alt+C for the game's advanced item
+/// description (ADR 0001 D5). Modifiers the user still holds from the
+/// hotkey are released first.
+fn send_copy(enigo: &mut Enigo, advanced: bool) -> Result<(), String> {
     let _ = enigo.key(Key::Shift, Direction::Release);
     let _ = enigo.key(Key::Alt, Direction::Release);
 
     enigo
         .key(MODIFIER, Direction::Press)
         .map_err(|e| e.to_string())?;
+    if advanced {
+        if let Err(e) = enigo.key(Key::Alt, Direction::Press) {
+            let _ = enigo.key(MODIFIER, Direction::Release);
+            return Err(e.to_string());
+        }
+    }
     thread::sleep(PRE_DELAY);
 
     let pressed_c = (|| {
@@ -154,9 +163,15 @@ fn send_copy(enigo: &mut Enigo) -> Result<(), String> {
         enigo.key(C_KEY, Direction::Release)
     })();
 
+    let released_alt = if advanced {
+        enigo.key(Key::Alt, Direction::Release)
+    } else {
+        Ok(())
+    };
     let released = enigo.key(MODIFIER, Direction::Release);
 
     pressed_c.map_err(|e| e.to_string())?;
+    released_alt.map_err(|e| e.to_string())?;
     released.map_err(|e| e.to_string())
 }
 
@@ -177,7 +192,7 @@ fn wait_for_copy(app: &AppHandle, sentinel: &str, timeout: Duration) -> Option<(
 }
 
 #[tauri::command(async)]
-fn os_copy(app: AppHandle) -> Result<String, String> {
+fn os_copy(app: AppHandle, advanced: Option<bool>) -> Result<String, String> {
     let _guard = match COPY_LOCK.try_lock() {
         Ok(guard) => guard,
         Err(std::sync::TryLockError::Poisoned(p)) => p.into_inner(),
@@ -202,7 +217,7 @@ fn os_copy(app: AppHandle) -> Result<String, String> {
         .map_err(|e| e.to_string())?;
 
     info!("os_copy: sending copy");
-    let result = send_copy(&mut enigo).and_then(|_| {
+    let result = send_copy(&mut enigo, advanced.unwrap_or(false)).and_then(|_| {
         wait_for_copy(&app, &sentinel, COPY_TIMEOUT).ok_or_else(|| {
             "Copy didn't register (nothing selected, or the app is too slow)".to_string()
         })

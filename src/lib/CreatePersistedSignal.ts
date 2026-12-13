@@ -11,6 +11,7 @@ import {
   hydrateFontOffset,
   hydratePanelOpacity,
 } from "./ExileTheme";
+import { hydrateItemInfo } from "@/components/ItemInfo/ItemInfoState";
 import {
   hydrateGuideFade,
   hydrateGuideFadeSeconds,
@@ -28,6 +29,7 @@ export const HydratePersistedSignals = async () => {
     hydrateExpbarOffset(),
     hydratePanelOpacity(),
     hydrateGuideFade(),
+    hydrateItemInfo(),
     hydrateGuideFadeSeconds(),
     hydrateRTL(),
     hydrateTextSlider(),

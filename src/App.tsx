@@ -24,6 +24,8 @@ import {
 } from "./lib/ShowOverlay";
 import { Zone, showZone } from "./components/Zone/Zone";
 import { Layout, showLayout } from "./components/Layout/Layout";
+import { ItemInfo } from "./components/ItemInfo/ItemInfo";
+import { showItemInfo } from "./components/ItemInfo/ItemInfoState";
 import { Price, showPrice } from "./components/Price/Price";
 import { closeOverlay } from "./lib/CloseOverlay";
 import { invoke } from "@tauri-apps/api/core";
@@ -154,6 +156,10 @@ function App() {
 
         <Guard name="Layout" show={showLayout()}>
           <Layout />
+        </Guard>
+
+        <Guard name="ItemInfo" show={showItemInfo()}>
+          <ItemInfo />
         </Guard>
       </div>
 

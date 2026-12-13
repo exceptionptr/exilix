@@ -184,6 +184,12 @@
   .ex-range:focus-visible {
     outline: none;
   }
+  /* A bordered cell of the item-info tooltip (Exile UI's "Border" text). */
+  .item-cell {
+    border: 1px solid var(--ex-button);
+    min-height: 1.4em;
+    line-height: 1.25;
+  }
   .ex-nav-item {
     text-align: left;
     padding: 0.1em 0.6em;

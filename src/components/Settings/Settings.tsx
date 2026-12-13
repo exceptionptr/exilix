@@ -63,12 +63,14 @@ import {
   setGuideFadeSeconds,
 } from "../Zone/utils/Fade";
 import { ConfirmButton, Row, Section, Slider, Toggle } from "../ui/Ex";
+import { setShowItemInfo, showItemInfo } from "../ItemInfo/ItemInfoState";
 
 /** Left column: general, one page per widget, then profiles. */
 const PAGES = [
   { id: "general", label: "general" },
   { id: "act-tracker", label: "act-tracker", widget: true },
   { id: "layouts", label: "zone layouts", widget: true },
+  { id: "item-info", label: "item-info", widget: true },
   { id: "price", label: "price check", widget: true },
   { id: "inventory", label: "inventory", widget: true },
   { id: "session", label: "session", widget: true },
@@ -152,6 +154,9 @@ export function Settings() {
               </Match>
               <Match when={page() === "layouts"}>
                 <LayoutsPage />
+              </Match>
+              <Match when={page() === "item-info"}>
+                <ItemInfoPage />
               </Match>
               <Match when={page() === "price"}>
                 <PricePage />
@@ -395,6 +400,33 @@ function LayoutsPage() {
               export
             </button>
           </Row>
+        </Section>
+      </Show>
+    </>
+  );
+}
+
+function ItemInfoPage() {
+  return (
+    <>
+      <Section title="item-info">
+        <Toggle
+          label="enable"
+          description="mod tiers and rolls of the item under the mouse"
+          checked={showItemInfo()}
+          onChange={setShowItemInfo}
+        />
+        <span class="ex-hint">
+          each hotkey press sends one advanced copy (ctrl+alt+c) to the game,
+          nothing else.
+        </span>
+      </Section>
+      <Show when={showItemInfo()}>
+        <Section title="hotkey">
+          <ShortcutRecorder
+            name="itemInfo"
+            description="show item-info (press again to hide)"
+          />
         </Section>
       </Show>
     </>
