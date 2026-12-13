@@ -166,7 +166,12 @@ export function WidgetBase(props: {
       ]}
       style={
         props.anchor === "bottom-center"
-          ? { left: "50%", bottom: "0", transform: "translateX(-50%)" }
+          ? {
+              left: "50%",
+              // Above PoE2's experience bar (Exile UI's "exp-bar offset").
+              bottom: "var(--ex-expbar-offset)",
+              transform: "translateX(-50%)",
+            }
           : { left: `${pos().x}px`, top: `${pos().y}px` }
       }
     >

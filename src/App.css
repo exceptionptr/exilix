@@ -53,6 +53,8 @@
   --ex-button: #484848;
   --ex-fill: #282828;
   --ex-font-size: 14pt;
+  /* PoE2's experience bar is about 1.8% of the screen height. */
+  --ex-expbar-offset: 1.8vh;
 }
 
 @theme inline {
