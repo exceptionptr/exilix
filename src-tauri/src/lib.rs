@@ -17,7 +17,7 @@ use tail::{LogTail, TailControl};
 use tauri::{AppHandle, Manager, State};
 use tauri::{Emitter, Window};
 use tauri_plugin_clipboard_manager::ClipboardExt;
-use tauri_plugin_log::log::{info, warn};
+use tauri_plugin_log::log::{debug, info, warn};
 
 // ---------------------------------------------------------------------------
 // tail_file: track Client.txt and emit signals
@@ -351,15 +351,19 @@ struct StashView {
 }
 
 /// Looks at the game's window once and checks which of these tabs is open.
-/// Runs only on a user keypress; sends nothing and keeps no picture.
+/// `current` is the tab found last. Called while the user has stash-ninja
+/// switched on (ADR 0005); sends nothing and keeps no picture.
 #[cfg(target_os = "linux")]
 #[tauri::command(async)]
-fn find_stash_tab(tabs: Vec<stash::TabLayout>) -> Result<Option<StashView>, String> {
+fn find_stash_tab(
+    tabs: Vec<stash::TabLayout>,
+    current: Option<usize>,
+) -> Result<Option<StashView>, String> {
     let game = capture::GameWindow::find()?;
     let (w, h) = stash::region(game.height, &tabs);
     let image = game.capture(w, h)?;
-    let (open, found) = stash::find_tab(&image, game.height, &tabs);
-    info!("find_stash_tab: {open:?} {found:?}");
+    let (open, found) = stash::find_tab(&image, game.height, &tabs, current);
+    debug!("find_stash_tab: {open:?} {found:?}");
     let (ox, oy) = layer_shell::origin();
     Ok(open.map(|(tab, in_folder)| StashView {
         tab,
@@ -372,7 +376,10 @@ fn find_stash_tab(tabs: Vec<stash::TabLayout>) -> Result<Option<StashView>, Stri
 
 #[cfg(not(target_os = "linux"))]
 #[tauri::command(async)]
-fn find_stash_tab(_tabs: Vec<stash::TabLayout>) -> Result<Option<StashView>, String> {
+fn find_stash_tab(
+    _tabs: Vec<stash::TabLayout>,
+    _current: Option<usize>,
+) -> Result<Option<StashView>, String> {
     Err("screen capture works on Linux only".into())
 }
 

@@ -1,7 +1,7 @@
 import { store } from "@/lib/Store";
 import { listen } from "@tauri-apps/api/event";
 import { error, info } from "@tauri-apps/plugin-log";
-import { createStore, flush } from "solid-js";
+import { createSignal, createStore, flush } from "solid-js";
 import { invoke } from "@tauri-apps/api/core";
 
 export interface AreaEntered {
@@ -26,6 +26,9 @@ export const [tracker, setTracker] = createStore<Tracker>({
   history: [],
   flags: {},
 });
+
+/** The area the player is in, also a hideout, which `tracker.zone` skips. */
+export const [currentArea, setCurrentArea] = createSignal("");
 
 /** History length above which older duplicate entries are dropped. */
 export const HISTORY_LIMIT = 200;
@@ -73,6 +76,7 @@ export const onAreaEntered = (fn: (code: string) => void) => {
 };
 
 const enterArea = (area: AreaEntered, live = false) => {
+  setCurrentArea(area.code);
   if (area.code.toLowerCase().includes("hideout")) return;
   setTracker((s) => {
     s.prevZone = s.zone;
@@ -98,6 +102,7 @@ export const restoreCurrentZone = async (
   try {
     await loadTracker();
     const area = await invoke<AreaEntered | null>("current_area", { filePath });
+    if (area) setCurrentArea(area.code);
     if (area && area.code !== tracker.zone) {
       info(`current zone from Client.txt: ${area.code}`);
       enterArea(area);

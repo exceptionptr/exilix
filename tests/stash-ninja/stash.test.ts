@@ -1,9 +1,14 @@
 import { describe, expect, test } from "bun:test";
 import {
   formatPrice,
+  MAX_AGE,
+  mayHaveStash,
   parseLeagues,
   parsePrices,
+  pickPrice,
+  priceIn,
   slotRect,
+  staleTypes,
   stashTabs,
 } from "@/components/StashNinja/stash";
 import { fixture } from "../helpers";
@@ -84,6 +89,7 @@ describe("prices", () => {
     const { rates } = overview.core;
     expect(overview.core.primary).toBe("divine");
     expect(prices["divine"]).toEqual({
+      main: "chaos",
       divine: 1,
       exalted: rates.exalted,
       chaos: rates.chaos,
@@ -103,12 +109,59 @@ describe("prices", () => {
     expect(names).toContain("Standard");
   });
 
+  test("auto uses the currency an item is mostly traded in", () => {
+    const auto = (id: string) => pickPrice(id, prices[id], "auto");
+    expect(prices["mirror"]!.main).toBe("divine");
+    expect(auto("mirror")?.currency).toBe("divine");
+    expect(auto("scrap")).toEqual({ text: "2.05", currency: "exalted" });
+    // Mostly traded in divine, but worth less than one.
+    expect(prices["annul"]!.main).toBe("divine");
+    expect(auto("annul")).toEqual({ text: "3.48", currency: "chaos" });
+  });
+
+  test("auto never prices a currency in itself", () => {
+    for (const id of ["divine", "chaos", "exalted"])
+      expect(pickPrice(id, prices[id], "auto")!.currency as string).not.toBe(
+        id,
+      );
+  });
+
   test("rounds like Exile UI and leaves out 0.00", () => {
     expect(formatPrice(1234.5)).toBe("1235");
     expect(formatPrice(151.04)).toBe("151.0");
     expect(formatPrice(1.234)).toBe("1.23");
     expect(formatPrice(0.004)).toBeUndefined();
     expect(formatPrice(undefined)).toBeUndefined();
+  });
+});
+
+test("looks for a stash in towns and hideouts only", () => {
+  for (const code of ["G1_town", "HideoutFelled", ""])
+    expect(mayHaveStash(code)).toBe(true);
+  for (const code of ["G1_2", "Abyss_Hub"])
+    expect(mayHaveStash(code)).toBe(false);
+});
+
+describe("saved prices", () => {
+  const now = 10 * MAX_AGE;
+  const lists = {
+    "Standard Runes": { at: now - MAX_AGE, prices },
+    "Standard Idols": { at: now - 1, prices: {} },
+  };
+
+  test("only missing and hour-old lists are loaded again", () => {
+    const types = ["Runes", "Idols", "Abyss"];
+    expect(staleTypes(lists, "Standard", types, now)).toEqual([
+      "Runes",
+      "Abyss",
+    ]);
+    expect(staleTypes(lists, "Hardcore", types, now)).toEqual(types);
+  });
+
+  test("an old price is shown, but never another league's", () => {
+    const types = ["Idols", "Runes"];
+    expect(priceIn(lists, "Standard", types, "divine")?.divine).toBe(1);
+    expect(priceIn(lists, "Hardcore", types, "divine")).toBeUndefined();
   });
 });
 

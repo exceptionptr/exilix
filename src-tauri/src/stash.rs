@@ -11,6 +11,9 @@ const FOLDER: f64 = 47.0;
 const CONTRAST: f64 = 25.0;
 /// The share of the tab's slots that must have their frame.
 const NEEDED: f64 = 0.8;
+/// The share that keeps the tab found last: an item's tooltip covers slots.
+/// Another open tab scored 0.47 at most in the test pictures.
+const NEEDED_TO_STAY: f64 = 0.55;
 
 /// A grayscale picture.
 pub struct Gray {
@@ -120,7 +123,7 @@ fn has_frame(image: &Gray, x: f64, y: f64, size: f64, scale: f64) -> bool {
     sides.iter().filter(framed).count() >= 3
 }
 
-fn score_tab(image: &Gray, window_height: u32, tab: &TabLayout) -> Found {
+fn score_tab(image: &Gray, window_height: u32, tab: &TabLayout, needed: f64) -> Found {
     let scale = f64::from(window_height) / BASE;
     let score = |down: f64| {
         let found = tab
@@ -131,7 +134,7 @@ fn score_tab(image: &Gray, window_height: u32, tab: &TabLayout) -> Found {
         found as f64 / tab.slots.len().max(1) as f64
     };
     let scores = (score(0.0), score(FOLDER));
-    let in_folder = if scores.0.max(scores.1) < NEEDED {
+    let in_folder = if scores.0.max(scores.1) < needed {
         None
     } else {
         Some(scores.1 > scores.0)
@@ -140,15 +143,24 @@ fn score_tab(image: &Gray, window_height: u32, tab: &TabLayout) -> Found {
 }
 
 /// Scores every tab; the open one is the best that has enough frames.
-/// Returns its index and whether it is in a folder, and all scores.
+/// `current` is the tab found last, which needs fewer. Returns its index and whether it is in a folder, and all scores.
 pub fn find_tab(
     image: &Gray,
     window_height: u32,
     tabs: &[TabLayout],
+    current: Option<usize>,
 ) -> (Option<(usize, bool)>, Vec<Found>) {
     let found: Vec<Found> = tabs
         .iter()
-        .map(|t| score_tab(image, window_height, t))
+        .enumerate()
+        .map(|(i, t)| {
+            let needed = if current == Some(i) {
+                NEEDED_TO_STAY
+            } else {
+                NEEDED
+            };
+            score_tab(image, window_height, t, needed)
+        })
         .collect();
     let best = |f: &Found| f.scores.0.max(f.scores.1);
     let open = found
@@ -240,7 +252,7 @@ mod tests {
 
     #[test]
     fn finds_the_open_currency_tab() {
-        let (open, found) = find_tab(&load(CURRENCY), 1440, &supported());
+        let (open, found) = find_tab(&load(CURRENCY), 1440, &supported(), None);
         assert_eq!(open, Some((0, false)), "{found:?}");
         assert!(found[0].scores.0 > 0.95, "{found:?}");
         assert!(found[0].scores.1 < 0.5, "{found:?}");
@@ -248,7 +260,7 @@ mod tests {
 
     #[test]
     fn finds_the_essence_tab_in_a_folder() {
-        let (open, found) = find_tab(&load(ESSENCES), 1440, &supported());
+        let (open, found) = find_tab(&load(ESSENCES), 1440, &supported(), None);
         assert_eq!(open, Some((1, true)), "{found:?}");
         assert!(found[1].scores.1 > 0.95, "{found:?}");
         assert!(found[1].scores.0 < 0.5, "{found:?}");
@@ -263,15 +275,36 @@ mod tests {
             (5, IDOLS),
             (6, ANCIENT),
         ] {
-            let (open, found) = find_tab(&load(image), 1440, &supported());
+            let (open, found) = find_tab(&load(image), 1440, &supported(), None);
             assert_eq!(open, Some((tab, true)), "{found:?}");
             assert!(found[tab].scores.1 > 0.95, "{found:?}");
         }
     }
 
+    /// A real picture with a flat box over it, where a tooltip would be.
+    #[test]
+    fn a_tooltip_over_the_slots_keeps_the_tab() {
+        let mut image = load(CURRENCY);
+        for y in 190..400 {
+            image.pixels[y * image.width + 40..y * image.width + 500].fill(8);
+        }
+        let (open, found) = find_tab(&image, 1440, &supported(), None);
+        assert_eq!(open, None, "{found:?}");
+        let (open, found) = find_tab(&image, 1440, &supported(), Some(0));
+        assert_eq!(open, Some((0, false)), "{found:?}");
+    }
+
+    #[test]
+    fn changes_to_another_tab_at_once() {
+        let (open, found) = find_tab(&load(RUNES2), 1440, &supported(), Some(2));
+        assert_eq!(open, Some((3, true)), "{found:?}");
+        let (open, found) = find_tab(&load(NO_STASH), 1440, &supported(), Some(0));
+        assert_eq!(open, None, "{found:?}");
+    }
+
     #[test]
     fn finds_nothing_without_the_stash() {
-        let (open, found) = find_tab(&load(NO_STASH), 1440, &supported());
+        let (open, found) = find_tab(&load(NO_STASH), 1440, &supported(), None);
         assert_eq!(open, None, "{found:?}");
     }
 
@@ -279,7 +312,7 @@ mod tests {
     fn does_not_take_an_open_tab_for_another() {
         let others = [layout("ritual", 72.0, 9.0), layout("abyss", 72.0, 16.0)];
         for image in [CURRENCY, ESSENCES, RUNES, RUNES2, SOULCORES, IDOLS, ANCIENT] {
-            let (open, found) = find_tab(&load(image), 1440, &others);
+            let (open, found) = find_tab(&load(image), 1440, &others, None);
             assert_eq!(open, None, "{found:?}");
         }
     }

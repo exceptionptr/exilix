@@ -80,11 +80,13 @@ Copied files keep that notice in `src/assets/exile-ui/LICENSE.md`;
   soul cores, idols, ancient).
   Where the game has changed a tab since Exile UI's data, the corrected
   layout is in `StashNinja/stash-tabs-fixed.json`; each tab is compared with
-  the game's and poe.ninja's icons before it is added. The hotkey (default
-  Ctrl+Shift+D, off by default) checks the screen once and shows the
-  prices (ADR 0005). The key again or a new zone hides them; Waystone
-  cannot see the stash close, because it looks only on a keypress. One
-  price per slot in exalted, chaos or divine. Not ported yet: the other
+  the game's and poe.ninja's icons before it is added. The hotkey
+  (default Ctrl+Shift+D, feature off by default) switches it on and off;
+  while it is on, the prices follow the open tab (ADR 0005). The price tags
+  are white on black with a gold top line and the currency's icon, instead
+  of Exile UI's black on green (owner, 2026-12-14). One price per slot: in
+  exalted, chaos or divine, or by default in the currency the item is mostly
+  traded in (poe.ninja), stepping down to a smaller one below 1. Not ported yet: the other
   tabs, price-range profiles, history, bookmarks and bulk-sale.
 
 - PoB import, gem-setup, gem-cutting and tree overlays: **not built**

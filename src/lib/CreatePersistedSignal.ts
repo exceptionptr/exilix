@@ -19,6 +19,7 @@ import {
   hydrateStashCurrency,
   hydrateStashLeague,
   hydrateStashNinja,
+  hydrateStashPrices,
 } from "@/components/StashNinja/StashNinjaState";
 import {
   hydrateActDecoder,
@@ -52,6 +53,7 @@ export const HydratePersistedSignals = async () => {
     hydrateSearchStrings(),
     hydrateSearchStringList(),
     hydrateStashNinja(),
+    hydrateStashPrices(),
     hydrateStashLeague(),
     hydrateStashCurrency(),
     hydrateActDecoder(),

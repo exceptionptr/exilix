@@ -27,9 +27,10 @@ other GPUs, and Proton's Wayland driver (no X11 window, so this cannot work).
 ## Decision
 
 - Capture uses X11 `GetImage` on the window with class
-  `steam_app_2694490`, only on a user keypress, and only the region needed.
-- Every capture reads twice: the first picture is thrown away, the second,
-  at least 50 ms later, is used.
+  `steam_app_2694490`, only the region needed. On a user keypress, except for
+  stash-ninja (below).
+- Every capture first reads a few pixels and throws them away; the picture
+  is read 20 ms later.
 - The image stays in memory (ADR 0001 E4).
 - `x11rb` 0.13 becomes a direct dependency. `enigo` already builds it.
 - The ScreenCast portal fallback is not built until someone needs it. When
@@ -39,6 +40,14 @@ other GPUs, and Proton's Wayland driver (no X11 window, so this cannot work).
   stash as in Exile UI: each slot has a bright line around a near-black one,
   at the positions in Exile UI's tab data. At least 80% of the slots must
   match. This also tells which tab is open and needs no game art.
+
+- **Stash-ninja looks repeatedly while it is on** (owner, 2026-12-14: prices
+  must follow the open tab). This is an exception to ADR 0001 E4. Limits:
+  the user switches it on with the hotkey, and it starts switched off; it
+  looks only while the game is in front and the player is in a town or
+  hideout; up to about ten times a second while a tab is open, about three times
+  without one; it never causes input. A tab needs 80% of its slots to appear
+  and 55% to stay, so that an item's tooltip does not hide the prices.
 
 ## Consequences
 

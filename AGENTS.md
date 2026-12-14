@@ -114,7 +114,8 @@ Import from `src/` with the `@/` alias.
   the user is editing. Each such feature is off by default. Never automate
   movement, skills, flasks, item clicks or trade confirmation, and never use
   timers, loops or repeats. Screen capture happens only on a user keypress
-  (E4).
+  (E4), with one exception: while the user has switched stash-ninja on, it
+  looks at the stash area repeatedly, in towns and hideouts only (ADR 0005).
 - Ask before adding dependencies, widening capabilities, or changing the
   signing or release workflow. The updater was removed on purpose: do not
   add it back without asking.

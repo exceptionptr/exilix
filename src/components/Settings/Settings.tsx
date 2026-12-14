@@ -49,7 +49,7 @@ import {
   setShowActDecoder,
   showActDecoder,
 } from "../ActDecoder/ActDecoderState";
-import { CURRENCIES } from "../StashNinja/stash";
+import { PRICE_UNITS } from "../StashNinja/stash";
 import {
   leagues,
   loadLeagues,
@@ -630,17 +630,18 @@ function StashNinjaPage() {
           onChange={setShowStashNinja}
         />
         <span class="ex-hint">
-          open the currency, essence or augment tab and press the hotkey. each
-          press looks at the game's window once, to see which tab is open; it
-          sends nothing to the game and keeps no picture. prices are at most an
-          hour old.
+          the hotkey switches it on and off. while it is on, it looks at the
+          game's window several times a second, only in towns and hideouts, and
+          shows prices on the stash tab that is open. it sends nothing to the
+          game and keeps no picture. prices older than an hour are loaded again;
+          until then the last ones are shown.
         </span>
       </Section>
       <Show when={showStashNinja()}>
         <Section title="hotkey">
           <ShortcutRecorder
             name="stashNinja"
-            description="show or hide the prices"
+            description="switch the prices on or off"
           />
         </Section>
         <Section title="prices">
@@ -663,9 +664,9 @@ function StashNinjaPage() {
           </Row>
           <Row
             label="currency"
-            description="items worth less than 0.01 of it get no price"
+            description="auto: the one each item is mostly traded in. items worth less than 0.01 get no price"
           >
-            <For each={CURRENCIES}>
+            <For each={PRICE_UNITS}>
               {(c) => (
                 <button
                   type="button"

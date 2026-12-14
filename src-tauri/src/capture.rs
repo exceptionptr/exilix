@@ -1,6 +1,6 @@
 //! Reads a part of the game's window from X11 (ADR 0005). PoE2 under Proton
 //! is an X11 window on Xwayland, so this needs no permission prompt. Called
-//! only on a user keypress; pictures stay in memory.
+//! only for a feature the user switched on; pictures stay in memory.
 
 use crate::game::POE2_APP_ID;
 use crate::stash::Gray;
@@ -11,8 +11,9 @@ use x11rb::protocol::xproto::{AtomEnum, ConnectionExt, ImageFormat, Window};
 use x11rb::rust_connection::RustConnection;
 
 /// The first read after a pause can return a picture that is minutes old;
-/// later reads are current (ADR 0005). So read, wait, and read again.
-const REFRESH: Duration = Duration::from_millis(50);
+/// later reads are current (ADR 0005). So read a few pixels, wait, and
+/// then read the picture. Every read from 20 ms on was current.
+const REFRESH: Duration = Duration::from_millis(20);
 
 pub struct GameWindow {
     conn: RustConnection,
@@ -79,23 +80,26 @@ impl GameWindow {
 
     /// The window's top-left `width` x `height` pixels, in gray.
     pub fn capture(&self, width: u32, height: u32) -> Result<Gray, String> {
-        self.read(width, height)?;
+        self.pixels(16, 16)?;
         sleep(REFRESH);
         self.read(width, height)
     }
 
     fn read(&self, width: u32, height: u32) -> Result<Gray, String> {
         let (w, h) = (width.min(self.width), height.min(self.height));
+        Gray::from_bgrx(w as usize, h as usize, &self.pixels(w, h)?)
+            .ok_or_else(|| "the game's window has an unknown pixel format".into())
+    }
+
+    fn pixels(&self, w: u32, h: u32) -> Result<Vec<u8>, String> {
         let side = |v: u32| u16::try_from(v).map_err(text);
-        let data = self
+        Ok(self
             .conn
             .get_image(ImageFormat::Z_PIXMAP, self.id, 0, 0, side(w)?, side(h)?, !0)
             .map_err(text)?
             .reply()
             .map_err(text)?
-            .data;
-        Gray::from_bgrx(w as usize, h as usize, &data)
-            .ok_or_else(|| "the game's window has an unknown pixel format".into())
+            .data)
     }
 }
 
@@ -121,6 +125,9 @@ mod local_machine {
         let start = std::time::Instant::now();
         let image = game.capture(w, h).unwrap();
         let took = start.elapsed();
-        println!("{took:?} {:?}", stash::find_tab(&image, game.height, &tabs));
+        println!(
+            "{took:?} {:?}",
+            stash::find_tab(&image, game.height, &tabs, None)
+        );
     }
 }
