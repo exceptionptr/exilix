@@ -1,0 +1,426 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Waystone: Exile UI for Path of Exile 2 on Linux</title>
+    <meta
+      name="description"
+      content="A Path of Exile 2 overlay for Linux: campaign guide, zone layouts, item info and poe.ninja prices."
+    />
+    <meta property="og:title" content="Waystone" />
+    <meta
+      property="og:description"
+      content="Exile UI for Path of Exile 2, on Linux"
+    />
+    <meta
+      property="og:image"
+      content="https://exceptionptr.github.io/waystone/images/hero.jpg"
+    />
+    <link rel="icon" href="icon.png" />
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <nav>
+      <div class="wrap">
+        <a href="#top"><img src="icon.png" alt="" />Waystone</a>
+        <a href="#features">Features</a>
+        <a href="#download">Download</a>
+        <a href="#setup">Setup</a>
+        <a href="#questions">Questions</a>
+        <a href="https://github.com/exceptionptr/waystone">GitHub</a>
+      </div>
+    </nav>
+    <header class="hero" id="top">
+      <h1>Waystone</h1>
+      <p>
+        Exile UI for Path of Exile 2, on Linux. Campaign guide, zone layouts,
+        item info and prices, drawn over your game.
+      </p>
+      <a class="button main" href="#download">Download</a>
+      <a class="button" href="https://github.com/exceptionptr/waystone"
+        >Source code</a
+      >
+      <img
+        class="shot"
+        src="images/hero.jpg"
+        alt="Path of Exile 2 with Waystone's campaign guide and zone layouts"
+      />
+    </header>
+    <main class="wrap">
+      <h2 id="features">Features</h2>
+      <div>
+        <section class="feature">
+          <div class="info">
+            <div class="card">
+              <header>
+                <h3>Act-tracker</h3>
+                <span>Campaign guide</span>
+              </header>
+              <p>On from the start, above the experience bar</p>
+              <ul>
+                <li>Turns the page when you enter the next zone</li>
+                <li>Shows what to do, what to pick up and where to go</li>
+                <li>League-start and optional steps, each with a switch</li>
+                <li>Experience and whether your level fits the zone</li>
+                <li>Keeps separate progress for each character</li>
+              </ul>
+              <p class="note">The guide is Exile UI's own</p>
+            </div>
+          </div>
+          <img
+            class="shot"
+            src="images/act-tracker.jpg"
+            alt="The campaign guide above the experience bar"
+            loading="lazy"
+          />
+        </section>
+        <section class="feature">
+          <div class="info">
+            <div class="card">
+              <header>
+                <h3>Act-decoder</h3>
+                <span>Zone layouts</span>
+              </header>
+              <p>Hotkey: <kbd>Ctrl+Tab</kbd></p>
+              <ul>
+                <li>Shows every known layout of the zone you are in</li>
+                <li>
+                  <kbd>Ctrl+3</kbd> to <kbd>Ctrl+0</kbd> picks the one that
+                  matches
+                </li>
+                <li><kbd>Ctrl+-</kbd> starts the zone over</li>
+                <li>Rule out, flip and rotate layouts in edit mode</li>
+              </ul>
+            </div>
+          </div>
+          <img
+            class="shot"
+            src="images/act-decoder.jpg"
+            alt="Four possible layouts of a zone"
+            loading="lazy"
+          />
+        </section>
+        <section class="feature">
+          <div class="info">
+            <div class="card">
+              <header>
+                <h3>Item-info</h3>
+                <span>Item tooltip</span>
+              </header>
+              <p>Hotkey: <kbd>Ctrl+D</kbd></p>
+              <ul>
+                <li>Tier of every mod, where 1 is the best</li>
+                <li>A bar for how high each value rolled in its range</li>
+                <li>How the base compares with the best of its kind</li>
+                <li>Item level at a glance</li>
+              </ul>
+              <p class="note">Off until you turn it on in Settings</p>
+            </div>
+          </div>
+          <img
+            class="shot"
+            src="images/item-info.jpg"
+            alt="Mod tiers and rolls of a rare bow"
+            loading="lazy"
+          />
+        </section>
+        <section class="feature">
+          <div class="info">
+            <div class="card">
+              <header>
+                <h3>Prices</h3>
+                <span>On uniques and stackable items</span>
+              </header>
+              <p>Hotkey: <kbd>Ctrl+D</kbd></p>
+              <p>Prices from <b>poe.ninja</b></p>
+              <ul>
+                <li>Works in any stash tab and your inventory</li>
+                <li>Price of one and of the whole stack</li>
+                <li>For uniques, how many are listed</li>
+              </ul>
+              <p class="note">
+                Part of item-info. Rare, magic and normal items have no price
+              </p>
+            </div>
+            <img
+              class="shot zoom"
+              src="images/zoom-unique.jpg"
+              alt="Close-up: a unique for 1.59 exalted, 4624 listed"
+              loading="lazy"
+            />
+            <img
+              class="shot zoom"
+              src="images/zoom-stack.jpg"
+              alt="Close-up: 0.08 exalted each, 1.49 for a stack of 19"
+              loading="lazy"
+            />
+          </div>
+          <img
+            class="shot"
+            src="images/item-price.jpg"
+            alt="Price of a unique sword"
+            loading="lazy"
+          />
+        </section>
+        <section class="feature">
+          <div class="info">
+            <div class="card">
+              <header>
+                <h3>Stash-ninja</h3>
+                <span>Prices on your stash</span>
+              </header>
+              <p>Hotkey: <kbd>Ctrl+Shift+D</kbd></p>
+              <p>Prices from <b>poe.ninja</b></p>
+              <ul>
+                <li>Follows the tab you open</li>
+                <li>Currency, essences and fragments</li>
+                <li>Runes, soul cores, idols and ancient augments</li>
+                <li>
+                  In <img src="images/exalted.png" alt="exalted" />,
+                  <img src="images/chaos.png" alt="chaos" /> or
+                  <img src="images/divine.png" alt="divine" />, or what each
+                  item trades in
+                </li>
+              </ul>
+              <p class="note">Off until you turn it on in Settings</p>
+            </div>
+            <img
+              class="shot zoom"
+              src="images/zoom-stash.jpg"
+              alt="Close-up of the price tags on six currency slots"
+              loading="lazy"
+            />
+          </div>
+          <button
+            class="stack"
+            type="button"
+            aria-label="Show the next picture"
+          >
+            <img
+              class="shot"
+              src="images/stash-ninja-runes.jpg"
+              alt="Prices on the runes page"
+              loading="lazy"
+            />
+            <img
+              class="shot"
+              src="images/stash-ninja-fragments.jpg"
+              alt="Prices on the fragments page"
+              loading="lazy"
+            />
+            <img
+              class="shot"
+              src="images/stash-ninja.jpg"
+              alt="Prices on the currency tab"
+              loading="lazy"
+            />
+          </button>
+        </section>
+        <section class="feature">
+          <div class="info">
+            <div class="card">
+              <header>
+                <h3>Map-info</h3>
+                <span>Waystone mods</span>
+              </header>
+              <p>Hotkey: <kbd>Ctrl+D</kbd> on a waystone</p>
+              <ul>
+                <li>Groups the mods and shows the waystone's stats</li>
+                <li>Five colours: you decide which mods are deadly</li>
+                <li>Hide the mods you do not care about</li>
+              </ul>
+              <p class="note">Part of item-info</p>
+            </div>
+          </div>
+          <img
+            class="shot"
+            src="images/map-info.jpg"
+            alt="Settings page where you rank each waystone mod"
+            loading="lazy"
+          />
+        </section>
+        <section class="feature">
+          <div class="info">
+            <div class="card">
+              <header>
+                <h3>Search-strings</h3>
+                <span>Saved searches</span>
+              </header>
+              <p>Hotkey: <kbd>Ctrl+Shift+S</kbd></p>
+              <ul>
+                <li>A menu of your own stash and vendor searches</li>
+                <li>One click fills the game's search box</li>
+              </ul>
+              <p class="note">Off until you turn it on in Settings</p>
+            </div>
+            <img
+              class="shot zoom"
+              src="images/zoom-search.jpg"
+              alt="Close-up: the mouse on a saved search, and the filled search box"
+              loading="lazy"
+            />
+          </div>
+          <img
+            class="shot"
+            src="images/search-strings.jpg"
+            alt="The menu of saved searches next to a vendor's search box"
+            loading="lazy"
+          />
+        </section>
+      </div>
+
+      <h2 id="download">Download</h2>
+      <p style="text-align: center">
+        <a
+          class="button main"
+          href="https://github.com/exceptionptr/waystone/releases/latest"
+          >Latest release on GitHub</a
+        >
+      </p>
+      <p style="text-align: center">
+        For 64-bit PCs (x86_64). Made for KDE Plasma on Wayland; it also runs on
+        other Linux desktops.
+      </p>
+      <div class="boxes">
+        <div class="box">
+          <h3>AppImage</h3>
+          <p>Runs on most distributions without installing.</p>
+          <pre><code>chmod +x Waystone_*.AppImage
+./Waystone_*.AppImage</code></pre>
+          <p>
+            Updates itself. Install gtk-layer-shell from your distribution as
+            well.
+          </p>
+        </div>
+        <div class="box">
+          <h3>Arch, CachyOS</h3>
+          <p>The <code>.pkg.tar.zst</code> package.</p>
+          <pre><code>sudo pacman -U waystone-bin-*.pkg.tar.zst</code></pre>
+          <p>Shows a note when there is a new version to download.</p>
+        </div>
+        <div class="box">
+          <h3>Debian, Ubuntu</h3>
+          <p>The <code>.deb</code> package.</p>
+          <pre><code>sudo apt install ./Waystone_*_amd64.deb</code></pre>
+          <p>Updates itself and asks for your password.</p>
+        </div>
+        <div class="box">
+          <h3>Fedora</h3>
+          <p>The <code>.rpm</code> package.</p>
+          <pre><code>sudo dnf install ./Waystone-*.x86_64.rpm</code></pre>
+          <p>Updates itself and asks for your password.</p>
+        </div>
+      </div>
+
+      <h2 id="setup">Setup</h2>
+      <div class="boxes steps">
+        <div class="box">
+          <h3>Find the game</h3>
+          <p>
+            Start Waystone. It looks for the game's <code>Client.txt</code> in
+            your Steam libraries. If it finds none, pick the file in Settings;
+            it is in the game's <code>logs</code> folder.
+          </p>
+        </div>
+        <div class="box">
+          <h3>Allow the copy key</h3>
+          <p>
+            KDE asks once whether Waystone may control input devices. Tick
+            "Always allow" and click Allow, or <kbd>Ctrl+D</kbd> cannot copy
+            items.
+          </p>
+        </div>
+        <div class="box">
+          <h3>Turn on what you want</h3>
+          <p>
+            <kbd>Ctrl+Shift+F</kbd> opens edit mode: open Settings from the
+            toolbar, where item-info, stash-ninja and search-strings start
+            switched off. Press it again to play.
+          </p>
+        </div>
+        <div class="box">
+          <h3>Pick your league</h3>
+          <p>
+            Prices use poe.ninja's newest league. Choose another one, and the
+            currency for prices, under stash-ninja or item-info.
+          </p>
+        </div>
+      </div>
+
+      <h2 id="questions">Questions</h2>
+      <details>
+        <summary>Does it read the game's memory or play for me?</summary>
+        <p>
+          No. Waystone reads the game's log file, the item text you copy and,
+          while stash-ninja is on, a picture of the game's window. It never
+          reads memory, injects code, moves, uses skills or flasks, clicks items
+          or accepts trades. One key press or click sends at most one action.
+        </p>
+      </details>
+      <details>
+        <summary>Is it approved by Grinding Gear Games?</summary>
+        <p>
+          No. Waystone is a fan project. It is built to stay within one action
+          per key press, but no third-party tool can promise you what the rules
+          will allow.
+        </p>
+      </details>
+      <details>
+        <summary>What does it send over the internet?</summary>
+        <p>
+          It loads prices from poe.ninja and asks GitHub for new versions, which
+          you can turn off. There is no account and no telemetry. Pictures of
+          the game are never saved or sent.
+        </p>
+      </details>
+      <details>
+        <summary>Why does my rare item have no price?</summary>
+        <p>
+          No price list covers rare items, because their value depends on their
+          mods. Item-info shows the tiers and rolls so you can judge it
+          yourself.
+        </p>
+      </details>
+      <details>
+        <summary>Ctrl+D does nothing. What now?</summary>
+        <p>
+          Check that item-info is on in Settings. On KDE, Waystone also needs
+          permission to control input devices, because it copies the item for
+          you.
+        </p>
+      </details>
+      <details>
+        <summary>Does it run on Windows or with Path of Exile 1?</summary>
+        <p>
+          No. Use
+          <a href="https://github.com/Lailloken/Exile-UI">Exile UI</a> there;
+          Waystone brings its Path of Exile 2 features to Linux.
+        </p>
+      </details>
+    </main>
+    <footer>
+      <div class="wrap">
+        <p>
+          Features, data and look from
+          <a href="https://github.com/Lailloken/Exile-UI">Exile UI</a> by
+          Lailloken (MIT). Started from
+          <a href="https://github.com/Vyary/qutm">Qutm</a> by Vyary (Apache
+          2.0).
+        </p>
+        <p>
+          Path of Exile 2 and its artwork belong to Grinding Gear Games.
+          Waystone is free and not affiliated with or endorsed by Grinding Gear
+          Games or Exile UI.
+        </p>
+      </div>
+    </footer>
+    <script>
+      // The last picture lies on top; a click puts it at the bottom.
+      for (const stack of document.querySelectorAll(".stack"))
+        stack.addEventListener("click", () =>
+          stack.prepend(stack.lastElementChild),
+        );
+    </script>
+  </body>
+</html>
