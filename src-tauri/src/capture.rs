@@ -111,16 +111,16 @@ mod local_machine {
         let tabs: serde_json::Value =
             serde_json::from_str(include_str!("../../src/assets/exile-ui/stash-tabs-2.json"))
                 .unwrap();
-        let slots = stash::slots_of(&tabs["currency1"], 72.0, 9.0);
+        let tabs = [
+            stash::layout_of(&tabs["currency1"], 72.0, 9.0),
+            stash::layout_of(&tabs["essences"], 60.0, 12.0),
+        ];
         let game = GameWindow::find().unwrap();
         println!("{}x{} at {},{}", game.width, game.height, game.x, game.y);
-        let (w, h) = stash::region(game.height, 72.0, &slots);
+        let (w, h) = stash::region(game.height, &tabs);
         let start = std::time::Instant::now();
         let image = game.capture(w, h).unwrap();
         let took = start.elapsed();
-        println!(
-            "{took:?} {:?}",
-            stash::find_tab(&image, game.height, 72.0, &slots)
-        );
+        println!("{took:?} {:?}", stash::find_tab(&image, game.height, &tabs));
     }
 }

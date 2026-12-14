@@ -9,6 +9,8 @@ Real data only. Note the source of every file here.
 | `items/advanced-ring.txt`, `items/helmet-new.txt`, `items/two-hand-mace.txt` | Item text copied from the game, from path-of-upgrading `tests/itemtexts.h` (Corey Deli).                                               | MIT         |
 | `game/action-keys.ini`                                                       | The `[ACTION_KEYS]` section of a real `poe2_production_Config.ini` (Proton), plus a redacted `[LOGIN]` section to prove it is skipped. | Game output |
 | `stash/currency-1440.pgm.gz`, `stash/no-stash-1440.pgm.gz`                   | Top-left 890x780 px of the game at 3440x1440 (Proton, 2026-12-14), in gray: the currency tab open, and no stash. No names or chat.     | Game output |
+| `stash/essences-folder-1440.pgm.gz`                                          | Top-left 890x1100 px of the same game, 2026-12-14, in gray: the essence tab open, inside a folder. No names or chat.                   | Game output |
+| `stash/ninja-essences.json`                                                  | poe.ninja PoE2 API, 2026-12-14: essence overview for Conquerors of Wraeclast.                                                          | API output  |
 | `stash/ninja-currency.json`, `stash/ninja-index-state.json`                  | poe.ninja PoE2 API, 2026-12-14: currency overview for Conquerors of Wraeclast; `economyLeagues` of the index state.                    | API output  |
 
 ## Still needed (capture in game)

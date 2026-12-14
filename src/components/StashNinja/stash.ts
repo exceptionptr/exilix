@@ -14,6 +14,8 @@ export interface Slot {
 }
 
 export interface StashTab {
+  /** poe.ninja's name for the items in the tab. */
+  type: string;
   /** Slot size, for a game window 1440 px high like the coordinates. */
   box: number;
   slots: Slot[];
@@ -39,18 +41,30 @@ export const layoutSlots = (
   });
 };
 
-/** Exile UI: 20 slots and 160 gaps to the window's height. */
-export const currencyTab: StashTab = {
-  box: BASE_HEIGHT / 20,
-  slots: layoutSlots(
-    tabsJson.currency1 as TabRow[],
-    BASE_HEIGHT / 20,
-    BASE_HEIGHT / 160,
-  ),
-};
+const stashTab = (
+  key: keyof typeof tabsJson,
+  type: string,
+  box: number,
+  gap: number,
+): StashTab => ({
+  type,
+  box,
+  slots: layoutSlots(tabsJson[key] as TabRow[], box, gap),
+});
 
-/** Where the open tab is, from `find_stash_tab`. */
+/**
+ * The tabs checked against the game so far. Slot sizes and gaps are Exile
+ * UI's (`Init_stash`): fractions of the window's height.
+ */
+export const stashTabs: StashTab[] = [
+  stashTab("currency1", "Currency", BASE_HEIGHT / 20, BASE_HEIGHT / 160),
+  stashTab("essences", "Essences", BASE_HEIGHT / 24, BASE_HEIGHT / 120),
+];
+
+/** Which tab is open and where, from `find_stash_tab`. */
 export interface StashView {
+  /** Index in `stashTabs`. */
+  tab: number;
   x: number;
   y: number;
   height: number;

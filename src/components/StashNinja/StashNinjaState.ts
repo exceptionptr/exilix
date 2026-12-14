@@ -4,9 +4,9 @@ import { error, warn } from "@tauri-apps/plugin-log";
 import { createSignal } from "solid-js";
 import { createPersistedSignal } from "@/lib/PersistedSignal";
 import {
-  currencyTab,
   parseLeagues,
   parsePrices,
+  stashTabs,
   type Currency,
   type Prices,
   type StashView,
@@ -53,19 +53,20 @@ export const loadLeagues = async (): Promise<string[]> => {
   return names;
 };
 
-let cache: { league: string; at: number; prices: Prices } | undefined;
+const cache = new Map<string, { at: number; prices: Prices }>();
 
-const currencyPrices = async (): Promise<Prices> => {
+const fetchPrices = async (type: string): Promise<Prices> => {
   const league = stashLeague() || (await loadLeagues())[0];
   if (!league) throw new Error("poe.ninja lists no leagues");
-  const old = cache?.league === league ? cache : undefined;
+  const key = `${league} ${type}`;
+  const old = cache.get(key);
   if (old && Date.now() - old.at < MAX_AGE) return old.prices;
   try {
-    const query = new URLSearchParams({ league, type: "Currency" });
+    const query = new URLSearchParams({ league, type });
     const prices = parsePrices(
       await getJson(`${API}/economy/exchange/current/overview?${query}`),
     );
-    cache = { league, at: Date.now(), prices };
+    cache.set(key, { at: Date.now(), prices });
     return prices;
   } catch (e) {
     if (!old) throw e;
@@ -99,15 +100,18 @@ export const toggleStash = async () => {
   const mine = ++run;
   try {
     const view = await invoke<StashView | null>("find_stash_tab", {
-      boxSize: currencyTab.box,
-      slots: currencyTab.slots.map((s) => [s.x, s.y]),
+      tabs: stashTabs.map((t) => ({
+        box_size: t.box,
+        slots: t.slots.map((s) => [s.x, s.y]),
+      })),
     });
     if (mine !== run) return;
-    if (!view) {
-      say("stash-ninja: open the currency tab");
+    const tab = view && stashTabs[view.tab];
+    if (!tab) {
+      say("stash-ninja: open the currency or essence tab");
       return;
     }
-    const prices = await currencyPrices();
+    const prices = await fetchPrices(tab.type);
     if (mine === run) setStashPrices({ view, prices });
   } catch (e) {
     error(`stash-ninja: ${e}`);

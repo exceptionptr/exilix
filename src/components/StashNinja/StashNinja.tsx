@@ -1,7 +1,7 @@
 import { createEffect, For, onSettled, Show } from "solid-js";
 import { createShortcut } from "@/lib/Shortcut";
 import { tracker } from "../Zone/utils/Tracker";
-import { currencyTab, formatPrice, slotRect, type Slot } from "./stash";
+import { formatPrice, slotRect, stashTabs, type Slot } from "./stash";
 import {
   closeStash,
   stashCurrency,
@@ -11,8 +11,8 @@ import {
 } from "./StashNinjaState";
 
 /**
- * Exile UI's stash-ninja for the currency tab: the hotkey checks that the
- * tab is open and puts poe.ninja's price at the bottom of each slot. The
+ * Exile UI's stash-ninja for the currency and essence tabs: the hotkey looks
+ * which one is open and puts poe.ninja's price at the bottom of each slot. The
  * key again, or a new zone, hides the prices.
  */
 export function StashNinja() {
@@ -28,13 +28,13 @@ export function StashNinja() {
     <>
       <Show when={stashPrices()}>
         {(open) => {
+          const tab = () => stashTabs[open().view.tab]!;
           const price = (slot: Slot) =>
             formatPrice(open().prices[slot.id]?.[stashCurrency()]);
-          const rect = (slot: Slot) =>
-            slotRect(slot, currencyTab.box, open().view);
+          const rect = (slot: Slot) => slotRect(slot, tab().box, open().view);
           return (
             <div id="stash-ninja" class="pointer-events-none">
-              <For each={currencyTab.slots}>
+              <For each={tab().slots}>
                 {(slot) => (
                   <Show when={price(slot)}>
                     <div

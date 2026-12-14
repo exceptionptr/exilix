@@ -64,6 +64,13 @@ impl Gray {
     }
 }
 
+/// A stash tab's slots in Exile UI's coordinates, sent by the frontend.
+#[derive(serde::Deserialize)]
+pub struct TabLayout {
+    pub box_size: f64,
+    pub slots: Vec<(f64, f64)>,
+}
+
 /// The result of `find_tab`, with the scores for the log.
 #[derive(Debug)]
 pub struct Found {
@@ -76,13 +83,16 @@ pub struct Found {
 }
 
 /// How much of the window `find_tab` needs to see (width, height).
-pub fn region(window_height: u32, box_size: f64, slots: &[(f64, f64)]) -> (u32, u32) {
+pub fn region(window_height: u32, tabs: &[TabLayout]) -> (u32, u32) {
     let scale = f64::from(window_height) / BASE;
-    let end = |max: f64, extra: f64| ((max + box_size + extra + 8.0) * scale).ceil() as u32;
-    (
-        end(slots.iter().map(|s| s.0).fold(0.0, f64::max), 0.0),
-        end(slots.iter().map(|s| s.1).fold(0.0, f64::max), FOLDER),
-    )
+    let end = |side: fn(&(f64, f64)) -> f64, extra: f64| {
+        let last = tabs
+            .iter()
+            .flat_map(|t| t.slots.iter().map(move |s| side(s) + t.box_size))
+            .fold(0.0, f64::max);
+        ((last + extra + 8.0) * scale).ceil() as u32
+    };
+    (end(|s| s.0, 0.0), end(|s| s.1, FOLDER))
 }
 
 /// Whether the slot at (x, y) has a frame on at least three of four sides;
@@ -110,14 +120,15 @@ fn has_frame(image: &Gray, x: f64, y: f64, size: f64, scale: f64) -> bool {
     sides.iter().filter(framed).count() >= 3
 }
 
-pub fn find_tab(image: &Gray, window_height: u32, box_size: f64, slots: &[(f64, f64)]) -> Found {
+fn score_tab(image: &Gray, window_height: u32, tab: &TabLayout) -> Found {
     let scale = f64::from(window_height) / BASE;
     let score = |down: f64| {
-        let found = slots
+        let found = tab
+            .slots
             .iter()
-            .filter(|(x, y)| has_frame(image, *x, y + down, box_size, scale))
+            .filter(|(x, y)| has_frame(image, *x, y + down, tab.box_size, scale))
             .count();
-        found as f64 / slots.len().max(1) as f64
+        found as f64 / tab.slots.len().max(1) as f64
     };
     let scores = (score(0.0), score(FOLDER));
     let in_folder = if scores.0.max(scores.1) < NEEDED {
@@ -128,12 +139,34 @@ pub fn find_tab(image: &Gray, window_height: u32, box_size: f64, slots: &[(f64, 
     Found { in_folder, scores }
 }
 
+/// Scores every tab; the open one is the best that has enough frames.
+/// Returns its index and whether it is in a folder, and all scores.
+pub fn find_tab(
+    image: &Gray,
+    window_height: u32,
+    tabs: &[TabLayout],
+) -> (Option<(usize, bool)>, Vec<Found>) {
+    let found: Vec<Found> = tabs
+        .iter()
+        .map(|t| score_tab(image, window_height, t))
+        .collect();
+    let best = |f: &Found| f.scores.0.max(f.scores.1);
+    let open = found
+        .iter()
+        .enumerate()
+        .filter_map(|(i, f)| Some((i, f.in_folder?, best(f))))
+        .max_by(|a, b| a.2.total_cmp(&b.2))
+        .map(|(i, in_folder, _)| (i, in_folder));
+    (open, found)
+}
+
 /// Exile UI's slots, as the frontend lays them out: a 0 continues the row or
 /// keeps the line.
 #[cfg(test)]
-pub fn slots_of(tab: &serde_json::Value, size: f64, gap: f64) -> Vec<(f64, f64)> {
+pub fn layout_of(tab: &serde_json::Value, size: f64, gap: f64) -> TabLayout {
     let (mut x, mut y) = (0.0, 0.0);
-    tab.as_array()
+    let slots = tab
+        .as_array()
         .unwrap()
         .iter()
         .map(|s| {
@@ -142,7 +175,11 @@ pub fn slots_of(tab: &serde_json::Value, size: f64, gap: f64) -> Vec<(f64, f64)>
             y = at(1).unwrap_or(y);
             (x, y)
         })
-        .collect()
+        .collect();
+    TabLayout {
+        box_size: size,
+        slots,
+    }
 }
 
 #[cfg(test)]
@@ -151,6 +188,8 @@ mod tests {
     use std::io::Read;
 
     const CURRENCY: &[u8] = include_bytes!("../../tests/fixtures/stash/currency-1440.pgm.gz");
+    const ESSENCES: &[u8] =
+        include_bytes!("../../tests/fixtures/stash/essences-folder-1440.pgm.gz");
     const NO_STASH: &[u8] = include_bytes!("../../tests/fixtures/stash/no-stash-1440.pgm.gz");
     const TABS: &str = include_str!("../../src/assets/exile-ui/stash-tabs-2.json");
 
@@ -173,44 +212,54 @@ mod tests {
         .unwrap()
     }
 
-    fn slots(tab: &str, size: f64, gap: f64) -> Vec<(f64, f64)> {
+    fn layout(tab: &str, size: f64, gap: f64) -> TabLayout {
         let tabs: serde_json::Value = serde_json::from_str(TABS).unwrap();
-        slots_of(&tabs[tab], size, gap)
+        layout_of(&tabs[tab], size, gap)
+    }
+
+    /// The tabs the frontend sends, in its order (stash.ts).
+    fn supported() -> Vec<TabLayout> {
+        vec![
+            layout("currency1", 72.0, 9.0),
+            layout("essences", 60.0, 12.0),
+        ]
     }
 
     #[test]
     fn finds_the_open_currency_tab() {
-        let found = find_tab(&load(CURRENCY), 1440, 72.0, &slots("currency1", 72.0, 9.0));
-        assert_eq!(found.in_folder, Some(false), "{found:?}");
-        assert!(found.scores.0 > 0.95, "{found:?}");
-        assert!(found.scores.1 < 0.5, "{found:?}");
+        let (open, found) = find_tab(&load(CURRENCY), 1440, &supported());
+        assert_eq!(open, Some((0, false)), "{found:?}");
+        assert!(found[0].scores.0 > 0.95, "{found:?}");
+        assert!(found[0].scores.1 < 0.5, "{found:?}");
+    }
+
+    #[test]
+    fn finds_the_essence_tab_in_a_folder() {
+        let (open, found) = find_tab(&load(ESSENCES), 1440, &supported());
+        assert_eq!(open, Some((1, true)), "{found:?}");
+        assert!(found[1].scores.1 > 0.95, "{found:?}");
+        assert!(found[1].scores.0 < 0.5, "{found:?}");
     }
 
     #[test]
     fn finds_nothing_without_the_stash() {
-        let found = find_tab(&load(NO_STASH), 1440, 72.0, &slots("currency1", 72.0, 9.0));
-        assert_eq!(found.in_folder, None, "{found:?}");
-        assert!(found.scores.0.max(found.scores.1) < 0.3, "{found:?}");
+        let (open, found) = find_tab(&load(NO_STASH), 1440, &supported());
+        assert_eq!(open, None, "{found:?}");
     }
 
     #[test]
-    fn does_not_take_the_currency_tab_for_another() {
-        let image = load(CURRENCY);
-        for (tab, size, gap) in [
-            ("ritual", 72.0, 9.0),
-            ("essences", 60.0, 12.0),
-            ("abyss", 72.0, 16.0),
-        ] {
-            let found = find_tab(&image, 1440, size, &slots(tab, size, gap));
-            assert_eq!(found.in_folder, None, "{tab} {found:?}");
+    fn does_not_take_an_open_tab_for_another() {
+        let others = [layout("ritual", 72.0, 9.0), layout("abyss", 72.0, 16.0)];
+        for image in [CURRENCY, ESSENCES] {
+            let (open, found) = find_tab(&load(image), 1440, &others);
+            assert_eq!(open, None, "{found:?}");
         }
     }
 
     #[test]
     fn region_covers_every_slot() {
-        let slots = slots("currency1", 72.0, 9.0);
-        let (w, h) = region(1440, 72.0, &slots);
-        assert!(w >= 769 + 72 && h >= 618 + 47 + 72);
+        let (w, h) = region(1440, &supported());
+        assert!(w >= 769 + 72 && h >= 926 + 47 + 60);
         assert!(w < 1440 && h < 1440);
     }
 

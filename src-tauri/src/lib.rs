@@ -340,6 +340,8 @@ fn pointer_position() -> Result<(i32, i32), String> {
 /// Where an open stash tab is, in overlay coordinates.
 #[derive(serde::Serialize)]
 struct StashView {
+    /// Index of the open tab in the list that was asked for.
+    tab: usize,
     x: i32,
     y: i32,
     /// Height of the game's window; the stash scales with it.
@@ -348,19 +350,19 @@ struct StashView {
     in_folder: bool,
 }
 
-/// Looks at the game's window once and checks whether the tab with these
-/// slots (Exile UI's coordinates, for a 1440 px high window) is open. Runs
-/// only on a user keypress; sends nothing and keeps no picture.
+/// Looks at the game's window once and checks which of these tabs is open.
+/// Runs only on a user keypress; sends nothing and keeps no picture.
 #[cfg(target_os = "linux")]
 #[tauri::command(async)]
-fn find_stash_tab(box_size: f64, slots: Vec<(f64, f64)>) -> Result<Option<StashView>, String> {
+fn find_stash_tab(tabs: Vec<stash::TabLayout>) -> Result<Option<StashView>, String> {
     let game = capture::GameWindow::find()?;
-    let (w, h) = stash::region(game.height, box_size, &slots);
+    let (w, h) = stash::region(game.height, &tabs);
     let image = game.capture(w, h)?;
-    let found = stash::find_tab(&image, game.height, box_size, &slots);
-    info!("find_stash_tab: {found:?}");
+    let (open, found) = stash::find_tab(&image, game.height, &tabs);
+    info!("find_stash_tab: {open:?} {found:?}");
     let (ox, oy) = layer_shell::origin();
-    Ok(found.in_folder.map(|in_folder| StashView {
+    Ok(open.map(|(tab, in_folder)| StashView {
+        tab,
         x: game.x - ox,
         y: game.y - oy,
         height: game.height,
@@ -370,7 +372,7 @@ fn find_stash_tab(box_size: f64, slots: Vec<(f64, f64)>) -> Result<Option<StashV
 
 #[cfg(not(target_os = "linux"))]
 #[tauri::command(async)]
-fn find_stash_tab(_box_size: f64, _slots: Vec<(f64, f64)>) -> Result<Option<StashView>, String> {
+fn find_stash_tab(_tabs: Vec<stash::TabLayout>) -> Result<Option<StashView>, String> {
     Err("screen capture works on Linux only".into())
 }
 
