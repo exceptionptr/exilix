@@ -8,6 +8,8 @@ import {
   itemInfo,
   scanItemInfo,
 } from "./ItemInfoState";
+import { priceTypes } from "./itemPrice";
+import { PriceRow } from "./PriceRow";
 import { placeTooltip } from "./placement";
 import { MapInfoPanel } from "../MapInfo/MapInfo";
 import type { ItemInfo as Item, ModGroup } from "./parse";
@@ -110,6 +112,7 @@ function BarCell(props: { value: string; fill: number; best: boolean }) {
 
 function Tooltip(props: { item: Item }) {
   const unique = () => props.item.rarity === "Unique";
+  const stackable = () => !unique() && priceTypes(props.item).length > 0;
   const entry = () => findBase(bases, props.item.itemClass, props.item.base);
   const kind = () => baseKind(entry());
   return (
@@ -118,7 +121,7 @@ function Tooltip(props: { item: Item }) {
       class="ex-panel ex-window fixed z-30 w-[27em] overflow-hidden"
       style={placeTooltip(itemAnchor(), window.innerWidth, window.innerHeight)}
     >
-      <Show when={!unique()}>
+      <Show when={!unique() && !stackable()}>
         <div class="flex">
           <div class="item-cell flex-1 px-2 text-right">base</div>
           <For each={baseCells(entry())}>
@@ -169,6 +172,10 @@ function Tooltip(props: { item: Item }) {
       <Show when={unique()}>
         <UniqueSummary item={props.item} />
       </Show>
+      <Show when={stackable()}>
+        <div class="item-cell px-2 text-center">{props.item.name}</div>
+      </Show>
+      <PriceRow item={props.item} />
     </div>
   );
 }

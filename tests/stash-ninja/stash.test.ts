@@ -1,16 +1,18 @@
 import { describe, expect, test } from "bun:test";
 import {
+  mayHaveStash,
+  slotRect,
+  stashTabs,
+} from "@/components/StashNinja/stash";
+import {
   formatPrice,
   MAX_AGE,
-  mayHaveStash,
   parseLeagues,
   parsePrices,
   pickPrice,
   priceIn,
-  slotRect,
   staleTypes,
-  stashTabs,
-} from "@/components/StashNinja/stash";
+} from "@/lib/Prices";
 import { fixture } from "../helpers";
 
 const overview = JSON.parse(fixture("stash/ninja-currency.json"));
@@ -90,6 +92,7 @@ describe("prices", () => {
     expect(overview.core.primary).toBe("divine");
     expect(prices["divine"]).toEqual({
       main: "chaos",
+      name: "Divine Orb",
       divine: 1,
       exalted: rates.exalted,
       chaos: rates.chaos,

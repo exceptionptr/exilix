@@ -89,6 +89,15 @@ Copied files keep that notice in `src/assets/exile-ui/LICENSE.md`;
   traded in (poe.ninja), stepping down to a smaller one below 1. Not ported yet: the other
   tabs, price-range profiles, history, bookmarks and bulk-sale.
 
+- Prices outside the special tabs (owner, 2026-12-14): no live tags in
+  normal and quad tabs. The item-info hotkey shows poe.ninja's price for
+  the stackable or unique item under the mouse, in any tab or the
+  inventory. Normal, magic and rare items show no price: no list has one, and
+  a trade search is **not built**. Exile UI has none either, and the trade
+  site's interface is not officially supported for tools. Exile UI itself
+  only prices its special stash tabs; the price in item-info is a Waystone
+  extra.
+
 - PoB import, gem-setup, gem-cutting and tree overlays: **not built**
   (owner, 2026-12-13). PoE2's own BuildPlanner loads `.build` files, which
   PoB2 exports (`BuildExportPoE2.lua`): the game highlights the tree path

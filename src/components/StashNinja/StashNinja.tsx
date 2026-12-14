@@ -1,12 +1,9 @@
 import { For, onSettled, Show } from "solid-js";
 import { createShortcut } from "@/lib/Shortcut";
-import chaos from "@/assets/exile-ui/currency/chaos2.png";
-import divine from "@/assets/exile-ui/currency/divine2.png";
-import exalted from "@/assets/exile-ui/currency/exalted2.png";
+import { CurrencyIcon } from "../ui/CurrencyIcon";
 import {
   slotRect,
   stashTabs,
-  type Currency,
   type Slot,
   type StashTab,
   type StashView,
@@ -20,9 +17,6 @@ import {
   tabViews,
   toggleStash,
 } from "./StashNinjaState";
-
-/** Exile UI's currency icons (img/GUI/currency, MIT). */
-const ICONS: Record<Currency, string> = { exalted, chaos, divine };
 
 /**
  * Exile UI's stash-ninja: poe.ninja's price at the bottom of each slot, with
@@ -80,7 +74,7 @@ function Tags(props: { tab: StashTab; index: number }) {
                   width: `${rect(slot).size}px`,
                 }}
               >
-                <img src={ICONS[p().currency]} alt={p().currency} />
+                <CurrencyIcon currency={p().currency} />
                 {p().text}
               </div>
             )}

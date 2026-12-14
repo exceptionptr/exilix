@@ -9,18 +9,18 @@ import {
   hydrateFontOffset,
   hydratePanelOpacity,
 } from "./ExileTheme";
+import {
+  hydratePriceLeague,
+  hydratePrices,
+  hydratePriceUnit,
+} from "./PoeNinja";
 import { hydrateItemInfo } from "@/components/ItemInfo/ItemInfoState";
 import { hydrateMapInfoMods } from "@/components/MapInfo/MapInfoState";
 import {
   hydrateSearchStringList,
   hydrateSearchStrings,
 } from "@/components/SearchStrings/SearchStringsState";
-import {
-  hydrateStashCurrency,
-  hydrateStashLeague,
-  hydrateStashNinja,
-  hydrateStashPrices,
-} from "@/components/StashNinja/StashNinjaState";
+import { hydrateStashNinja } from "@/components/StashNinja/StashNinjaState";
 import {
   hydrateActDecoder,
   hydrateActDecoderSize,
@@ -53,9 +53,9 @@ export const HydratePersistedSignals = async () => {
     hydrateSearchStrings(),
     hydrateSearchStringList(),
     hydrateStashNinja(),
-    hydrateStashPrices(),
-    hydrateStashLeague(),
-    hydrateStashCurrency(),
+    hydratePriceLeague(),
+    hydratePriceUnit(),
+    hydratePrices(),
     hydrateActDecoder(),
     hydrateActDecoderSize(),
     hydrateLayoutKeys(),

@@ -49,16 +49,18 @@ import {
   setShowActDecoder,
   showActDecoder,
 } from "../ActDecoder/ActDecoderState";
-import { PRICE_UNITS } from "../StashNinja/stash";
 import {
   leagues,
   loadLeagues,
+  priceLeague,
+  priceUnit,
+  setPriceLeague,
+  setPriceUnit,
+} from "@/lib/PoeNinja";
+import { PRICE_UNITS } from "@/lib/Prices";
+import {
   setShowStashNinja,
-  setStashCurrency,
-  setStashLeague,
   showStashNinja,
-  stashCurrency,
-  stashLeague,
 } from "../StashNinja/StashNinjaState";
 import { enablePassthrough } from "@/lib/Passthrough";
 import {
@@ -611,15 +613,57 @@ function SearchStringsPage() {
   );
 }
 
-function StashNinjaPage() {
+/** League and currency, shared by stash-ninja and item-info. */
+function PriceSettings() {
   onSettled(() => {
-    loadLeagues().catch((e) => error(`stash-ninja: ${e}`));
+    loadLeagues().catch((e) => error(`prices: ${e}`));
   });
   // Keep a saved league in the list when poe.ninja no longer has it.
   const names = () =>
-    !stashLeague() || leagues().includes(stashLeague())
+    !priceLeague() || leagues().includes(priceLeague())
       ? leagues()
-      : [stashLeague(), ...leagues()];
+      : [priceLeague(), ...leagues()];
+  return (
+    <Section title="prices">
+      <Row label="league">
+        <select
+          class="ex-input w-56"
+          onChange={(e) => setPriceLeague(e.currentTarget.value)}
+        >
+          <option value="" selected={!priceLeague()}>
+            current league{leagues()[0] ? ` (${leagues()[0]})` : ""}
+          </option>
+          <For each={names()}>
+            {(name) => (
+              <option value={name} selected={priceLeague() === name}>
+                {name}
+              </option>
+            )}
+          </For>
+        </select>
+      </Row>
+      <Row
+        label="currency"
+        description="auto: the one each item is mostly traded in. items worth less than 0.01 get no price"
+      >
+        <For each={PRICE_UNITS}>
+          {(c) => (
+            <button
+              type="button"
+              class={["ex-button", { "text-ex-gold": priceUnit() === c }]}
+              aria-pressed={priceUnit() === c ? "true" : "false"}
+              onClick={() => setPriceUnit(c)}
+            >
+              {c}
+            </button>
+          )}
+        </For>
+      </Row>
+    </Section>
+  );
+}
+
+function StashNinjaPage() {
   return (
     <>
       <Section title="stash-ninja">
@@ -644,45 +688,7 @@ function StashNinjaPage() {
             description="switch the prices on or off"
           />
         </Section>
-        <Section title="prices">
-          <Row label="league">
-            <select
-              class="ex-input w-56"
-              onChange={(e) => setStashLeague(e.currentTarget.value)}
-            >
-              <option value="" selected={!stashLeague()}>
-                current league{leagues()[0] ? ` (${leagues()[0]})` : ""}
-              </option>
-              <For each={names()}>
-                {(name) => (
-                  <option value={name} selected={stashLeague() === name}>
-                    {name}
-                  </option>
-                )}
-              </For>
-            </select>
-          </Row>
-          <Row
-            label="currency"
-            description="auto: the one each item is mostly traded in. items worth less than 0.01 get no price"
-          >
-            <For each={PRICE_UNITS}>
-              {(c) => (
-                <button
-                  type="button"
-                  class={[
-                    "ex-button",
-                    { "text-ex-gold": stashCurrency() === c },
-                  ]}
-                  aria-pressed={stashCurrency() === c ? "true" : "false"}
-                  onClick={() => setStashCurrency(c)}
-                >
-                  {c}
-                </button>
-              )}
-            </For>
-          </Row>
-        </Section>
+        <PriceSettings />
       </Show>
     </>
   );
@@ -772,7 +778,7 @@ function ItemInfoPage() {
         />
         <span class="ex-hint">
           each hotkey press sends one advanced copy (ctrl+alt+c) to the game,
-          nothing else.
+          nothing else. stackable items and uniques also show poe.ninja's price.
         </span>
       </Section>
       <Show when={showItemInfo()}>
@@ -782,6 +788,7 @@ function ItemInfoPage() {
             description="show item-info (press again to hide)"
           />
         </Section>
+        <PriceSettings />
       </Show>
     </>
   );

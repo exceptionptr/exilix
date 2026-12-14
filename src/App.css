@@ -200,9 +200,6 @@
     font-size: calc(var(--ex-font-size) * 0.8);
     line-height: 1.15;
     color: #fff;
-    img {
-      height: 1.15em;
-    }
   }
   .item-cell {
     border: 1px solid var(--ex-button);

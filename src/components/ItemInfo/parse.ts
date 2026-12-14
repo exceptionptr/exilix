@@ -34,6 +34,8 @@ export interface ItemInfo {
   base: string;
   itemLevel?: number;
   quality: number;
+  /** Items in the stack, 1 for what does not stack. */
+  stack: number;
   corrupted: boolean;
   mirrored: boolean;
   unidentified: boolean;
@@ -120,6 +122,7 @@ export const parseAdvancedItem = (copy: string): ItemInfo | undefined => {
   const unique = rarity === "Unique";
 
   const itemLevelLine = lines.find((l) => l.startsWith("Item Level: "));
+  const stackLine = lines.find((l) => l.startsWith("Stack Size: "));
   const qualityLine = lines.find((l) => l.startsWith("Quality: "));
 
   const groups: ModGroup[] = [];
@@ -150,6 +153,9 @@ export const parseAdvancedItem = (copy: string): ItemInfo | undefined => {
       ? Number(itemLevelLine.slice("Item Level: ".length))
       : undefined,
     quality: qualityLine ? Number(/\+(\d+)%/.exec(qualityLine)?.[1] ?? 0) : 0,
+    stack: stackLine
+      ? Number(/[\d.,]+/.exec(stackLine)?.[0].replace(/\D/g, "") ?? 1)
+      : 1,
     corrupted: lines.includes("Corrupted"),
     mirrored: lines.includes("Mirrored"),
     unidentified: lines.includes("Unidentified"),

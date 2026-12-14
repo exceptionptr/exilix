@@ -1,35 +1,22 @@
 import { invoke } from "@tauri-apps/api/core";
-import { fetch } from "@tauri-apps/plugin-http";
-import { error, info, warn } from "@tauri-apps/plugin-log";
-import { load } from "@tauri-apps/plugin-store";
+import { error, info } from "@tauri-apps/plugin-log";
 import { createSignal } from "solid-js";
 import { createPersistedSignal } from "@/lib/PersistedSignal";
+import {
+  currentLeague,
+  priceLists,
+  priceUnit,
+  refreshPrices,
+  retryPrices,
+} from "@/lib/PoeNinja";
+import { pickPrice, priceIn } from "@/lib/Prices";
 import { showOverlay } from "@/lib/ShowOverlay";
 import { currentArea } from "../Zone/utils/Tracker";
-import {
-  listKey,
-  mayHaveStash,
-  parseLeagues,
-  parsePrices,
-  pickPrice,
-  priceIn,
-  staleTypes,
-  stashTabs,
-  type PriceLists,
-  type PriceUnit,
-  type StashView,
-} from "./stash";
+import { mayHaveStash, stashTabs, type StashView } from "./stash";
 
 /** Looks at the game's window, so off by default. */
 export const [showStashNinja, setShowStashNinja, hydrateStashNinja] =
   createPersistedSignal("showStashNinja", false, false);
-
-/** poe.ninja's league name; empty: the first one it lists (the newest). */
-export const [stashLeague, setStashLeague, hydrateStashLeague] =
-  createPersistedSignal("stashNinjaLeague", "", "");
-
-export const [stashCurrency, setStashCurrency, hydrateStashCurrency] =
-  createPersistedSignal<PriceUnit>("stashNinjaCurrency", "auto", "auto");
 
 /** The stash tab that is open in the game. */
 export const [openView, setOpenView] = createSignal<StashView>();
@@ -47,110 +34,15 @@ const say = (text: string) => {
   setStashMessage(text);
   messageTimer = setTimeout(() => setStashMessage(""), MESSAGE_MS);
 };
-const reason = (e: unknown) => (e instanceof Error ? e.message : String(e));
-
-// --- Prices: the last known ones at once, newer ones when they arrive. ---
-
-const API = "https://poe.ninja/poe2/api";
-const TIMEOUT = 10_000;
-/** After an error, poe.ninja is left alone this long. */
-const RETRY_MS = 60_000;
 const TYPES = [...new Set(stashTabs.flatMap((t) => t.types))];
 
-const getJson = async (url: string): Promise<unknown> => {
-  const res = await fetch(url, { signal: AbortSignal.timeout(TIMEOUT) });
-  if (!res.ok) throw new Error(`poe.ninja answered ${res.status}`);
-  return res.json();
-};
-
-export const [leagues, setLeagues] = createSignal<string[]>([]);
-/** The signal's newest value; a signal reads old right after a write. */
-let lists: PriceLists = {};
-const [priceLists, setPriceLists] = createSignal<PriceLists>({});
-
-const leagueIn = (names: string[]) => stashLeague() || (names[0] ?? "");
-
 export const priceOf = (types: string[], id: string) =>
-  pickPrice(
-    id,
-    priceIn(priceLists(), leagueIn(leagues()), types, id),
-    stashCurrency(),
-  );
+  pickPrice(id, priceIn(priceLists(), currentLeague(), types, id), priceUnit());
 
-/** Prices of the last session, in a file of their own (ADR 0001 D4). */
-const cacheFile = () => load("cache.json", { autoSave: false, defaults: {} });
-
-export const hydrateStashPrices = async () => {
-  try {
-    const file = await cacheFile();
-    const names = await file.get<string[]>("leagues");
-    const saved = await file.get<PriceLists>("stashPrices");
-    if (names && !leagues().length) setLeagues(names);
-    lists = { ...saved, ...lists };
-    setPriceLists(lists);
-  } catch (e) {
-    warn(`stash-ninja: reading saved prices: ${e}`);
-  }
+const refresh = async () => {
+  const problem = await refreshPrices(TYPES);
+  if (problem) say(`stash-ninja: no new prices (${problem})`);
 };
-
-const savePrices = async (names: string[], league: string) => {
-  const file = await cacheFile();
-  await file.set("leagues", names);
-  const keys = new Set(TYPES.map((type) => listKey(league, type)));
-  await file.set(
-    "stashPrices",
-    Object.fromEntries(Object.entries(lists).filter(([k]) => keys.has(k))),
-  );
-  await file.save();
-};
-
-/** The league list of this session; before that the saved one is shown. */
-let leagueNames: string[] | undefined;
-export const loadLeagues = async (): Promise<string[]> => {
-  if (leagueNames) return leagueNames;
-  const names = parseLeagues(await getJson(`${API}/data/index-state`));
-  if (!names.length) throw new Error("poe.ninja lists no leagues");
-  leagueNames = names;
-  setLeagues(names);
-  return names;
-};
-
-let refreshing = false;
-let retryAt = 0;
-
-/** Loads the lists that are missing or an hour old, for all tabs at once. */
-const refreshPrices = async () => {
-  const now = Date.now();
-  if (refreshing || now < retryAt) return;
-  const known = leagueNames && leagueIn(leagueNames);
-  if (known && !staleTypes(lists, known, TYPES, now).length) return;
-  refreshing = true;
-  try {
-    const names = await loadLeagues();
-    const league = leagueIn(names);
-    await Promise.all(
-      staleTypes(lists, league, TYPES, now).map(async (type) => {
-        const query = new URLSearchParams({ league, type });
-        const url = `${API}/economy/exchange/current/overview?${query}`;
-        const prices = parsePrices(await getJson(url));
-        lists = {
-          ...lists,
-          [listKey(league, type)]: { at: Date.now(), prices },
-        };
-        setPriceLists(lists);
-      }),
-    );
-    await savePrices(names, league);
-  } catch (e) {
-    retryAt = Date.now() + RETRY_MS;
-    error(`stash-ninja: ${e}`);
-    say(`stash-ninja: no new prices (${reason(e)})`);
-  } finally {
-    refreshing = false;
-  }
-};
-
-// --- Which tab is open. ---
 
 /** Whether the hotkey has switched stash-ninja on. */
 export const [stashOn, setStashOn] = createSignal(false);
@@ -207,7 +99,7 @@ const look = async (mine: number) => {
   showTab(view ?? undefined, performance.now() - start);
   if (!view) return;
   lastSeen = Date.now();
-  void refreshPrices();
+  void refresh();
 };
 
 const watch = async (mine: number) => {
@@ -219,7 +111,7 @@ const watch = async (mine: number) => {
       error(`stash-ninja: ${e}`);
       if (mine !== run) return;
       stopStash();
-      say(`stash-ninja off: ${reason(e)}`);
+      say(`stash-ninja off: ${e instanceof Error ? e.message : e}`);
       return;
     }
     const idle = Date.now() - lastSeen > IDLE_AFTER_MS;
@@ -244,9 +136,9 @@ export const toggleStash = () => {
     say("stash-ninja off");
     return;
   }
-  retryAt = 0;
+  retryPrices();
   setStashOn(true);
   say("stash-ninja on");
-  void refreshPrices();
+  void refresh();
   void watch(++run);
 };

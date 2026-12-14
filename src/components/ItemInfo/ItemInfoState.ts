@@ -2,11 +2,16 @@ import { invoke } from "@tauri-apps/api/core";
 import { error, info } from "@tauri-apps/plugin-log";
 import { createSignal } from "solid-js";
 import { createPersistedSignal } from "@/lib/PersistedSignal";
+import { refreshPrices } from "@/lib/PoeNinja";
+import { priceTypes } from "./itemPrice";
 import { parseAdvancedItem, type ItemInfo } from "./parse";
 
 /** Item-info sends a copy keypress, so it is off until the user enables it. */
 export const [showItemInfo, setShowItemInfo, hydrateItemInfo] =
   createPersistedSignal("showItemInfo", false, false);
+
+/** Whether the shown item's prices are being loaded. */
+export const [pricesBusy, setPricesBusy] = createSignal(false);
 
 export type Point = { x: number; y: number };
 
@@ -70,6 +75,8 @@ export const scanItemInfo = async () => {
     setItemCopy(copy);
     setItemInfo(() => item);
     if (at) watchPointer(at);
+    setPricesBusy(true);
+    void refreshPrices(priceTypes(item)).finally(() => setPricesBusy(false));
   } catch (e) {
     error(`item-info: ${e}`);
   }
