@@ -1,8 +1,11 @@
 mod build_planner;
+#[cfg(target_os = "linux")]
+mod capture;
 mod client_log;
 mod game;
 #[cfg(target_os = "linux")]
 mod layer_shell;
+mod stash;
 mod tail;
 
 use client_log::LogEvent;
@@ -331,6 +334,47 @@ fn pointer_position() -> Result<(i32, i32), String> {
 }
 
 // ---------------------------------------------------------------------------
+// find_stash_tab: is this stash tab open, and where (ADR 0005)
+// ---------------------------------------------------------------------------
+
+/// Where an open stash tab is, in overlay coordinates.
+#[derive(serde::Serialize)]
+struct StashView {
+    x: i32,
+    y: i32,
+    /// Height of the game's window; the stash scales with it.
+    height: u32,
+    /// The tab is inside a folder, which moves its slots down.
+    in_folder: bool,
+}
+
+/// Looks at the game's window once and checks whether the tab with these
+/// slots (Exile UI's coordinates, for a 1440 px high window) is open. Runs
+/// only on a user keypress; sends nothing and keeps no picture.
+#[cfg(target_os = "linux")]
+#[tauri::command(async)]
+fn find_stash_tab(box_size: f64, slots: Vec<(f64, f64)>) -> Result<Option<StashView>, String> {
+    let game = capture::GameWindow::find()?;
+    let (w, h) = stash::region(game.height, box_size, &slots);
+    let image = game.capture(w, h)?;
+    let found = stash::find_tab(&image, game.height, box_size, &slots);
+    info!("find_stash_tab: {found:?}");
+    let (ox, oy) = layer_shell::origin();
+    Ok(found.in_folder.map(|in_folder| StashView {
+        x: game.x - ox,
+        y: game.y - oy,
+        height: game.height,
+        in_folder,
+    }))
+}
+
+#[cfg(not(target_os = "linux"))]
+#[tauri::command(async)]
+fn find_stash_tab(_box_size: f64, _slots: Vec<(f64, f64)>) -> Result<Option<StashView>, String> {
+    Err("screen capture works on Linux only".into())
+}
+
+// ---------------------------------------------------------------------------
 // alt_tab: automate alt+tab
 // ---------------------------------------------------------------------------
 
@@ -509,6 +553,7 @@ pub fn run() {
             current_character,
             pointer_position,
             fill_search,
+            find_stash_tab,
             build_planner_dir,
             install_build_files,
             set_overlay_interactive,

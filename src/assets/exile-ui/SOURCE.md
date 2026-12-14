@@ -11,3 +11,4 @@ From Exile UI (https://github.com/Lailloken/Exile-UI), MIT, see LICENSE.md.
 - act-decoder/: img/GUI/flip.png, rotate.png, revert.png, revert_all.png
 - map-info-2.txt: data/english/map-info 2.txt
 - map-info/: img/GUI/map-info/{player 2 (as player_2), monsters, bosses, area}.png
+- stash-tabs-2.json: data/global/[stash-ninja] tabs 2.json

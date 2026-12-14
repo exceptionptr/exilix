@@ -25,6 +25,7 @@ runs on other Linux desktops.
 | **Item-info**      | Exile UI's item panel under the game's tooltip: base stats, mod tiers and icons, unique roll quality.                                                                                                                                                 | `Ctrl+D`       |
 | **Map-info**       | On a waystone, the same key shows its mods grouped and coloured by the rank you give them, its stats and a mod bar.                                                                                                                                   | `Ctrl+D`       |
 | **Search-strings** | A menu of your own searches. A click fills the game's search box (stash, vendor). Off by default.                                                                                                                                                     | `Ctrl+Shift+S` |
+| **Stash-ninja**    | poe.ninja prices on the slots of the currency stash tab, in exalted, chaos or divine. The key again hides them. Off by default.                                                                                                                       | `Ctrl+Shift+D` |
 
 **Builds:** Path of Building 2 exports `.build` files for the game's own
 build planner, which shows the tree path, gems and items in game. Under
@@ -37,8 +38,7 @@ Linux its folder is deep inside the game's Proton prefix; Settings > general
 mode (move widgets, open Settings from the toolbar, set the background
 opacity). Every hotkey can be changed in Settings.
 
-Coming next: stash-ninja, enchant finder and statlas. They read the game's
-screen when you press their key.
+Coming next: more stash tabs, enchant finder and statlas.
 
 ## Game safety
 
@@ -49,6 +49,10 @@ action:
 
 - item-info and map-info: one `Ctrl+Alt+C`, to copy the item under the mouse;
 - search-strings, if you turn it on: `Ctrl+F`, `Delete`, `Ctrl+V`, `Enter`.
+
+Stash-ninja, if you turn it on, looks at the game's window when you press its
+key, to check that the stash tab is open. The picture is not saved or sent
+anywhere.
 
 It never moves, uses skills or flasks, clicks items or accepts trades, and
 nothing runs on a timer. There is no account and no telemetry.

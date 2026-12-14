@@ -49,6 +49,17 @@ import {
   setShowActDecoder,
   showActDecoder,
 } from "../ActDecoder/ActDecoderState";
+import { CURRENCIES } from "../StashNinja/stash";
+import {
+  leagues,
+  loadLeagues,
+  setShowStashNinja,
+  setStashCurrency,
+  setStashLeague,
+  showStashNinja,
+  stashCurrency,
+  stashLeague,
+} from "../StashNinja/StashNinjaState";
 import { enablePassthrough } from "@/lib/Passthrough";
 import {
   autoWidgetWidth,
@@ -71,6 +82,7 @@ import {
   setGuideRecommend,
 } from "../Zone/utils/GuideState";
 import { store } from "@/lib/Store";
+import { error } from "@tauri-apps/plugin-log";
 import { relaunch } from "@tauri-apps/plugin-process";
 import {
   activeProfile,
@@ -105,6 +117,7 @@ const PAGES = [
   { id: "item-info", label: "item-info", widget: true },
   { id: "map-info", label: "map-info", widget: true },
   { id: "search-strings", label: "search-strings", widget: true },
+  { id: "stash-ninja", label: "stash-ninja", widget: true },
   { id: "profiles", label: "profiles" },
 ] as const;
 
@@ -187,6 +200,9 @@ export function Settings() {
               </Match>
               <Match when={page() === "search-strings"}>
                 <SearchStringsPage />
+              </Match>
+              <Match when={page() === "stash-ninja"}>
+                <StashNinjaPage />
               </Match>
               <Match when={page() === "profiles"}>
                 <ProfilesPage />
@@ -589,6 +605,81 @@ function SearchStringsPage() {
               add
             </button>
           </div>
+        </Section>
+      </Show>
+    </>
+  );
+}
+
+function StashNinjaPage() {
+  onSettled(() => {
+    loadLeagues().catch((e) => error(`stash-ninja: ${e}`));
+  });
+  // Keep a saved league in the list when poe.ninja no longer has it.
+  const names = () =>
+    !stashLeague() || leagues().includes(stashLeague())
+      ? leagues()
+      : [stashLeague(), ...leagues()];
+  return (
+    <>
+      <Section title="stash-ninja">
+        <Toggle
+          label="enable"
+          description="poe.ninja prices on the currency stash tab"
+          checked={showStashNinja()}
+          onChange={setShowStashNinja}
+        />
+        <span class="ex-hint">
+          open the currency tab and press the hotkey. each press looks at the
+          game's window once, to check that the tab is open; it sends nothing to
+          the game and keeps no picture. prices are at most an hour old.
+        </span>
+      </Section>
+      <Show when={showStashNinja()}>
+        <Section title="hotkey">
+          <ShortcutRecorder
+            name="stashNinja"
+            description="show or hide the prices"
+          />
+        </Section>
+        <Section title="prices">
+          <Row label="league">
+            <select
+              class="ex-input w-56"
+              onChange={(e) => setStashLeague(e.currentTarget.value)}
+            >
+              <option value="" selected={!stashLeague()}>
+                current league{leagues()[0] ? ` (${leagues()[0]})` : ""}
+              </option>
+              <For each={names()}>
+                {(name) => (
+                  <option value={name} selected={stashLeague() === name}>
+                    {name}
+                  </option>
+                )}
+              </For>
+            </select>
+          </Row>
+          <Row
+            label="currency"
+            description="items worth less than 0.01 of it get no price"
+          >
+            <For each={CURRENCIES}>
+              {(c) => (
+                <button
+                  type="button"
+                  class={[
+                    "ex-button",
+                    { "text-ex-gold": stashCurrency() === c },
+                  ]}
+                  aria-pressed={stashCurrency() === c ? "true" : "false"}
+                  onClick={() => setStashCurrency(c)}
+                >
+                  {c}
+                </button>
+              )}
+            </For>
+          </Row>
         </Section>
       </Show>
     </>

@@ -185,6 +185,20 @@
     outline: none;
   }
   /* A bordered cell of the item-info tooltip (Exile UI's "Border" text). */
+  /* Stash-ninja: a price at the bottom edge of its slot, Exile UI's colors. */
+  .stash-price {
+    position: fixed;
+    z-index: 20;
+    transform: translateY(-100%);
+    border: 1px solid #000;
+    background-color: #00cc00;
+    padding-right: 0.25em;
+    font-family: var(--font-ex);
+    font-size: calc(var(--ex-font-size) * 0.8);
+    line-height: 1.15;
+    text-align: right;
+    color: #000;
+  }
   .item-cell {
     border: 1px solid var(--ex-button);
     min-height: 1.4em;

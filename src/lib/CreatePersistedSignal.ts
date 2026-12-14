@@ -16,6 +16,11 @@ import {
   hydrateSearchStrings,
 } from "@/components/SearchStrings/SearchStringsState";
 import {
+  hydrateStashCurrency,
+  hydrateStashLeague,
+  hydrateStashNinja,
+} from "@/components/StashNinja/StashNinjaState";
+import {
   hydrateActDecoder,
   hydrateActDecoderSize,
   hydrateLayoutKeys,
@@ -46,6 +51,9 @@ export const HydratePersistedSignals = async () => {
     hydrateMapInfoMods(),
     hydrateSearchStrings(),
     hydrateSearchStringList(),
+    hydrateStashNinja(),
+    hydrateStashLeague(),
+    hydrateStashCurrency(),
     hydrateActDecoder(),
     hydrateActDecoderSize(),
     hydrateLayoutKeys(),

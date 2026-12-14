@@ -29,6 +29,8 @@ import { SearchStrings } from "./components/SearchStrings/SearchStrings";
 import { showSearchStrings } from "./components/SearchStrings/SearchStringsState";
 import { showActDecoder } from "./components/ActDecoder/ActDecoderState";
 import { showItemInfo } from "./components/ItemInfo/ItemInfoState";
+import { StashNinja } from "./components/StashNinja/StashNinja";
+import { showStashNinja } from "./components/StashNinja/StashNinjaState";
 import { closeOverlay } from "./lib/CloseOverlay";
 import { invoke } from "@tauri-apps/api/core";
 import { Settings } from "./components/Settings/Settings";
@@ -160,6 +162,10 @@ function App() {
 
         <Guard name="SearchStrings" show={showSearchStrings()}>
           <SearchStrings />
+        </Guard>
+
+        <Guard name="StashNinja" show={showStashNinja()}>
+          <StashNinja />
         </Guard>
 
         <Guard name="ItemInfo" show={showItemInfo()}>

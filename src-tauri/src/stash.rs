@@ -1,0 +1,222 @@
+//! Finds out whether a stash tab is open by its slot frames: the game draws
+//! each slot with a bright line around a near-black one. Exile UI compares
+//! the screen with a picture of the stash instead; the frames also tell
+//! which tab it is, and need no game art or calibration.
+
+/// Exile UI's coordinates are for a game window this high.
+const BASE: f64 = 1440.0;
+/// Exile UI: how much lower the slots are when the tab is in a folder.
+const FOLDER: f64 = 47.0;
+/// How much brighter the bright line must be than the dark one.
+const CONTRAST: f64 = 25.0;
+/// The share of the tab's slots that must have their frame.
+const NEEDED: f64 = 0.8;
+
+/// A grayscale picture.
+pub struct Gray {
+    width: usize,
+    height: usize,
+    pixels: Vec<u8>,
+}
+
+impl Gray {
+    pub fn new(width: usize, height: usize, pixels: Vec<u8>) -> Option<Self> {
+        (pixels.len() == width * height).then_some(Self {
+            width,
+            height,
+            pixels,
+        })
+    }
+
+    /// From X11's 32-bit pixels (blue, green, red, unused).
+    pub fn from_bgrx(width: usize, height: usize, data: &[u8]) -> Option<Self> {
+        if data.len() != width * height * 4 {
+            return None;
+        }
+        let luma = |p: &[u8]| {
+            ((u32::from(p[2]) * 54 + u32::from(p[1]) * 183 + u32::from(p[0]) * 19) / 256) as u8
+        };
+        Self::new(width, height, data.chunks_exact(4).map(luma).collect())
+    }
+
+    /// Mean brightness of a horizontal or vertical line; `None` when it
+    /// leaves the picture.
+    fn line(&self, horizontal: bool, at: i64, from: i64, to: i64) -> Option<f64> {
+        let (across, along) = if horizontal {
+            (self.height, self.width)
+        } else {
+            (self.width, self.height)
+        };
+        if at < 0 || at >= across as i64 || from < 0 || to >= along as i64 || from > to {
+            return None;
+        }
+        let sum: u64 = (from as usize..=to as usize)
+            .map(|i| {
+                let index = if horizontal {
+                    at as usize * self.width + i
+                } else {
+                    i * self.width + at as usize
+                };
+                u64::from(self.pixels[index])
+            })
+            .sum();
+        Some(sum as f64 / (to - from + 1) as f64)
+    }
+}
+
+/// The result of `find_tab`, with the scores for the log.
+#[derive(Debug)]
+pub struct Found {
+    /// `None`: the tab is not open.
+    pub in_folder: Option<bool>,
+    /// Share of slots found, outside and inside a folder. Only the log
+    /// (Debug) reads it.
+    #[allow(dead_code)]
+    pub scores: (f64, f64),
+}
+
+/// How much of the window `find_tab` needs to see (width, height).
+pub fn region(window_height: u32, box_size: f64, slots: &[(f64, f64)]) -> (u32, u32) {
+    let scale = f64::from(window_height) / BASE;
+    let end = |max: f64, extra: f64| ((max + box_size + extra + 8.0) * scale).ceil() as u32;
+    (
+        end(slots.iter().map(|s| s.0).fold(0.0, f64::max), 0.0),
+        end(slots.iter().map(|s| s.1).fold(0.0, f64::max), FOLDER),
+    )
+}
+
+/// Whether the slot at (x, y) has a frame on at least three of four sides;
+/// an item's glow or the mouse may hide one.
+fn has_frame(image: &Gray, x: f64, y: f64, size: f64, scale: f64) -> bool {
+    let px = |v: f64| (v * scale).floor() as i64;
+    let reach = (3.0 * scale).ceil() as i64;
+    let inset = size / 6.0;
+    let sides = [
+        (true, px(y), px(x + inset), px(x + size - inset)),
+        (true, px(y + size), px(x + inset), px(x + size - inset)),
+        (false, px(x), px(y + inset), px(y + size - inset)),
+        (false, px(x + size), px(y + inset), px(y + size - inset)),
+    ];
+    let framed = |&&(horizontal, at, from, to): &&(bool, i64, i64, i64)| {
+        let lines: Option<Vec<f64>> = (at - reach..=at + reach)
+            .map(|i| image.line(horizontal, i, from, to))
+            .collect();
+        lines.is_some_and(|lines| {
+            let bright = lines.iter().copied().fold(0.0, f64::max);
+            let dark = lines.iter().copied().fold(255.0, f64::min);
+            bright - dark >= CONTRAST && dark < bright / 3.0
+        })
+    };
+    sides.iter().filter(framed).count() >= 3
+}
+
+pub fn find_tab(image: &Gray, window_height: u32, box_size: f64, slots: &[(f64, f64)]) -> Found {
+    let scale = f64::from(window_height) / BASE;
+    let score = |down: f64| {
+        let found = slots
+            .iter()
+            .filter(|(x, y)| has_frame(image, *x, y + down, box_size, scale))
+            .count();
+        found as f64 / slots.len().max(1) as f64
+    };
+    let scores = (score(0.0), score(FOLDER));
+    let in_folder = if scores.0.max(scores.1) < NEEDED {
+        None
+    } else {
+        Some(scores.1 > scores.0)
+    };
+    Found { in_folder, scores }
+}
+
+/// Exile UI's slots, as the frontend lays them out: a 0 continues the row or
+/// keeps the line.
+#[cfg(test)]
+pub fn slots_of(tab: &serde_json::Value, size: f64, gap: f64) -> Vec<(f64, f64)> {
+    let (mut x, mut y) = (0.0, 0.0);
+    tab.as_array()
+        .unwrap()
+        .iter()
+        .map(|s| {
+            let at = |i: usize| s[i].as_f64().filter(|v| *v != 0.0);
+            x = at(0).unwrap_or(x + size + gap);
+            y = at(1).unwrap_or(y);
+            (x, y)
+        })
+        .collect()
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use std::io::Read;
+
+    const CURRENCY: &[u8] = include_bytes!("../../tests/fixtures/stash/currency-1440.pgm.gz");
+    const NO_STASH: &[u8] = include_bytes!("../../tests/fixtures/stash/no-stash-1440.pgm.gz");
+    const TABS: &str = include_str!("../../src/assets/exile-ui/stash-tabs-2.json");
+
+    /// A binary PGM: "P5\n<width> <height>\n255\n", then the pixels.
+    fn load(gz: &[u8]) -> Gray {
+        let mut pgm = Vec::new();
+        flate2::read::GzDecoder::new(gz)
+            .read_to_end(&mut pgm)
+            .unwrap();
+        let mut parts = pgm.splitn(4, |b| *b == b'\n');
+        assert_eq!(parts.next(), Some(&b"P5"[..]));
+        let size = std::str::from_utf8(parts.next().unwrap()).unwrap();
+        let (w, h) = size.split_once(' ').unwrap();
+        parts.next();
+        Gray::new(
+            w.parse().unwrap(),
+            h.parse().unwrap(),
+            parts.next().unwrap().to_vec(),
+        )
+        .unwrap()
+    }
+
+    fn slots(tab: &str, size: f64, gap: f64) -> Vec<(f64, f64)> {
+        let tabs: serde_json::Value = serde_json::from_str(TABS).unwrap();
+        slots_of(&tabs[tab], size, gap)
+    }
+
+    #[test]
+    fn finds_the_open_currency_tab() {
+        let found = find_tab(&load(CURRENCY), 1440, 72.0, &slots("currency1", 72.0, 9.0));
+        assert_eq!(found.in_folder, Some(false), "{found:?}");
+        assert!(found.scores.0 > 0.95, "{found:?}");
+        assert!(found.scores.1 < 0.5, "{found:?}");
+    }
+
+    #[test]
+    fn finds_nothing_without_the_stash() {
+        let found = find_tab(&load(NO_STASH), 1440, 72.0, &slots("currency1", 72.0, 9.0));
+        assert_eq!(found.in_folder, None, "{found:?}");
+        assert!(found.scores.0.max(found.scores.1) < 0.3, "{found:?}");
+    }
+
+    #[test]
+    fn does_not_take_the_currency_tab_for_another() {
+        let image = load(CURRENCY);
+        for (tab, size, gap) in [
+            ("ritual", 72.0, 9.0),
+            ("essences", 60.0, 12.0),
+            ("abyss", 72.0, 16.0),
+        ] {
+            let found = find_tab(&image, 1440, size, &slots(tab, size, gap));
+            assert_eq!(found.in_folder, None, "{tab} {found:?}");
+        }
+    }
+
+    #[test]
+    fn region_covers_every_slot() {
+        let slots = slots("currency1", 72.0, 9.0);
+        let (w, h) = region(1440, 72.0, &slots);
+        assert!(w >= 769 + 72 && h >= 618 + 47 + 72);
+        assert!(w < 1440 && h < 1440);
+    }
+
+    #[test]
+    fn pixels_must_match_the_size() {
+        assert!(Gray::from_bgrx(2, 1, &[0; 8]).is_some());
+        assert!(Gray::from_bgrx(2, 1, &[0; 6]).is_none());
+    }
+}

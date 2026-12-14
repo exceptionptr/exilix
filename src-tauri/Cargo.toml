@@ -52,3 +52,5 @@ tauri-plugin-single-instance = "2"
 [target.'cfg(target_os = "linux")'.dependencies]
 gtk = "0.19"
 libc = "0.2"
+# Reads the game's window from X11 (src/capture.rs). Already built by enigo.
+x11rb = "0.13"

@@ -5088,6 +5088,7 @@ dependencies = [
  "tauri-plugin-single-instance",
  "tauri-plugin-store",
  "tokio",
+ "x11rb",
 ]
 
 [[package]]
