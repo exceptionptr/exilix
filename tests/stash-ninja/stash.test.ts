@@ -38,6 +38,15 @@ describe("prices", () => {
     ]);
   });
 
+  test("every Kalguuran rune has a price, but the one not listed", () => {
+    const runes = parsePrices(JSON.parse(fixture("stash/ninja-runes.json")));
+    const slots = stashTabs.filter((t) => t.type === "Runes")[1]!.slots;
+    expect(slots.length).toBe(61);
+    expect(slots.filter((s) => !runes[s.id]).map((s) => s.id)).toEqual([
+      "warding-rune-of-desperation",
+    ]);
+  });
+
   test("converts from the primary currency", () => {
     const { rates } = overview.core;
     expect(overview.core.primary).toBe("divine");

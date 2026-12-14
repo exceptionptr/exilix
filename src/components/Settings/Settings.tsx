@@ -630,10 +630,10 @@ function StashNinjaPage() {
           onChange={setShowStashNinja}
         />
         <span class="ex-hint">
-          open the currency, essence or (first) rune tab and press the hotkey.
-          each press looks at the game's window once, to see which tab is open;
-          it sends nothing to the game and keeps no picture. prices are at most
-          an hour old.
+          open the currency, essence or rune tab and press the hotkey. each
+          press looks at the game's window once, to see which tab is open; it
+          sends nothing to the game and keeps no picture. prices are at most an
+          hour old.
         </span>
       </Section>
       <Show when={showStashNinja()}>

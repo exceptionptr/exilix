@@ -5,6 +5,8 @@ import fixedTabs from "./stash-tabs-fixed.json";
  * Exile UI's layouts, and in their place the ones the game has changed
  * since. runes1 (2026-12-14): the vision runes are gone, the rest of their
  * row moved up with the stone runes last, and the fifth row has six slots.
+ * runes2 (2026-12-14): the upper rows were rearranged, with three new
+ * ancient runes.
  */
 const tabsJson = { ...exileTabs, ...fixedTabs };
 
@@ -68,6 +70,7 @@ export const stashTabs: StashTab[] = [
   stashTab("currency1", "Currency", BASE_HEIGHT / 20, BASE_HEIGHT / 160),
   stashTab("essences", "Essences", BASE_HEIGHT / 24, BASE_HEIGHT / 120),
   stashTab("runes1", "Runes", BASE_HEIGHT / 20, BASE_HEIGHT / 180),
+  stashTab("runes2", "Runes", BASE_HEIGHT / 20, BASE_HEIGHT / 80),
 ];
 
 /** Which tab is open and where, from `find_stash_tab`. */

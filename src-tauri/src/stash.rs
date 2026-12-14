@@ -190,6 +190,7 @@ mod tests {
     const CURRENCY: &[u8] = include_bytes!("../../tests/fixtures/stash/currency-1440.pgm.gz");
     const RUNES: &[u8] = include_bytes!("../../tests/fixtures/stash/runes1-folder-1440.pgm.gz");
     const FIXED: &str = include_str!("../../src/components/StashNinja/stash-tabs-fixed.json");
+    const RUNES2: &[u8] = include_bytes!("../../tests/fixtures/stash/runes2-folder-1440.pgm.gz");
     const ESSENCES: &[u8] =
         include_bytes!("../../tests/fixtures/stash/essences-folder-1440.pgm.gz");
     const NO_STASH: &[u8] = include_bytes!("../../tests/fixtures/stash/no-stash-1440.pgm.gz");
@@ -226,6 +227,7 @@ mod tests {
             layout("currency1", 72.0, 9.0),
             layout("essences", 60.0, 12.0),
             layout_of(&fixed["runes1"], 72.0, 8.0),
+            layout_of(&fixed["runes2"], 72.0, 18.0),
         ]
     }
 
@@ -246,10 +248,12 @@ mod tests {
     }
 
     #[test]
-    fn finds_the_first_rune_page() {
-        let (open, found) = find_tab(&load(RUNES), 1440, &supported());
-        assert_eq!(open, Some((2, true)), "{found:?}");
-        assert!(found[2].scores.1 > 0.95, "{found:?}");
+    fn finds_each_augment_page() {
+        for (tab, image) in [(2, RUNES), (3, RUNES2)] {
+            let (open, found) = find_tab(&load(image), 1440, &supported());
+            assert_eq!(open, Some((tab, true)), "{found:?}");
+            assert!(found[tab].scores.1 > 0.95, "{found:?}");
+        }
     }
 
     #[test]
@@ -261,7 +265,7 @@ mod tests {
     #[test]
     fn does_not_take_an_open_tab_for_another() {
         let others = [layout("ritual", 72.0, 9.0), layout("abyss", 72.0, 16.0)];
-        for image in [CURRENCY, ESSENCES, RUNES] {
+        for image in [CURRENCY, ESSENCES, RUNES, RUNES2] {
             let (open, found) = find_tab(&load(image), 1440, &others);
             assert_eq!(open, None, "{found:?}");
         }
