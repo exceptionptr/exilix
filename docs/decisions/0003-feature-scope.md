@@ -77,7 +77,7 @@ Copied files keep that notice in `src/assets/exile-ui/LICENSE.md`;
   in-game action E3 allows for it. Off by default.
 
 - Stash-ninja (first version): the currency and essence tabs and the five augment pages (runes, Kalguuran runes,
-  soul cores, idols, ancient).
+  soul cores, idols, ancient), fragments.
   Where the game has changed a tab since Exile UI's data, the corrected
   layout is in `StashNinja/stash-tabs-fixed.json`; each tab is compared with
   the game's and poe.ninja's icons before it is added. The hotkey

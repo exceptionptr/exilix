@@ -67,11 +67,13 @@ impl Gray {
     }
 }
 
+type Slot = (f64, f64, f64, f64);
+
 /// A stash tab's slots in Exile UI's coordinates, sent by the frontend.
 #[derive(serde::Deserialize)]
 pub struct TabLayout {
-    pub box_size: f64,
-    pub slots: Vec<(f64, f64)>,
+    /// x, y, width, height.
+    pub slots: Vec<Slot>,
 }
 
 /// The result of `find_tab`, with the scores for the log.
@@ -88,27 +90,27 @@ pub struct Found {
 /// How much of the window `find_tab` needs to see (width, height).
 pub fn region(window_height: u32, tabs: &[TabLayout]) -> (u32, u32) {
     let scale = f64::from(window_height) / BASE;
-    let end = |side: fn(&(f64, f64)) -> f64, extra: f64| {
+    let end = |side: fn(&Slot) -> f64, extra: f64| {
         let last = tabs
             .iter()
-            .flat_map(|t| t.slots.iter().map(move |s| side(s) + t.box_size))
+            .flat_map(|t| t.slots.iter().map(side))
             .fold(0.0, f64::max);
         ((last + extra + 8.0) * scale).ceil() as u32
     };
-    (end(|s| s.0, 0.0), end(|s| s.1, FOLDER))
+    (end(|s| s.0 + s.2, 0.0), end(|s| s.1 + s.3, FOLDER))
 }
 
 /// Whether the slot at (x, y) has a frame on at least three of four sides;
 /// an item's glow or the mouse may hide one.
-fn has_frame(image: &Gray, x: f64, y: f64, size: f64, scale: f64) -> bool {
+fn has_frame(image: &Gray, (x, y, width, height): Slot, scale: f64) -> bool {
     let px = |v: f64| (v * scale).floor() as i64;
     let reach = (3.0 * scale).ceil() as i64;
-    let inset = size / 6.0;
+    let inset = width.min(height) / 6.0;
     let sides = [
-        (true, px(y), px(x + inset), px(x + size - inset)),
-        (true, px(y + size), px(x + inset), px(x + size - inset)),
-        (false, px(x), px(y + inset), px(y + size - inset)),
-        (false, px(x + size), px(y + inset), px(y + size - inset)),
+        (true, px(y), px(x + inset), px(x + width - inset)),
+        (true, px(y + height), px(x + inset), px(x + width - inset)),
+        (false, px(x), px(y + inset), px(y + height - inset)),
+        (false, px(x + width), px(y + inset), px(y + height - inset)),
     ];
     let framed = |&&(horizontal, at, from, to): &&(bool, i64, i64, i64)| {
         let lines: Option<Vec<f64>> = (at - reach..=at + reach)
@@ -129,7 +131,7 @@ fn score_tab(image: &Gray, window_height: u32, tab: &TabLayout, needed: f64) -> 
         let found = tab
             .slots
             .iter()
-            .filter(|(x, y)| has_frame(image, *x, y + down, tab.box_size, scale))
+            .filter(|(x, y, w, h)| has_frame(image, (*x, y + down, *w, *h), scale))
             .count();
         found as f64 / tab.slots.len().max(1) as f64
     };
@@ -185,13 +187,11 @@ pub fn layout_of(tab: &serde_json::Value, size: f64, gap: f64) -> TabLayout {
             let at = |i: usize| s[i].as_f64().filter(|v| *v != 0.0);
             x = at(0).unwrap_or(x + size + gap);
             y = at(1).unwrap_or(y);
-            (x, y)
+            let side = |i: usize| s[i].as_f64().unwrap_or(size);
+            (x, y, side(4), side(5))
         })
         .collect();
-    TabLayout {
-        box_size: size,
-        slots,
-    }
+    TabLayout { slots }
 }
 
 #[cfg(test)]
@@ -207,6 +207,8 @@ mod tests {
         include_bytes!("../../tests/fixtures/stash/soulcores-folder-1440.pgm.gz");
     const IDOLS: &[u8] = include_bytes!("../../tests/fixtures/stash/idols-folder-1440.pgm.gz");
     const ANCIENT: &[u8] = include_bytes!("../../tests/fixtures/stash/ancient-folder-1440.pgm.gz");
+    const FRAGMENTS: &[u8] =
+        include_bytes!("../../tests/fixtures/stash/fragments-folder-1440.pgm.gz");
     const ESSENCES: &[u8] =
         include_bytes!("../../tests/fixtures/stash/essences-folder-1440.pgm.gz");
     const NO_STASH: &[u8] = include_bytes!("../../tests/fixtures/stash/no-stash-1440.pgm.gz");
@@ -247,6 +249,7 @@ mod tests {
             layout_of(&fixed["soulcores"], 72.0, 18.0),
             layout_of(&fixed["idols"], 72.0, 18.0),
             layout_of(&fixed["ancient"], 72.0, 18.0),
+            layout_of(&fixed["fragments"], 72.0, 18.0),
         ]
     }
 
@@ -267,13 +270,14 @@ mod tests {
     }
 
     #[test]
-    fn finds_each_augment_page() {
+    fn finds_each_augment_page_and_the_fragments() {
         for (tab, image) in [
             (2, RUNES),
             (3, RUNES2),
             (4, SOULCORES),
             (5, IDOLS),
             (6, ANCIENT),
+            (7, FRAGMENTS),
         ] {
             let (open, found) = find_tab(&load(image), 1440, &supported(), None);
             assert_eq!(open, Some((tab, true)), "{found:?}");
@@ -311,7 +315,9 @@ mod tests {
     #[test]
     fn does_not_take_an_open_tab_for_another() {
         let others = [layout("ritual", 72.0, 9.0), layout("abyss", 72.0, 16.0)];
-        for image in [CURRENCY, ESSENCES, RUNES, RUNES2, SOULCORES, IDOLS, ANCIENT] {
+        for image in [
+            CURRENCY, ESSENCES, RUNES, RUNES2, SOULCORES, IDOLS, ANCIENT, FRAGMENTS,
+        ] {
             let (open, found) = find_tab(&load(image), 1440, &others, None);
             assert_eq!(open, None, "{found:?}");
         }

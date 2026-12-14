@@ -53,7 +53,7 @@ function Tags(props: { tab: StashTab; index: number }) {
       height: window.innerHeight,
       in_folder: false,
     };
-  const rect = (slot: Slot) => slotRect(slot, props.tab.box, view());
+  const rect = (slot: Slot) => slotRect(slot, view());
   const price = (slot: Slot) => priceOf(props.tab.types, slot.id);
   return (
     <div
@@ -70,8 +70,8 @@ function Tags(props: { tab: StashTab; index: number }) {
                 class="stash-price"
                 style={{
                   left: `${rect(slot).x}px`,
-                  top: `${rect(slot).y + rect(slot).size}px`,
-                  width: `${rect(slot).size}px`,
+                  top: `${rect(slot).y + rect(slot).height}px`,
+                  width: `${rect(slot).width}px`,
                 }}
               >
                 <CurrencyIcon currency={p().currency} />

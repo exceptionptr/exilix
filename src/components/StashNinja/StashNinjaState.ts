@@ -55,8 +55,7 @@ const IDLE_MS = 300;
 const IDLE_AFTER_MS = 3000;
 
 const layouts = stashTabs.map((t) => ({
-  box_size: t.box,
-  slots: t.slots.map((s) => [s.x, s.y]),
+  slots: t.slots.map((s) => [s.x, s.y, s.width, s.height]),
 }));
 
 // Counts up when stash-ninja is switched on or off, so a look that ends late

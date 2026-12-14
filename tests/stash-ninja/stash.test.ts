@@ -87,6 +87,18 @@ describe("prices", () => {
     expect(tab.slots.filter((s) => !prices[s.id])).toEqual([]);
   });
 
+  test("every fragment has a price in one of the tab's lists", () => {
+    const tab = stashTabs.find((t) => t.types[0] === "Fragments")!;
+    const prices = {
+      ...parsePrices(JSON.parse(fixture("stash/ninja-fragments.json"))),
+      ...parsePrices(JSON.parse(fixture("stash/ninja-breach.json"))),
+    };
+    expect(tab.slots.length).toBe(20);
+    expect(tab.slots.filter((s) => !prices[s.id])).toEqual([]);
+    const king = tab.slots.find((s) => s.id === "head-of-the-king")!;
+    expect([king.width, king.height]).toEqual([142, 72]);
+  });
+
   test("converts from the primary currency", () => {
     const { rates } = overview.core;
     expect(overview.core.primary).toBe("divine");
@@ -173,17 +185,19 @@ describe("slots", () => {
 
   // Positions measured in tests/fixtures/stash/currency-1440.pgm.gz.
   test("are where the game draws them", () => {
-    expect(slotRect(slot("transmute"), 72, view)).toEqual({
+    expect(slotRect(slot("transmute"), view)).toEqual({
       x: 49,
       y: 204,
-      size: 72,
+      width: 72,
+      height: 72,
     });
-    expect(slotRect(slot("wisdom"), 72, view)).toEqual({
+    expect(slotRect(slot("wisdom"), view)).toEqual({
       x: 769,
       y: 618,
-      size: 72,
+      width: 72,
+      height: 72,
     });
-    expect(slotRect(slot("perfect-chaos-orb"), 72, view).x).toBe(211);
+    expect(slotRect(slot("perfect-chaos-orb"), view).x).toBe(211);
   });
 
   // Compared with poe.ninja's icons, tests/fixtures/stash/runes1-….pgm.gz.
@@ -200,10 +214,11 @@ describe("slots", () => {
 
   test("move with the window, its height and a folder", () => {
     const moved = { tab: 0, x: 100, y: 50, height: 1080, in_folder: true };
-    expect(slotRect(slot("transmute"), 72, moved)).toEqual({
+    expect(slotRect(slot("transmute"), moved)).toEqual({
       x: 100 + 36,
       y: 50 + 188,
-      size: 54,
+      width: 54,
+      height: 54,
     });
   });
 });

@@ -10,29 +10,32 @@ import fixedTabs from "./stash-tabs-fixed.json";
  * soulcores (2026-12-14): the second row has eight slots. The eighth is
  * left out: poe.ninja has no item with its icon.
  * ancient (2026-12-14): the ancient augments page, not in Exile UI's data.
+ * fragments (2026-12-14): raven's reflection replaced the raven-touched
+ * shard, two triskelion slots are new, and the large slots have their size.
  * idols (2026-12-14): three new idols end the second row.
  */
 const tabsJson = { ...exileTabs, ...fixedTabs };
 
-/** Exile UI's `[stash-ninja] tabs 2.json`: x, y, name, poe.ninja id. */
-type TabRow = [number, number, string, string];
+/** Exile UI's `[stash-ninja] tabs 2.json`: x, y, name, poe.ninja id. A slot of
+ * another size than the tab's others has its width and height at the end. */
+type TabRow = [number, number, string, string, number?, number?];
 
 export interface Slot {
   id: string;
   name: string;
   x: number;
   y: number;
+  width: number;
+  height: number;
 }
 
 export interface StashTab {
   /** poe.ninja's lists that hold the tab's items. */
   types: string[];
-  /** Slot size, for a game window 1440 px high like the coordinates. */
-  box: number;
   slots: Slot[];
 }
 
-/** Exile UI's coordinates are for a game window this high. */
+/** Exile UI's coordinates and slot sizes are for a game window this high. */
 export const BASE_HEIGHT = 1440;
 /** Exile UI: how much lower the slots are when the tab is in a folder. */
 const FOLDER = 47;
@@ -45,10 +48,10 @@ export const layoutSlots = (
 ): Slot[] => {
   let x = 0;
   let y = 0;
-  return rows.map(([left, top, name, id]) => {
+  return rows.map(([left, top, name, id, width = box, height = box]) => {
     x = left || x + box + gap;
     y = top || y;
-    return { id, name, x, y };
+    return { id, name, x, y, width, height };
   });
 };
 
@@ -59,8 +62,7 @@ const stashTab = (
   gap: number,
 ): StashTab => ({
   types,
-  box,
-  slots: layoutSlots(tabsJson[key] as TabRow[], box, gap),
+  slots: layoutSlots(tabsJson[key] as unknown as TabRow[], box, gap),
 });
 
 /**
@@ -80,6 +82,12 @@ export const stashTabs: StashTab[] = [
     BASE_HEIGHT / 20,
     BASE_HEIGHT / 80,
   ),
+  stashTab(
+    "fragments",
+    ["Fragments", "Breach"],
+    BASE_HEIGHT / 20,
+    BASE_HEIGHT / 80,
+  ),
 ];
 
 /** Which tab is open and where, from `find_stash_tab`. */
@@ -92,14 +100,15 @@ export interface StashView {
   in_folder: boolean;
 }
 
-/** A slot's square in overlay pixels. */
-export const slotRect = (slot: Slot, box: number, view: StashView) => {
+/** A slot's rectangle in overlay pixels. */
+export const slotRect = (slot: Slot, view: StashView) => {
   // Multiply first: 49 / 1440 * 1440 is 48.99….
   const px = (v: number) => Math.floor((v * view.height) / BASE_HEIGHT);
   return {
     x: view.x + px(slot.x),
     y: view.y + px(slot.y + (view.in_folder ? FOLDER : 0)),
-    size: px(box),
+    width: px(slot.width),
+    height: px(slot.height),
   };
 };
 

@@ -231,5 +231,27 @@
     [364, 898, "carved majesty", "carved-majesty"],
     [454, 898, "carved mischief", "carved-mischief"],
     [544, 898, "carved tenacity", "carved-tenacity"]
+  ],
+  "fragments": [
+    [328, 313, "ancient crisis fragment", "ancient-crisis-fragment"],
+    [409, 313, "weathered crisis fragment", "weathered-crisis-fragment"],
+    [490, 313, "faded crisis fragment", "faded-crisis-fragment"],
+    [624, 357, "shattered triskelion", "shattered-triskelion", 142, 142],
+    [113, 430, "breach splinter", "breach-splinter"],
+    [203, 430, "breachstone", "breachstone"],
+    [409, 430, "origin spark", "origin-spark"],
+    [123, 519, "breachlord sac", "breachlord-sac", 142, 142],
+    [373, 519, "origin cradle", "origin-cradle", 142, 142],
+    [624, 519, "the triskelion reforged", "the-triskelion-reforged", 142, 142],
+    [77, 725, "an audience with the king", "an-audience-with-the-king"],
+    [166, 725, "head of the king", "head-of-the-king", 142, 72],
+    [327, 725, "call of the shadows", "call-of-the-shadows"],
+    [444, 725, "simulacrum splinter", "simulacrum-splinter"],
+    [534, 725, "simulacrum", "simulacrum"],
+    [624, 725, "raven's reflection", "ravens-reflection"],
+    [741, 725, "kulemak's invitation", "kulemaks-invitation"],
+    [328, 860, "deadly fate", "deadly-fate"],
+    [409, 860, "cowardly fate", "cowardly-fate"],
+    [490, 860, "victorious fate", "victorious-fate"]
   ]
 }
