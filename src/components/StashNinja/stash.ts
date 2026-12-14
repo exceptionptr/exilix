@@ -9,6 +9,7 @@ import fixedTabs from "./stash-tabs-fixed.json";
  * ancient runes.
  * soulcores (2026-12-14): the second row has eight slots. The eighth is
  * left out: poe.ninja has no item with its icon.
+ * ancient (2026-12-14): the ancient augments page, not in Exile UI's data.
  * idols (2026-12-14): three new idols end the second row.
  */
 const tabsJson = { ...exileTabs, ...fixedTabs };
@@ -27,8 +28,8 @@ export interface Slot {
 }
 
 export interface StashTab {
-  /** poe.ninja's name for the items in the tab. */
-  type: string;
+  /** poe.ninja's lists that hold the tab's items. */
+  types: string[];
   /** Slot size, for a game window 1440 px high like the coordinates. */
   box: number;
   slots: Slot[];
@@ -56,11 +57,11 @@ export const layoutSlots = (
 
 const stashTab = (
   key: keyof typeof tabsJson,
-  type: string,
+  types: string[],
   box: number,
   gap: number,
 ): StashTab => ({
-  type,
+  types,
   box,
   slots: layoutSlots(tabsJson[key] as TabRow[], box, gap),
 });
@@ -70,12 +71,18 @@ const stashTab = (
  * UI's (`Init_stash`): fractions of the window's height.
  */
 export const stashTabs: StashTab[] = [
-  stashTab("currency1", "Currency", BASE_HEIGHT / 20, BASE_HEIGHT / 160),
-  stashTab("essences", "Essences", BASE_HEIGHT / 24, BASE_HEIGHT / 120),
-  stashTab("runes1", "Runes", BASE_HEIGHT / 20, BASE_HEIGHT / 180),
-  stashTab("runes2", "Runes", BASE_HEIGHT / 20, BASE_HEIGHT / 80),
-  stashTab("soulcores", "SoulCores", BASE_HEIGHT / 20, BASE_HEIGHT / 80),
-  stashTab("idols", "Idols", BASE_HEIGHT / 20, BASE_HEIGHT / 80),
+  stashTab("currency1", ["Currency"], BASE_HEIGHT / 20, BASE_HEIGHT / 160),
+  stashTab("essences", ["Essences"], BASE_HEIGHT / 24, BASE_HEIGHT / 120),
+  stashTab("runes1", ["Runes"], BASE_HEIGHT / 20, BASE_HEIGHT / 180),
+  stashTab("runes2", ["Runes"], BASE_HEIGHT / 20, BASE_HEIGHT / 80),
+  stashTab("soulcores", ["SoulCores"], BASE_HEIGHT / 20, BASE_HEIGHT / 80),
+  stashTab("idols", ["Idols"], BASE_HEIGHT / 20, BASE_HEIGHT / 80),
+  stashTab(
+    "ancient",
+    ["Abyss", "SoulCores", "Runes", "Idols"],
+    BASE_HEIGHT / 20,
+    BASE_HEIGHT / 80,
+  ),
 ];
 
 /** Which tab is open and where, from `find_stash_tab`. */

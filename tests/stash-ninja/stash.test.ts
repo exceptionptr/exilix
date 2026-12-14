@@ -10,9 +10,9 @@ import { fixture } from "../helpers";
 
 const overview = JSON.parse(fixture("stash/ninja-currency.json"));
 const prices = parsePrices(overview);
-const currencyTab = stashTabs.find((t) => t.type === "Currency")!;
-const essenceTab = stashTabs.find((t) => t.type === "Essences")!;
-const runeTab = stashTabs.find((t) => t.type === "Runes")!;
+const currencyTab = stashTabs.find((t) => t.types[0] === "Currency")!;
+const essenceTab = stashTabs.find((t) => t.types[0] === "Essences")!;
+const runeTab = stashTabs.find((t) => t.types[0] === "Runes")!;
 const slot = (id: string) => currencyTab.slots.find((s) => s.id === id)!;
 
 describe("prices", () => {
@@ -40,7 +40,7 @@ describe("prices", () => {
 
   test("every Kalguuran rune has a price, but the one not listed", () => {
     const runes = parsePrices(JSON.parse(fixture("stash/ninja-runes.json")));
-    const slots = stashTabs.filter((t) => t.type === "Runes")[1]!.slots;
+    const slots = stashTabs.filter((t) => t.types[0] === "Runes")[1]!.slots;
     expect(slots.length).toBe(61);
     expect(slots.filter((s) => !runes[s.id]).map((s) => s.id)).toEqual([
       "warding-rune-of-desperation",
@@ -51,19 +51,33 @@ describe("prices", () => {
     const cores = parsePrices(
       JSON.parse(fixture("stash/ninja-soulcores.json")),
     );
-    const { slots } = stashTabs.find((t) => t.type === "SoulCores")!;
+    const { slots } = stashTabs.find((t) => t.types[0] === "SoulCores")!;
     expect(slots.length).toBe(47);
     expect(slots.filter((s) => !cores[s.id])).toEqual([]);
   });
 
   test("every idol has a price, but the two not listed", () => {
     const idols = parsePrices(JSON.parse(fixture("stash/ninja-idols.json")));
-    const { slots } = stashTabs.find((t) => t.type === "Idols")!;
+    const { slots } = stashTabs.find((t) => t.types[0] === "Idols")!;
     expect(slots.length).toBe(31);
     expect(slots.filter((s) => !idols[s.id]).map((s) => s.id)).toEqual([
       "fox-idol",
       "idol-of-eramir",
     ]);
+  });
+
+  test("every ancient augment has a price in one of the tab's lists", () => {
+    const tab = stashTabs.find((t) => t.types.length > 1)!;
+    const prices = Object.assign(
+      {},
+      ...tab.types.map((type) =>
+        parsePrices(
+          JSON.parse(fixture(`stash/ninja-${type.toLowerCase()}.json`)),
+        ),
+      ),
+    );
+    expect(tab.slots.length).toBe(17);
+    expect(tab.slots.filter((s) => !prices[s.id])).toEqual([]);
   });
 
   test("converts from the primary currency", () => {

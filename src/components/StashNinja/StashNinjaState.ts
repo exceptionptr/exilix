@@ -75,6 +75,10 @@ const fetchPrices = async (type: string): Promise<Prices> => {
   }
 };
 
+/** The prices of all of a tab's lists in one. */
+const tabPrices = async (types: string[]): Promise<Prices> =>
+  Object.assign({}, ...(await Promise.all(types.map(fetchPrices))));
+
 let messageTimer: ReturnType<typeof setTimeout> | undefined;
 const say = (text: string) => {
   clearTimeout(messageTimer);
@@ -111,7 +115,7 @@ export const toggleStash = async () => {
       say("stash-ninja: open the currency, essence or augment tab");
       return;
     }
-    const prices = await fetchPrices(tab.type);
+    const prices = await tabPrices(tab.types);
     if (mine === run) setStashPrices({ view, prices });
   } catch (e) {
     error(`stash-ninja: ${e}`);

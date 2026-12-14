@@ -194,6 +194,7 @@ mod tests {
     const SOULCORES: &[u8] =
         include_bytes!("../../tests/fixtures/stash/soulcores-folder-1440.pgm.gz");
     const IDOLS: &[u8] = include_bytes!("../../tests/fixtures/stash/idols-folder-1440.pgm.gz");
+    const ANCIENT: &[u8] = include_bytes!("../../tests/fixtures/stash/ancient-folder-1440.pgm.gz");
     const ESSENCES: &[u8] =
         include_bytes!("../../tests/fixtures/stash/essences-folder-1440.pgm.gz");
     const NO_STASH: &[u8] = include_bytes!("../../tests/fixtures/stash/no-stash-1440.pgm.gz");
@@ -233,6 +234,7 @@ mod tests {
             layout_of(&fixed["runes2"], 72.0, 18.0),
             layout_of(&fixed["soulcores"], 72.0, 18.0),
             layout_of(&fixed["idols"], 72.0, 18.0),
+            layout_of(&fixed["ancient"], 72.0, 18.0),
         ]
     }
 
@@ -254,7 +256,13 @@ mod tests {
 
     #[test]
     fn finds_each_augment_page() {
-        for (tab, image) in [(2, RUNES), (3, RUNES2), (4, SOULCORES), (5, IDOLS)] {
+        for (tab, image) in [
+            (2, RUNES),
+            (3, RUNES2),
+            (4, SOULCORES),
+            (5, IDOLS),
+            (6, ANCIENT),
+        ] {
             let (open, found) = find_tab(&load(image), 1440, &supported());
             assert_eq!(open, Some((tab, true)), "{found:?}");
             assert!(found[tab].scores.1 > 0.95, "{found:?}");
@@ -270,7 +278,7 @@ mod tests {
     #[test]
     fn does_not_take_an_open_tab_for_another() {
         let others = [layout("ritual", 72.0, 9.0), layout("abyss", 72.0, 16.0)];
-        for image in [CURRENCY, ESSENCES, RUNES, RUNES2, SOULCORES, IDOLS] {
+        for image in [CURRENCY, ESSENCES, RUNES, RUNES2, SOULCORES, IDOLS, ANCIENT] {
             let (open, found) = find_tab(&load(image), 1440, &others);
             assert_eq!(open, None, "{found:?}");
         }

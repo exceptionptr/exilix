@@ -212,5 +212,24 @@
     [319, 867, "idol of the sycophant", "idol-of-the-sycophant"],
     [409, 867, "idol of the martyr", "idol-of-the-martyr"],
     [499, 867, "idol of the pharisee", "idol-of-the-pharisee"]
+  ],
+  "ancient": [
+    [274, 286, "amanamus gaze", "amanamus-gaze"],
+    [364, 286, "tecrods gaze", "tecrods-gaze"],
+    [454, 286, "kurgals gaze", "kurgals-gaze"],
+    [544, 286, "ulamans gaze", "ulamans-gaze"],
+    [274, 439, "guatelitzis thesis", "guatelitzis-thesis"],
+    [364, 439, "citaqualotls thesis", "citaqualotls-thesis"],
+    [454, 439, "jiquanis thesis", "jiquanis-thesis"],
+    [544, 439, "quipolatls thesis", "quipolatls-thesis"],
+    [409, 592, "raven-touched shard", "raven-touched-shard"],
+    [274, 745, "emergent vigour", "emergent-vigour"],
+    [364, 745, "emergent possibility", "emergent-possibility"],
+    [454, 745, "emergent protection", "emergent-protection"],
+    [544, 745, "emergent instinct", "emergent-instinct"],
+    [274, 898, "carved cunning", "carved-cunning"],
+    [364, 898, "carved majesty", "carved-majesty"],
+    [454, 898, "carved mischief", "carved-mischief"],
+    [544, 898, "carved tenacity", "carved-tenacity"]
   ]
 }
