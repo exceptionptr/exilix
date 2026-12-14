@@ -117,8 +117,8 @@ Import from `src/` with the `@/` alias.
   (E4), with one exception: while the user has switched stash-ninja on, it
   looks at the stash area repeatedly, in towns and hideouts only (ADR 0005).
 - Ask before adding dependencies, widening capabilities, or changing the
-  signing or release workflow. The updater was removed on purpose: do not
-  add it back without asking.
+  signing or release workflow. The updater follows ADR 0006: it
+  installs only after a click.
 - Do not break saved user data (store keys, guide and layout import formats)
   without a migration.
 - Version: edit `package.json` only. `scripts/sync-version.js` updates

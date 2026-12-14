@@ -222,7 +222,7 @@ mod tests {
     fn finds_the_wine_user_from_a_lutris_client_txt() {
         let t = Tmp::new("wine");
         t.dir("prefix/drive_c/users/Public");
-        let docs = t.dir(&format!("prefix/drive_c/users/stan/{DOCS}"));
+        let docs = t.dir(&format!("prefix/drive_c/users/player/{DOCS}"));
         let client = t
             .0
             .join("prefix/drive_c/Program Files (x86)/Grinding Gear Games/Path of Exile 2/logs/Client.txt");

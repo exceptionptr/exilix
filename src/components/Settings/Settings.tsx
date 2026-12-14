@@ -6,6 +6,14 @@ import {
   showPlannerDir,
 } from "@/lib/BuildPlanner";
 import {
+  checkUpdates,
+  installUpdate,
+  lookForUpdate,
+  openReleasePage,
+  setCheckUpdates,
+  updateState,
+} from "@/lib/Updates";
+import {
   createMemo,
   createSignal,
   For,
@@ -295,6 +303,8 @@ function GeneralPage() {
         </span>
       </Section>
 
+      <UpdateSection />
+
       <Section title="application">
         <Toggle
           label="developer options"
@@ -312,6 +322,64 @@ function GeneralPage() {
         </div>
       </Section>
     </>
+  );
+}
+
+function UpdateSection() {
+  const manual = () => {
+    const s = updateState();
+    return s.step === "available" && s.manual;
+  };
+  const message = () => {
+    const s = updateState();
+    switch (s.step) {
+      case "checking":
+        return "looking for a new version";
+      case "latest":
+        return "this is the newest version";
+      case "source":
+        return "this copy was built from source and does not update itself";
+      case "available":
+        return s.manual
+          ? `version ${s.version} is out. install it with pacman`
+          : `version ${s.version} is out. installing restarts waystone`;
+      case "installing":
+        return `installing version ${s.version}`;
+      case "failed":
+        return `update failed: ${s.reason}`;
+      default:
+        return "";
+    }
+  };
+  return (
+    <Section title="updates">
+      <Toggle
+        label="look for updates at start"
+        description="asks github for the newest release. nothing is installed without a click"
+        checked={checkUpdates()}
+        onChange={setCheckUpdates}
+      />
+      <div class="flex items-center gap-3">
+        <Show
+          when={updateState().step === "available"}
+          fallback={
+            <button class="ex-button" onClick={() => void lookForUpdate()}>
+              look now
+            </button>
+          }
+        >
+          <button
+            class="ex-button"
+            onClick={() =>
+              void (manual() ? openReleasePage() : installUpdate())
+            }
+          >
+            {manual() ? "open the download page" : "install and restart"}
+          </button>
+        </Show>
+        <span class="ex-hint">{message()}</span>
+      </div>
+    </Section>
   );
 }
 

@@ -33,9 +33,15 @@
   },
   "bundle": {
     "active": true,
+    "category": "Game",
+    "license": "Apache-2.0",
+    "licenseFile": "../LICENSE",
+    "homepage": "https://exceptionptr.github.io/waystone/",
+    "shortDescription": "Exile UI for Path of Exile 2 on Linux",
     "linux": {
       "deb": { "recommends": ["libgtk-layer-shell0"] },
-      "rpm": { "recommends": ["gtk-layer-shell"] }
+      "rpm": { "recommends": ["gtk-layer-shell"] },
+      "pacman": { "depends": ["gtk-layer-shell"] }
     },
     "targets": "all",
     "icon": [
@@ -45,5 +51,13 @@
       "icons/icon.icns",
       "icons/icon.ico"
     ]
+  },
+  "plugins": {
+    "updater": {
+      "pubkey": "dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXk6IDk4RDNEMEJDNjA5RjA1NzcKUldSM0JaOWd2TkRUbUw5cUEvbHpJTHJrYjFySEt3MXVhZ0VWUG5BUGFmVDkvUGlmZmV5VXBvaTYK",
+      "endpoints": [
+        "https://github.com/exceptionptr/waystone/releases/latest/download/latest.json"
+      ]
+    }
   }
 }

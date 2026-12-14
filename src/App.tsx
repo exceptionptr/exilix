@@ -1,4 +1,4 @@
-import { createEffect, createSignal, onSettled, Show } from "solid-js";
+import { createEffect, createSignal, flush, onSettled, Show } from "solid-js";
 import {
   applyExileTheme,
   expbarOffset,
@@ -36,6 +36,7 @@ import { invoke } from "@tauri-apps/api/core";
 import { Settings } from "./components/Settings/Settings";
 import { showSettings } from "./components/Settings/SettingsState";
 import { error, info } from "@tauri-apps/plugin-log";
+import { lookForUpdateAtStart, updateNote } from "./lib/Updates";
 import { HydratePersistedSignals } from "./lib/CreatePersistedSignal";
 import {
   initZoneChecker,
@@ -72,7 +73,11 @@ function App() {
     initFileWatch();
     initShowOverlay();
 
-    HydratePersistedSignals();
+    void HydratePersistedSignals().then(() => {
+      // The loaded switch is readable only after Solid applied the write.
+      flush();
+      return lookForUpdateAtStart();
+    });
     loadProfiles();
     initZoneChecker();
 
@@ -145,6 +150,12 @@ function App() {
 
       <Show when={!passthrough() && startComplete()}>
         <Toolbar />
+      </Show>
+
+      <Show when={updateNote()}>
+        <div class="ex-panel ex-window pointer-events-none fixed top-[4vh] left-1/2 z-30 -translate-x-1/2 px-3 py-1">
+          {updateNote()}
+        </div>
       </Show>
 
       <div
