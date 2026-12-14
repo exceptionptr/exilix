@@ -9,6 +9,7 @@ import fixedTabs from "./stash-tabs-fixed.json";
  * ancient runes.
  * soulcores (2026-12-14): the second row has eight slots. The eighth is
  * left out: poe.ninja has no item with its icon.
+ * idols (2026-12-14): three new idols end the second row.
  */
 const tabsJson = { ...exileTabs, ...fixedTabs };
 
@@ -74,6 +75,7 @@ export const stashTabs: StashTab[] = [
   stashTab("runes1", "Runes", BASE_HEIGHT / 20, BASE_HEIGHT / 180),
   stashTab("runes2", "Runes", BASE_HEIGHT / 20, BASE_HEIGHT / 80),
   stashTab("soulcores", "SoulCores", BASE_HEIGHT / 20, BASE_HEIGHT / 80),
+  stashTab("idols", "Idols", BASE_HEIGHT / 20, BASE_HEIGHT / 80),
 ];
 
 /** Which tab is open and where, from `find_stash_tab`. */

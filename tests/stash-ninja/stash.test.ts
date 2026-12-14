@@ -56,6 +56,16 @@ describe("prices", () => {
     expect(slots.filter((s) => !cores[s.id])).toEqual([]);
   });
 
+  test("every idol has a price, but the two not listed", () => {
+    const idols = parsePrices(JSON.parse(fixture("stash/ninja-idols.json")));
+    const { slots } = stashTabs.find((t) => t.type === "Idols")!;
+    expect(slots.length).toBe(31);
+    expect(slots.filter((s) => !idols[s.id]).map((s) => s.id)).toEqual([
+      "fox-idol",
+      "idol-of-eramir",
+    ]);
+  });
+
   test("converts from the primary currency", () => {
     const { rates } = overview.core;
     expect(overview.core.primary).toBe("divine");
