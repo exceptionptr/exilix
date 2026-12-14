@@ -12,6 +12,7 @@ const overview = JSON.parse(fixture("stash/ninja-currency.json"));
 const prices = parsePrices(overview);
 const currencyTab = stashTabs.find((t) => t.type === "Currency")!;
 const essenceTab = stashTabs.find((t) => t.type === "Essences")!;
+const runeTab = stashTabs.find((t) => t.type === "Runes")!;
 const slot = (id: string) => currencyTab.slots.find((s) => s.id === id)!;
 
 describe("prices", () => {
@@ -26,6 +27,15 @@ describe("prices", () => {
     );
     expect(essenceTab.slots.length).toBe(82);
     expect(essenceTab.slots.filter((s) => !essences[s.id])).toEqual([]);
+  });
+
+  test("every rune has a price, but the two poe.ninja does not list", () => {
+    const runes = parsePrices(JSON.parse(fixture("stash/ninja-runes.json")));
+    expect(runeTab.slots.length).toBe(67);
+    expect(runeTab.slots.filter((s) => !runes[s.id]).map((s) => s.id)).toEqual([
+      "lesser-charging-rune",
+      "charging-rune",
+    ]);
   });
 
   test("converts from the primary currency", () => {
@@ -76,6 +86,18 @@ describe("slots", () => {
       size: 72,
     });
     expect(slotRect(slot("perfect-chaos-orb"), 72, view).x).toBe(211);
+  });
+
+  // Compared with poe.ninja's icons, tests/fixtures/stash/runes1-….pgm.gz.
+  test("the rune page without the vision runes", () => {
+    const at = (x: number, y: number) =>
+      runeTab.slots.find((s) => s.x === x && s.y === y)?.id;
+    expect(runeTab.slots.some((s) => s.id.includes("vision"))).toBe(false);
+    expect(at(607, 448)).toBe("lesser-stone-rune");
+    expect(at(49, 448)).toBe("lesser-rebirth-rune");
+    expect(at(49, 538)).toBe("lesser-robust-rune");
+    expect(at(188, 628)).toBe("lesser-ward-rune");
+    expect(at(629, 628)).toBe("greater-charging-rune");
   });
 
   test("move with the window, its height and a folder", () => {

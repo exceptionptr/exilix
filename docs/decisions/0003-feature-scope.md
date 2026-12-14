@@ -76,7 +76,10 @@ Copied files keep that notice in `src/assets/exile-ui/LICENSE.md`;
   entry sends Ctrl+F, Delete, Ctrl+V, Enter (`fill_search`), the one
   in-game action E3 allows for it. Off by default.
 
-- Stash-ninja (first version): the currency and essence tabs. The hotkey (default
+- Stash-ninja (first version): the currency and essence tabs and the first rune page.
+  Where the game has changed a tab since Exile UI's data, the corrected
+  layout is in `StashNinja/stash-tabs-fixed.json`; each tab is compared with
+  the game's and poe.ninja's icons before it is added. The hotkey (default
   Ctrl+Shift+D, off by default) checks the screen once and shows the
   prices (ADR 0005). The key again or a new zone hides them; Waystone
   cannot see the stash close, because it looks only on a keypress. One

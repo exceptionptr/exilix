@@ -188,6 +188,8 @@ mod tests {
     use std::io::Read;
 
     const CURRENCY: &[u8] = include_bytes!("../../tests/fixtures/stash/currency-1440.pgm.gz");
+    const RUNES: &[u8] = include_bytes!("../../tests/fixtures/stash/runes1-folder-1440.pgm.gz");
+    const FIXED: &str = include_str!("../../src/components/StashNinja/stash-tabs-fixed.json");
     const ESSENCES: &[u8] =
         include_bytes!("../../tests/fixtures/stash/essences-folder-1440.pgm.gz");
     const NO_STASH: &[u8] = include_bytes!("../../tests/fixtures/stash/no-stash-1440.pgm.gz");
@@ -219,9 +221,11 @@ mod tests {
 
     /// The tabs the frontend sends, in its order (stash.ts).
     fn supported() -> Vec<TabLayout> {
+        let fixed: serde_json::Value = serde_json::from_str(FIXED).unwrap();
         vec![
             layout("currency1", 72.0, 9.0),
             layout("essences", 60.0, 12.0),
+            layout_of(&fixed["runes1"], 72.0, 8.0),
         ]
     }
 
@@ -242,6 +246,13 @@ mod tests {
     }
 
     #[test]
+    fn finds_the_first_rune_page() {
+        let (open, found) = find_tab(&load(RUNES), 1440, &supported());
+        assert_eq!(open, Some((2, true)), "{found:?}");
+        assert!(found[2].scores.1 > 0.95, "{found:?}");
+    }
+
+    #[test]
     fn finds_nothing_without_the_stash() {
         let (open, found) = find_tab(&load(NO_STASH), 1440, &supported());
         assert_eq!(open, None, "{found:?}");
@@ -250,7 +261,7 @@ mod tests {
     #[test]
     fn does_not_take_an_open_tab_for_another() {
         let others = [layout("ritual", 72.0, 9.0), layout("abyss", 72.0, 16.0)];
-        for image in [CURRENCY, ESSENCES] {
+        for image in [CURRENCY, ESSENCES, RUNES] {
             let (open, found) = find_tab(&load(image), 1440, &others);
             assert_eq!(open, None, "{found:?}");
         }

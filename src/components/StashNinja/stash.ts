@@ -1,4 +1,12 @@
-import tabsJson from "@/assets/exile-ui/stash-tabs-2.json";
+import exileTabs from "@/assets/exile-ui/stash-tabs-2.json";
+import fixedTabs from "./stash-tabs-fixed.json";
+
+/**
+ * Exile UI's layouts, and in their place the ones the game has changed
+ * since. runes1 (2026-12-14): the vision runes are gone, the rest of their
+ * row moved up with the stone runes last, and the fifth row has six slots.
+ */
+const tabsJson = { ...exileTabs, ...fixedTabs };
 
 /** Exile UI's `[stash-ninja] tabs 2.json`: x, y, name, poe.ninja id. */
 type TabRow = [number, number, string, string];
@@ -59,6 +67,7 @@ const stashTab = (
 export const stashTabs: StashTab[] = [
   stashTab("currency1", "Currency", BASE_HEIGHT / 20, BASE_HEIGHT / 160),
   stashTab("essences", "Essences", BASE_HEIGHT / 24, BASE_HEIGHT / 120),
+  stashTab("runes1", "Runes", BASE_HEIGHT / 20, BASE_HEIGHT / 180),
 ];
 
 /** Which tab is open and where, from `find_stash_tab`. */
