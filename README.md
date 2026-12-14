@@ -25,7 +25,7 @@ runs on other Linux desktops.
 | **Item-info**      | Exile UI's item panel under the game's tooltip: base stats, mod tiers and icons, unique roll quality.                                                                                                                                                 | `Ctrl+D`       |
 | **Map-info**       | On a waystone, the same key shows its mods grouped and coloured by the rank you give them, its stats and a mod bar.                                                                                                                                   | `Ctrl+D`       |
 | **Search-strings** | A menu of your own searches. A click fills the game's search box (stash, vendor). Off by default.                                                                                                                                                     | `Ctrl+Shift+S` |
-| **Stash-ninja**    | poe.ninja prices on the slots of the currency, essence and rune stash tabs, in exalted, chaos or divine. The key again hides them. Off by default.                                                                                                    | `Ctrl+Shift+D` |
+| **Stash-ninja**    | poe.ninja prices on the slots of the currency, essence and augment (runes, soul cores) stash tabs, in exalted, chaos or divine. The key again hides them. Off by default.                                                                             | `Ctrl+Shift+D` |
 
 **Builds:** Path of Building 2 exports `.build` files for the game's own
 build planner, which shows the tree path, gems and items in game. Under

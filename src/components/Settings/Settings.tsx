@@ -625,12 +625,12 @@ function StashNinjaPage() {
       <Section title="stash-ninja">
         <Toggle
           label="enable"
-          description="poe.ninja prices on the currency, essence and rune stash tabs"
+          description="poe.ninja prices on the currency, essence and augment stash tabs"
           checked={showStashNinja()}
           onChange={setShowStashNinja}
         />
         <span class="ex-hint">
-          open the currency, essence or rune tab and press the hotkey. each
+          open the currency, essence or augment tab and press the hotkey. each
           press looks at the game's window once, to see which tab is open; it
           sends nothing to the game and keeps no picture. prices are at most an
           hour old.

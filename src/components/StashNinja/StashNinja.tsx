@@ -11,7 +11,7 @@ import {
 } from "./StashNinjaState";
 
 /**
- * Exile UI's stash-ninja for the currency, essence and rune tabs: the hotkey looks
+ * Exile UI's stash-ninja for the currency, essence and augment tabs: the hotkey looks
  * which one is open and puts poe.ninja's price at the bottom of each slot. The
  * key again, or a new zone, hides the prices.
  */

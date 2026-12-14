@@ -7,6 +7,8 @@ import fixedTabs from "./stash-tabs-fixed.json";
  * row moved up with the stone runes last, and the fifth row has six slots.
  * runes2 (2026-12-14): the upper rows were rearranged, with three new
  * ancient runes.
+ * soulcores (2026-12-14): the second row has eight slots. The eighth is
+ * left out: poe.ninja has no item with its icon.
  */
 const tabsJson = { ...exileTabs, ...fixedTabs };
 
@@ -71,6 +73,7 @@ export const stashTabs: StashTab[] = [
   stashTab("essences", "Essences", BASE_HEIGHT / 24, BASE_HEIGHT / 120),
   stashTab("runes1", "Runes", BASE_HEIGHT / 20, BASE_HEIGHT / 180),
   stashTab("runes2", "Runes", BASE_HEIGHT / 20, BASE_HEIGHT / 80),
+  stashTab("soulcores", "SoulCores", BASE_HEIGHT / 20, BASE_HEIGHT / 80),
 ];
 
 /** Which tab is open and where, from `find_stash_tab`. */

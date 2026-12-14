@@ -47,6 +47,15 @@ describe("prices", () => {
     ]);
   });
 
+  test("every soul core has a price", () => {
+    const cores = parsePrices(
+      JSON.parse(fixture("stash/ninja-soulcores.json")),
+    );
+    const { slots } = stashTabs.find((t) => t.type === "SoulCores")!;
+    expect(slots.length).toBe(47);
+    expect(slots.filter((s) => !cores[s.id])).toEqual([]);
+  });
+
   test("converts from the primary currency", () => {
     const { rates } = overview.core;
     expect(overview.core.primary).toBe("divine");

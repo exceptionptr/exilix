@@ -108,7 +108,7 @@ export const toggleStash = async () => {
     if (mine !== run) return;
     const tab = view && stashTabs[view.tab];
     if (!tab) {
-      say("stash-ninja: open the currency, essence or rune tab");
+      say("stash-ninja: open the currency, essence or augment tab");
       return;
     }
     const prices = await fetchPrices(tab.type);
