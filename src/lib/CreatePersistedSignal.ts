@@ -15,6 +15,7 @@ import {
   hydratePriceUnit,
 } from "./PoeNinja";
 import { hydrateCheckUpdates } from "./Updates";
+import { hydrateAutoData } from "./ExileData";
 import { hydrateOnlyOverGame } from "./GameInFront";
 import { hydrateHidePanels, hydrateSavedPanels } from "./KdePanels";
 import { hydrateItemInfo } from "@/components/ItemInfo/ItemInfoState";
@@ -77,6 +78,7 @@ export const HydratePersistedSignals = async () => {
     hydrateAutoWidgetWidth(),
     hydrateZone(),
     hydrateCheckUpdates(),
+    hydrateAutoData(),
     hydrateOnlyOverGame(),
     hydrateHidePanels(),
     hydrateSavedPanels(),

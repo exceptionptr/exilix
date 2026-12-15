@@ -2,6 +2,7 @@ mod build_planner;
 #[cfg(target_os = "linux")]
 mod capture;
 mod client_log;
+mod data;
 mod focus;
 mod game;
 mod game_window;
@@ -593,9 +594,23 @@ fn migrate_old_store(app: &AppHandle) {
     }
 }
 
+/// Looks for newer Exile UI data and saves it for the next start (data.rs).
+/// Returns the version saved, or nothing when there is nothing newer.
+#[tauri::command]
+async fn update_exile_data(app: AppHandle) -> Result<Option<u64>, String> {
+    let identifier = app.config().identifier.clone();
+    data::update(&identifier).await.map_err(|e| e.to_string())
+}
+
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
+    let context = tauri::generate_context!();
+    // Downloaded Exile UI data reaches the page before its code runs.
+    let exile_data = tauri::plugin::Builder::<tauri::Wry>::new("exile-data")
+        .js_init_script(data::init_script(&context.config().identifier))
+        .build();
     tauri::Builder::default()
+        .plugin(exile_data)
         .manage(TailControl::default())
         .setup(|app| {
             migrate_old_store(app.handle());
@@ -659,8 +674,9 @@ pub fn run() {
             should_offer_kwin_rule,
             install_kwin_rule,
             kde_panels,
-            set_kde_panels
+            set_kde_panels,
+            update_exile_data
         ])
-        .run(tauri::generate_context!())
+        .run(context)
         .expect("error while running tauri application");
 }

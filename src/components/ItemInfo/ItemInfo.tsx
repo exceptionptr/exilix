@@ -22,6 +22,7 @@ import {
 } from "./colors";
 import basesJson from "@/assets/exile-ui/item-bases-2.json";
 import dropsJson from "@/assets/exile-ui/item-drop-tiers-2.json";
+import { exileJson } from "@/lib/ExileData";
 import {
   averageRoll,
   baseCells,
@@ -78,8 +79,12 @@ const ICONS = import.meta.glob<string>("@/assets/exile-ui/item-info/*.png", {
 const icon = (name: string) =>
   ICONS[`/src/assets/exile-ui/item-info/${name}.png`] ?? "";
 
-const bases = basesJson as unknown as Bases;
-const drops = dropsJson as Record<string, string>;
+const bases = exileJson("item-bases-2.json", basesJson, (d) => d as Bases);
+const drops = exileJson(
+  "item-drop-tiers-2.json",
+  dropsJson,
+  (d) => d as Record<string, string>,
+);
 
 /** Exile UI's square icon cell. */
 function IconCell(props: { name?: string }) {

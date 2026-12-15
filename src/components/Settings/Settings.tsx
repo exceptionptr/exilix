@@ -14,6 +14,14 @@ import {
   updateState,
 } from "@/lib/Updates";
 import {
+  autoData,
+  dataInUse,
+  dataSaved,
+  lookForData,
+  lookingForData,
+  setAutoData,
+} from "@/lib/ExileData";
+import {
   createMemo,
   createSignal,
   For,
@@ -398,6 +406,37 @@ function UpdateSection() {
           </button>
         </Show>
         <span class="ex-hint">{message()}</span>
+      </div>
+      <Toggle
+        label="keep exile ui's data current"
+        description="the campaign guide, item and map mods and stash layouts come from exile ui. a check every night brings its changes here without a new exilix version. new data is signed, tested and used from the next start"
+        checked={autoData()}
+        onChange={setAutoData}
+      />
+      <div class="flex items-center gap-3">
+        <Show
+          when={dataSaved()}
+          fallback={
+            <button
+              class="ex-button"
+              disabled={lookingForData()}
+              onClick={() => void lookForData()}
+            >
+              look now
+            </button>
+          }
+        >
+          <button class="ex-button" onClick={() => void relaunch()}>
+            restart now
+          </button>
+        </Show>
+        <span class="ex-hint">
+          {dataSaved()
+            ? `data of ${dataSaved()} saved, used after a restart`
+            : lookingForData()
+              ? "looking for newer data"
+              : `data in use: ${dataInUse()}`}
+        </span>
       </div>
     </Section>
   );
