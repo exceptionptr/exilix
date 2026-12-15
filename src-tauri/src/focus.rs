@@ -7,7 +7,7 @@
 //! front". Without X11 the answer stays `true`, so the overlay never hides
 //! because of this.
 
-use crate::game::POE2_APP_ID;
+use crate::game_window;
 use std::sync::atomic::{AtomicBool, Ordering};
 use tauri::{AppHandle, Emitter};
 use tauri_plugin_log::log::{info, warn};
@@ -50,10 +50,9 @@ fn run(app: &AppHandle) -> Result<(), Error> {
     conn.flush()?;
     info!("game in front: watching the active window");
 
-    let class = format!("steam_app_{POE2_APP_ID}");
     let mut last = None;
     loop {
-        let now = game_active(&conn, root, active, class.as_bytes());
+        let now = game_active(&conn, root, active);
         if last != Some(now) {
             last = Some(now);
             IN_FRONT.store(now, Ordering::Relaxed);
@@ -64,42 +63,19 @@ fn run(app: &AppHandle) -> Result<(), Error> {
     }
 }
 
-/// True when the active window has the game's class. A window that closes
-/// while we look counts as not the game.
-fn game_active(conn: &impl Connection, root: Window, active: Atom, class: &[u8]) -> bool {
+/// True when the active window is the game, or when no game window is found
+/// at all (then this cannot tell, and the overlay must not hide).
+fn game_active(conn: &impl Connection, root: Window, active: Atom) -> bool {
     let window = conn
         .get_property(false, root, active, AtomEnum::WINDOW, 0, 1)
         .ok()
         .and_then(|c| c.reply().ok())
         .and_then(|p| p.value32().and_then(|mut v| v.next()))
         .unwrap_or(0);
-    if window == 0 {
-        return false;
+    if window != 0 && game_window::is_game(conn, window) {
+        return true;
     }
-    conn.get_property(false, window, AtomEnum::WM_CLASS, AtomEnum::STRING, 0, 256)
-        .ok()
-        .and_then(|c| c.reply().ok())
-        .is_some_and(|p| p.value.split(|b| *b == 0).any(|s| s == class))
-}
-
-/// The game's window: the client window with the game's class.
-fn find_game(conn: &impl Connection, root: Window, class: &[u8]) -> Result<Window, Error> {
-    let list = conn.intern_atom(false, b"_NET_CLIENT_LIST")?.reply()?.atom;
-    let windows: Vec<Window> = conn
-        .get_property(false, root, list, AtomEnum::WINDOW, 0, 4096)?
-        .reply()?
-        .value32()
-        .map(Iterator::collect)
-        .unwrap_or_default();
-    windows
-        .into_iter()
-        .find(|w| {
-            conn.get_property(false, *w, AtomEnum::WM_CLASS, AtomEnum::STRING, 0, 256)
-                .ok()
-                .and_then(|c| c.reply().ok())
-                .is_some_and(|p| p.value.split(|b| *b == 0).any(|s| s == class))
-        })
-        .ok_or_else(|| "the game's window was not found".into())
+    game_window::find(conn, root).is_none()
 }
 
 /// Brings the game back to the front after Exilix had the keyboard, the way
@@ -109,8 +85,7 @@ fn find_game(conn: &impl Connection, root: Window, class: &[u8]) -> Result<Windo
 pub fn activate_game() -> Result<(), Error> {
     let (conn, screen) = x11rb::connect(None)?;
     let root = conn.setup().roots[screen].root;
-    let class = format!("steam_app_{POE2_APP_ID}");
-    let game = find_game(&conn, root, class.as_bytes())?;
+    let game = game_window::find(&conn, root).ok_or("the game's window was not found")?;
     let active = conn
         .intern_atom(false, b"_NET_ACTIVE_WINDOW")?
         .reply()?

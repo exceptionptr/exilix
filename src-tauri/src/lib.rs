@@ -5,6 +5,7 @@ mod client_log;
 mod escape;
 mod focus;
 mod game;
+mod game_window;
 #[cfg(target_os = "linux")]
 mod layer_shell;
 mod stash;

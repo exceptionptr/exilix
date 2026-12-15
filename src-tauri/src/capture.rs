@@ -2,12 +2,11 @@
 //! is an X11 window on Xwayland, so this needs no permission prompt. Called
 //! only for a feature the user switched on; pictures stay in memory.
 
-use crate::game::POE2_APP_ID;
 use crate::stash::Gray;
 use std::thread::sleep;
 use std::time::Duration;
 use x11rb::connection::Connection;
-use x11rb::protocol::xproto::{AtomEnum, ConnectionExt, ImageFormat, Window};
+use x11rb::protocol::xproto::{ConnectionExt, ImageFormat, Window};
 use x11rb::rust_connection::RustConnection;
 
 /// The first read after a pause can return a picture that is minutes old;
@@ -34,33 +33,7 @@ impl GameWindow {
     pub fn find() -> Result<Self, String> {
         let (conn, screen) = x11rb::connect(None).map_err(text)?;
         let root = conn.setup().roots[screen].root;
-        let list = conn
-            .intern_atom(false, b"_NET_CLIENT_LIST")
-            .map_err(text)?
-            .reply()
-            .map_err(text)?
-            .atom;
-        let windows: Vec<Window> = conn
-            .get_property(false, root, list, AtomEnum::WINDOW, 0, 4096)
-            .map_err(text)?
-            .reply()
-            .map_err(text)?
-            .value32()
-            .map(Iterator::collect)
-            .unwrap_or_default();
-
-        let class = format!("steam_app_{POE2_APP_ID}");
-        // A window that closes while we look is skipped, not an error.
-        let is_game = |w: &Window| {
-            conn.get_property(false, *w, AtomEnum::WM_CLASS, AtomEnum::STRING, 0, 256)
-                .ok()
-                .and_then(|c| c.reply().ok())
-                .is_some_and(|p| p.value.split(|b| *b == 0).any(|s| s == class.as_bytes()))
-        };
-        let id = windows
-            .into_iter()
-            .find(is_game)
-            .ok_or("the game's window was not found")?;
+        let id = crate::game_window::find(&conn, root).ok_or("the game's window was not found")?;
 
         let size = conn.get_geometry(id).map_err(text)?.reply().map_err(text)?;
         let at = conn
