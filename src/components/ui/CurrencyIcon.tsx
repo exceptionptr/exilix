@@ -9,7 +9,7 @@ const ICONS: Record<Currency, string> = { exalted, chaos, divine };
 export function CurrencyIcon(props: { currency: Currency }) {
   return (
     <img
-      class="inline-block h-[1.15em]"
+      class="inline-block h-[1.5em]"
       src={ICONS[props.currency]}
       alt={props.currency}
     />
