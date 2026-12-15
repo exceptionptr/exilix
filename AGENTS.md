@@ -59,7 +59,11 @@ that tests import must not import `.tsx` files: keep state and logic in
 - `src/components/<Feature>/`: UI and feature state
 - `src/lib/`: shared helpers (store, shortcuts, passthrough, profiles)
 - `src/assets/`: `exile-ui/` (Exile UI data and images, kept byte-identical)
-  and fonts
+  and fonts. `bun scripts/exile-data.ts <Exile-UI checkout>` refreshes the
+  data files; installed copies get newer data by themselves (ADR 0008).
+  Features read Exile UI data through `src/lib/ExileData.ts`, so a
+  downloaded file can replace the built-in one. A change the code must
+  follow raises `FORMAT` in `src-tauri/src/data.rs`.
 - `src-tauri/src/lib.rs`: all Rust commands and plugin setup
 - `src-tauri/capabilities/`: permissions
 

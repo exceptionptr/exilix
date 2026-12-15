@@ -597,6 +597,16 @@ fn migrate_old_store(app: &AppHandle) {
     }
 }
 
+/// Opens the folder with Exilix's log in the file manager, for bug reports.
+#[tauri::command]
+fn open_log_folder(app: AppHandle) -> Result<(), String> {
+    use tauri_plugin_opener::OpenerExt;
+    let dir = app.path().app_log_dir().map_err(|e| e.to_string())?;
+    app.opener()
+        .open_path(dir.to_string_lossy(), None::<&str>)
+        .map_err(|e| e.to_string())
+}
+
 /// Looks for newer Exile UI data and saves it for the next start (data.rs).
 /// Returns the version saved, or nothing when there is nothing newer.
 #[tauri::command]
@@ -678,7 +688,8 @@ pub fn run() {
             install_kwin_rule,
             kde_panels,
             set_kde_panels,
-            update_exile_data
+            update_exile_data,
+            open_log_folder
         ])
         .run(context)
         .expect("error while running tauri application");

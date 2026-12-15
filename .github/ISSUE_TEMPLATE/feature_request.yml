@@ -1,0 +1,15 @@
+name: Feature request
+description: A feature from Exile UI that is missing, or an idea for Exilix
+labels: [enhancement]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What would you like
+      description: If Exile UI has it, say which feature and how it works there.
+    validations:
+      required: true
+  - type: textarea
+    id: why
+    attributes:
+      label: When would you use it

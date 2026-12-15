@@ -32,9 +32,11 @@ recommendations.
 
 ### Act-decoder (`Ctrl+Tab`)
 
-The possible layouts of the zone you are in, at the left edge. `Ctrl+3`-`9`
-and `Ctrl+0` pick the layout marked with that key, `Ctrl+-` resets the zone.
-In edit mode you can also rule out, flip and rotate layouts.
+The possible layouts of the zone you are in, at the left edge. It opens by
+itself in zones that have layouts. `Ctrl+3`-`9` and `Ctrl+0` pick the layout
+marked with that key, `Ctrl+-` resets the zone. In edit mode you can also
+rule out, flip and rotate layouts, and drag the panel or resize it with the
+mouse wheel; edit mode shows a preview, so this works in town too.
 
 <img src="site/images/act-decoder.jpg" width="560" alt="Four possible layouts of a zone">
 
@@ -52,8 +54,9 @@ magic and normal items have no price.
 
 poe.ninja prices on the slots of the currency, essence, augment (runes, soul
 cores, idols, ancient) and fragment stash tabs. The key switches it on and
-off; the prices follow the open tab. Each item is priced in the currency it
-is mostly traded in, or all in exalted, chaos or divine.
+off, and it stays that way after a restart; the prices follow the open tab
+and hide under an item's tooltip. Each item is priced in the currency it is
+mostly traded in, or all in exalted, chaos or divine.
 
 <img src="site/images/zoom-stash.jpg" width="440" alt="Close-up of the price tags on six currency slots">
 
@@ -81,11 +84,30 @@ Linux its folder is deep inside the game's Proton prefix; Settings > general,
 "build planner", finds it from your `Client.txt` and copies `.build` files,
 or `.zip` files of them, into it.
 
-### Settings
+### Overlay and settings
+
+The overlay shows only while Path of Exile 2 is the active window, so it is
+gone when you switch to Discord or a browser (Settings > general can turn
+this off).
 
 `Ctrl+Shift+F` switches between playing (clicks go to the game) and edit
-mode (move widgets, open Settings from the toolbar, set the background
-opacity). Every hotkey can be changed in Settings.
+mode (move widgets on a grid, open Settings from the toolbar, set the
+background opacity). `Escape` leaves edit mode. The game keeps the keyboard
+in edit mode; Exilix takes it only while you type in a text field. On KDE
+Plasma, Settings can hide the panels while you type, so they do not show
+over the game. Every hotkey can be changed in Settings.
+
+### Exile UI's data, kept current
+
+The campaign guide, item and map mods and stash layouts are Exile UI's
+data. A GitHub workflow checks Exile UI every night. When its data changed,
+it runs Exilix's tests on it, signs it with Exilix's release key and
+publishes it. Exilix looks for it once at start, checks the signature and
+every file, and uses it from the next start. A file that does not load
+falls back to the copy built into Exilix, and data in a format this version
+cannot read is skipped. So Exile UI's fixes reach you within a day, without
+a new Exilix version. Settings > general > updates shows the data in use
+and can turn this off.
 
 ## Game safety
 
@@ -97,8 +119,14 @@ action:
 - item-info and map-info: one `Ctrl+Alt+C`, to copy the item under the mouse;
 - search-strings, if you turn it on: `Ctrl+F`, `Delete`, `Ctrl+V`, `Enter`.
 
-While stash-ninja is switched on with its key, it looks at the game's window several times a second, only in towns and hideouts, to see which stash tab is open.
-The pictures are not saved or sent anywhere, and it sends nothing to the game.
+While stash-ninja is switched on with its key, it looks at the game's window
+several times a second, only in towns and hideouts, to see which stash tab
+is open. The pictures are not saved or sent anywhere, and it sends nothing
+to the game.
+
+Exilix takes keys away from the game only while it needs them: `Escape`
+while edit mode is on, and the act-decoder's keys while its layouts are
+shown.
 
 It never moves, uses skills or flasks, clicks items or accepts trades, and
 no input is sent on a timer. There is no account and no telemetry.
@@ -111,6 +139,7 @@ Download the package for your system from the
 
 | System         | Install                                                  | Updates                       |
 | -------------- | -------------------------------------------------------- | ----------------------------- |
+| Arch (AUR)     | `yay -S exilix-bin` (or your AUR helper)                 | with your AUR helper          |
 | Any (AppImage) | `chmod +x Exilix_*.AppImage`, then `./Exilix_*.AppImage` | in the app                    |
 | Arch, CachyOS  | `sudo pacman -U exilix-bin-*.pkg.tar.zst`                | note with a download link     |
 | Debian, Ubuntu | `sudo apt install ./Exilix_*_amd64.deb`                  | in the app, asks for password |
@@ -125,7 +154,7 @@ and on KDE Settings offers a KWin rule that keeps it on top.
 At start Exilix asks GitHub whether there is a new version and shows a
 note. It installs only when you click the button in Settings > general,
 where you can also turn the check off. A copy built from source does not
-update itself.
+update itself. Exile UI's data updates on its own (see above).
 
 ## Setup
 
@@ -142,7 +171,17 @@ update itself.
 
 The overlay covers the largest monitor. To choose another, start Exilix
 with `EXILIX_MONITOR=<index>`; the indexes are in the log
-(`~/.local/share/io.github.exceptionptr.exilix/logs/`).
+(`~/.local/share/io.github.exceptionptr.exilix/logs/`, also opened by
+Settings > general > open log folder).
+
+Exilix works with the Steam game and with the standalone client under Wine,
+Lutris or Bottles; for the standalone client, pick its `Client.txt` in
+Settings.
+
+## Problems and ideas
+
+[Open an issue](https://github.com/exceptionptr/exilix/issues/new/choose).
+For a bug, attach `Exilix.log` from Settings > general > open log folder.
 
 ## Development
 

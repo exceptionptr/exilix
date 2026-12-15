@@ -104,6 +104,7 @@ import {
   setGuideRecommend,
 } from "../Zone/utils/GuideState";
 import { store } from "@/lib/Store";
+import { invoke } from "@tauri-apps/api/core";
 import { error } from "@tauri-apps/plugin-log";
 import { relaunch } from "@tauri-apps/plugin-process";
 import {
@@ -340,6 +341,21 @@ function GeneralPage() {
           checked={dev()}
           onChange={setDev}
         />
+        <div class="flex items-center gap-3">
+          <button
+            class="ex-button"
+            onClick={() =>
+              void invoke("open_log_folder").catch((e) =>
+                error(`log folder: ${String(e)}`),
+              )
+            }
+          >
+            open log folder
+          </button>
+          <span class="ex-hint">
+            for bug reports: attach Exilix.log from there
+          </span>
+        </div>
         <div>
           <ConfirmButton
             label="factory reset all data"

@@ -420,3 +420,38 @@ footer {
 .zoom {
   width: 100%;
 }
+@media (max-width: 560px) {
+  .wrap {
+    width: min(1180px, 100% - 1.5rem);
+  }
+  nav .wrap {
+    flex-wrap: nowrap;
+    gap: 0.9rem;
+    overflow-x: auto;
+    scrollbar-width: none;
+    white-space: nowrap;
+  }
+  /* The icon alone, so the links fit on one line. */
+  nav a:first-child span {
+    display: none;
+  }
+  /* "Source code" in the header links to GitHub too. */
+  nav a:last-child {
+    display: none;
+  }
+  .feature {
+    padding: 1rem 0.8rem;
+    margin-bottom: 2.2rem;
+  }
+  .box {
+    padding: 1rem 1.1rem;
+  }
+  /* Commands wrap instead of scrolling sideways. */
+  pre {
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
+  details p {
+    padding-left: 0.4rem;
+  }
+}

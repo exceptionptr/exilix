@@ -149,7 +149,13 @@ pub async fn update(identifier: &str) -> Result<Option<u64>, Error> {
         }
     };
 
-    let manifest_bytes = get("manifest.json".into()).await?;
+    // Before the workflow first publishes, there is no data release.
+    let first = client.get(format!("{RELEASE}manifest.json")).send().await?;
+    if first.status() == tauri_plugin_http::reqwest::StatusCode::NOT_FOUND {
+        info!("exile data: none published yet");
+        return Ok(None);
+    }
+    let manifest_bytes = first.error_for_status()?.bytes().await?.to_vec();
     let sig = String::from_utf8(get("manifest.minisig".into()).await?)?;
     if !signed(&manifest_bytes, &sig) {
         return Err("the manifest is not signed with the release key".into());
