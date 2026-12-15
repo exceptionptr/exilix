@@ -23,11 +23,12 @@ only change data.
   never "latest", so the updater's URL is not affected. No pull request:
   the owner chose full automation.
 - **The app** (`src-tauri/src/data.rs`) looks at start, once, when "keep
-  exile ui's data current" is on (default on, in Settings > updates). It
-  takes data only when the manifest is signed by the release key, its
-  format is the one the app reads (`FORMAT`), and it is newer than both the
-  built-in data and the data it already has. It downloads every file,
-  checks each checksum and size, and only then swaps the whole set into
+  exile ui's data current" is on (default on, in Settings > general >
+  updates). It takes data only when the manifest is signed by the release
+  key, its format is the one the app reads (`FORMAT`), and it is newer
+  than both the built-in data and the data it already has. It downloads
+  every file, checks each checksum and size, and only then swaps the whole
+  set into
   `~/.local/share/io.github.exceptionptr.exilix/exile-data`. Nothing is
   used before the next start.
 - **At start**, Rust checks the saved set again and hands it to the page
