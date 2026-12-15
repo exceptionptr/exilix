@@ -218,7 +218,9 @@
     justify-content: space-between;
     transform: translateY(-100%);
     border-top: 1px solid var(--color-ex-gold);
-    background-color: #000;
+    /* Dark bronze, not black: black tags looked like part of the game's
+       tooltips. */
+    background-color: #2e2212;
     padding: 0 0.25em 0 0.1em;
     font-family: var(--font-ex);
     font-size: calc(var(--ex-font-size) * 0.9);
