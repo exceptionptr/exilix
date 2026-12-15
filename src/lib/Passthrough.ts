@@ -1,8 +1,8 @@
 import { getCurrentWindow } from "@tauri-apps/api/window";
 import { invoke } from "@tauri-apps/api/core";
 import { createSignal, untrack } from "solid-js";
-import { register, unregister } from "@tauri-apps/plugin-global-shortcut";
-import { error } from "@tauri-apps/plugin-log";
+import { listen } from "@tauri-apps/api/event";
+import { error, info } from "@tauri-apps/plugin-log";
 import { setShowSettings } from "@/components/Settings/SettingsState";
 import { panelsWhileTyping } from "./KdePanels";
 
@@ -55,28 +55,24 @@ if (typeof document !== "undefined") {
 }
 
 /**
- * Escape leaves edit mode (and closes Settings). While the game has the
- * keyboard, Exilix only sees its registered hotkeys, so Escape is registered
- * while edit mode is on, and only then: in play mode it stays the game's.
+ * Escape leaves edit mode (and closes Settings). Exilix grabs it on X11 while
+ * edit mode is on, and only then (src-tauri/src/escape.rs): in play mode it
+ * stays the game's.
  */
-const ESCAPE = "Escape";
-let escapeSteps = Promise.resolve();
-const holdEscape = (on: boolean) => {
-  escapeSteps = escapeSteps
-    .then(() => unregister(ESCAPE).catch(() => {}))
-    .then(() =>
-      on
-        ? register(ESCAPE, (e) => {
-            if (e.state !== "Pressed") return;
-            setShowSettings(false);
-            enablePassthrough();
-          })
-        : undefined,
-    )
-    .catch((e) => error(`escape key: ${String(e)}`));
-};
+const holdEscape = (on: boolean) =>
+  void invoke("hold_escape", { on }).catch((e) =>
+    error(`escape key: ${String(e)}`),
+  );
+if (typeof window !== "undefined") {
+  void listen("edit-escape", () => {
+    info("escape: leaving edit mode");
+    setShowSettings(false);
+    enablePassthrough();
+  });
+}
 
 const enablePassthrough = () => {
+  if (!untrack(passthrough)) info("edit mode off");
   holdEscape(false);
   setPassthrough(true);
   appWindow.setIgnoreCursorEvents(true);
@@ -87,6 +83,7 @@ const enablePassthrough = () => {
 // Edit mode only takes clicks; the keyboard follows a click into a text field
 // (onPointerDown), so the game keeps focus while you move widgets.
 const disablePassthrough = () => {
+  if (untrack(passthrough)) info("edit mode on");
   holdEscape(true);
   setPassthrough(false);
   appWindow.setIgnoreCursorEvents(false);

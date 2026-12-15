@@ -43,10 +43,12 @@ other GPUs, and Proton's Wayland driver (no X11 window, so this cannot work).
 
 - **Stash-ninja looks repeatedly while it is on** (owner, 2026-12-14: prices
   must follow the open tab). This is an exception to ADR 0001 E4. Limits:
-  the user switches it on with the hotkey, and it starts switched off; it
-  looks only while the game is in front and the player is in a town or
-  hideout; up to about ten times a second while a tab is open, about three times
-  without one; it never causes input. A tab needs 80% of its slots to appear
+  stash-ninja is off by default; once the user enables it in Settings it is
+  on, and the hotkey switches it off and on. That choice is kept between
+  starts (owner, 2026-12-15: like the act-decoder, no need to switch it on
+  each time). It looks only while the game is in front and the player is in
+  a town or hideout; up to about ten times a second while a tab is open,
+  about three times without one; it never causes input. A tab needs 80% of its slots to appear
   and 55% to stay, so that an item's tooltip does not hide the prices.
 
 ## Consequences

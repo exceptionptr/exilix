@@ -1,4 +1,4 @@
-import { For, onSettled, Show } from "solid-js";
+import { createEffect, For, onSettled, Show } from "solid-js";
 import { createShortcut } from "@/lib/Shortcut";
 import { CurrencyIcon } from "../ui/CurrencyIcon";
 import {
@@ -13,6 +13,7 @@ import {
   priceOf,
   stashMessage,
   stashOn,
+  startStash,
   stopStash,
   tabViews,
   toggleStash,
@@ -27,6 +28,14 @@ import {
 export function StashNinja() {
   createShortcut("stashNinja", "Control+Shift+D", false, toggleStash);
 
+  // Looks while switched on, also right after a start when it was left on.
+  createEffect(
+    () => stashOn(),
+    (on) => {
+      if (on) startStash();
+      else stopStash();
+    },
+  );
   onSettled(() => stopStash);
 
   return (

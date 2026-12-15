@@ -56,6 +56,10 @@ import {
   setActDecoderSize,
   setShowActDecoder,
   showActDecoder,
+  autoOpen,
+  setAutoOpen,
+  SIZE_MAX,
+  SIZE_MIN,
 } from "../ActDecoder/ActDecoderState";
 import {
   leagues,
@@ -564,14 +568,22 @@ function ActDecoderPage() {
           checked={showActDecoder()}
           onChange={setShowActDecoder}
         />
+        <Show when={showActDecoder()}>
+          <Toggle
+            label="open when entering a zone"
+            description="shows the layouts in every zone that has them. the hotkey still hides and shows them"
+            checked={autoOpen()}
+            onChange={setAutoOpen}
+          />
+        </Show>
       </Section>
       <Show when={showActDecoder()}>
         <Section title="display">
           <Slider
             label="image size"
             value={actDecoderSize()}
-            min={0.3}
-            max={1.2}
+            min={SIZE_MIN}
+            max={SIZE_MAX}
             step={0.05}
             format={(v) => `${Math.round(v * 100)}%`}
             onInput={setActDecoderSize}
@@ -753,16 +765,17 @@ function StashNinjaPage() {
       <Section title="stash-ninja">
         <Toggle
           label="enable"
-          description="poe.ninja prices on the currency, essence and augment stash tabs"
+          description="poe.ninja prices on the currency, essence, fragment and augment stash tabs"
           checked={showStashNinja()}
           onChange={setShowStashNinja}
         />
         <span class="ex-hint">
-          the hotkey switches it on and off. while it is on, it looks at the
-          game's window several times a second, only in towns and hideouts, and
-          shows prices on the stash tab that is open. it sends nothing to the
-          game and keeps no picture. prices older than an hour are loaded again;
-          until then the last ones are shown.
+          it starts on. the hotkey switches it off and on, and exilix remembers
+          that for the next start. while it is on, it looks at the game's window
+          several times a second, only in towns and hideouts, and shows prices
+          on the stash tab that is open. it sends nothing to the game and keeps
+          no picture. prices older than an hour are loaded again; until then the
+          last ones are shown.
         </span>
       </Section>
       <Show when={showStashNinja()}>

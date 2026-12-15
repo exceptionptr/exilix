@@ -2,6 +2,7 @@ mod build_planner;
 #[cfg(target_os = "linux")]
 mod capture;
 mod client_log;
+mod escape;
 mod focus;
 mod game;
 #[cfg(target_os = "linux")]
@@ -89,6 +90,13 @@ fn current_character(file_path: String) -> Result<Option<client_log::LevelUp>, S
 #[tauri::command]
 fn game_in_front() -> bool {
     focus::in_front()
+}
+
+/// Grabs Escape while edit mode is on, so it leaves edit mode instead of
+/// reaching the game (escape.rs).
+#[tauri::command(async)]
+fn hold_escape(on: bool) {
+    escape::hold(on);
 }
 
 /// Brings PoE2 back to the front (focus.rs). Does nothing without X11 or
@@ -591,6 +599,7 @@ pub fn run() {
         .setup(|app| {
             migrate_old_store(app.handle());
             focus::watch(app.handle().clone());
+            escape::watch(app.handle().clone());
             if let Ok(duration) = SystemTime::now().duration_since(UNIX_EPOCH) {
                 info!("tauri start: {}", duration.as_millis());
             }
@@ -643,6 +652,7 @@ pub fn run() {
             set_overlay_interactive,
             game_in_front,
             activate_game,
+            hold_escape,
             game_copy_settings,
             os_copy,
             should_offer_kwin_rule,
