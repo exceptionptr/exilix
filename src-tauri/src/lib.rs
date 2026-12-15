@@ -91,6 +91,15 @@ fn game_in_front() -> bool {
     focus::in_front()
 }
 
+/// Brings PoE2 back to the front (focus.rs). Does nothing without X11 or
+/// when the game is not running.
+#[tauri::command(async)]
+fn activate_game() {
+    if let Err(e) = focus::activate_game() {
+        debug!("activate game: {e}");
+    }
+}
+
 /// Lets the layer-shell overlay take the keyboard only while it is
 /// interactive. No-op without layer-shell.
 #[tauri::command]
@@ -391,35 +400,6 @@ fn find_stash_tab(
 }
 
 // ---------------------------------------------------------------------------
-// alt_tab: automate alt+tab
-// ---------------------------------------------------------------------------
-
-#[tauri::command]
-async fn alt_tab() -> Result<(), String> {
-    tauri::async_runtime::spawn_blocking(|| -> Result<(), String> {
-        let mut enigo = Enigo::new(&Settings::default()).map_err(|e| e.to_string())?;
-
-        #[cfg(target_os = "macos")]
-        let modifier = Key::Meta; // Cmd
-        #[cfg(not(target_os = "macos"))]
-        let modifier = Key::Alt;
-
-        let err = |e: enigo::InputError| e.to_string();
-
-        enigo.key(modifier, Direction::Press).map_err(err)?;
-
-        let result = enigo.key(Key::Tab, Direction::Click).map_err(err);
-
-        thread::sleep(Duration::from_millis(5));
-        let _ = enigo.key(modifier, Direction::Release);
-
-        result
-    })
-    .await
-    .map_err(|e| e.to_string())?
-}
-
-// ---------------------------------------------------------------------------
 // apply kwin rule for Arch so they overlay is on top
 // ---------------------------------------------------------------------------
 
@@ -467,6 +447,82 @@ fn install_kwin_rule() -> Result<(), String> {
     } else {
         Err(String::from_utf8_lossy(&out.stderr).into_owned())
     }
+}
+
+// ---------------------------------------------------------------------------
+// KDE panels: Plasma draws its panel above a fullscreen game that is not the
+// active window, for example while you type in Exilix. With the user's click,
+// Exilix sets the panels to auto-hide and can put the old setting back.
+// ---------------------------------------------------------------------------
+
+/// Plasma 6's panel visibility modes.
+const PANEL_MODES: [&str; 4] = ["none", "autohide", "dodgewindows", "windowsbelow"];
+
+fn plasma_script(script: &str) -> Result<String, String> {
+    let out = Command::new("gdbus")
+        .args([
+            "call",
+            "--session",
+            "--dest",
+            "org.kde.plasmashell",
+            "--object-path",
+            "/PlasmaShell",
+            "--method",
+            "org.kde.PlasmaShell.evaluateScript",
+            script,
+        ])
+        .output()
+        .map_err(|e| e.to_string())?;
+    if !out.status.success() {
+        return Err(String::from_utf8_lossy(&out.stderr).trim().to_owned());
+    }
+    // gdbus prints the returned string as a tuple: ('…',)
+    let text = String::from_utf8_lossy(&out.stdout);
+    Ok(text
+        .trim()
+        .trim_start_matches("('")
+        .trim_end_matches("',)")
+        .to_owned())
+}
+
+/// Each Plasma panel as (id, visibility mode). Empty outside KDE.
+#[tauri::command]
+fn kde_panels() -> Result<Vec<(String, String)>, String> {
+    let kde = std::env::var("XDG_CURRENT_DESKTOP")
+        .unwrap_or_default()
+        .split(':')
+        .any(|d| d == "KDE");
+    if !kde {
+        return Ok(Vec::new());
+    }
+    let list = plasma_script(
+        "print(panels().map(function (p) { return p.id + ':' + p.hiding; }).join(','))",
+    )?;
+    Ok(list
+        .split(',')
+        .filter_map(|p| p.split_once(':'))
+        .map(|(id, mode)| (id.to_owned(), mode.to_owned()))
+        .collect())
+}
+
+/// Sets panels' visibility, as (id, mode) pairs from kde_panels.
+#[tauri::command]
+fn set_kde_panels(panels: Vec<(String, String)>) -> Result<(), String> {
+    let mut wanted = Vec::new();
+    for (id, mode) in &panels {
+        if id.is_empty() || !id.bytes().all(|b| b.is_ascii_digit()) {
+            return Err(format!("not a panel id: {id}"));
+        }
+        if !PANEL_MODES.contains(&mode.as_str()) {
+            return Err(format!("not a panel mode: {mode}"));
+        }
+        wanted.push(format!("\"{id}\": \"{mode}\""));
+    }
+    let script = format!(
+        "var want = {{{}}}; panels().forEach(function (p) {{ if (want[p.id]) p.hiding = want[p.id]; }});",
+        wanted.join(", ")
+    );
+    plasma_script(&script).map(|_| info!("kde panels set: {panels:?}"))
 }
 
 // ---------------------------------------------------------------------------
@@ -586,11 +642,13 @@ pub fn run() {
             install_build_files,
             set_overlay_interactive,
             game_in_front,
+            activate_game,
             game_copy_settings,
             os_copy,
-            alt_tab,
             should_offer_kwin_rule,
-            install_kwin_rule
+            install_kwin_rule,
+            kde_panels,
+            set_kde_panels
         ])
         .run(tauri::generate_context!())
         .expect("error while running tauri application");

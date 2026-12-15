@@ -117,6 +117,7 @@ import {
   setGuideFadeSeconds,
 } from "../Zone/utils/Fade";
 import { onlyOverGame, setOnlyOverGame } from "@/lib/GameInFront";
+import { hasKdePanels, hidePanels, setHidePanels } from "@/lib/KdePanels";
 import { ConfirmButton, Row, Section, Slider, Toggle } from "../ui/Ex";
 import { setShowItemInfo, showItemInfo } from "../ItemInfo/ItemInfoState";
 
@@ -258,6 +259,14 @@ function GeneralPage() {
           checked={onlyOverGame()}
           onChange={setOnlyOverGame}
         />
+        <Show when={hasKdePanels()}>
+          <Toggle
+            label="hide kde panels while typing"
+            description="kde shows its panel above the game while you type in exilix. this sets your panels to auto-hide until you are done, then puts your setting back"
+            checked={hidePanels()}
+            onChange={setHidePanels}
+          />
+        </Show>
       </Section>
 
       <Show when={offerKwin()}>
