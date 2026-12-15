@@ -22,6 +22,12 @@ import {
   showOverlay,
   stopShowOverlay,
 } from "./lib/ShowOverlay";
+import {
+  gameInFront,
+  initGameInFront,
+  onlyOverGame,
+  stopGameInFront,
+} from "./lib/GameInFront";
 import { Zone, showZone } from "./components/Zone/Zone";
 import { ItemInfo } from "./components/ItemInfo/ItemInfo";
 import { ActDecoder } from "./components/ActDecoder/ActDecoder";
@@ -72,6 +78,7 @@ function App() {
     trayIcon();
     initFileWatch();
     initShowOverlay();
+    initGameInFront();
 
     void HydratePersistedSignals().then(() => {
       // The loaded switch is readable only after Solid applied the write.
@@ -86,6 +93,7 @@ function App() {
 
   const cleanUp = async () => {
     stopShowOverlay();
+    stopGameInFront();
     window.removeEventListener("keydown", close);
     await saveProfiles();
     stopZoneChecker();
@@ -160,7 +168,9 @@ function App() {
 
       <div
         class={{
-          hidden: !showOverlay() && passthrough(),
+          hidden:
+            passthrough() &&
+            (!showOverlay() || (onlyOverGame() && !gameInFront())),
         }}
       >
         <Guard name="Zone" show={showZone()}>

@@ -2,6 +2,7 @@ mod build_planner;
 #[cfg(target_os = "linux")]
 mod capture;
 mod client_log;
+mod focus;
 mod game;
 #[cfg(target_os = "linux")]
 mod layer_shell;
@@ -82,6 +83,12 @@ fn current_area(file_path: String) -> Result<Option<client_log::AreaInfo>, Strin
 #[tauri::command]
 fn current_character(file_path: String) -> Result<Option<client_log::LevelUp>, String> {
     Ok(client_log::last_level_up(&read_tail(&file_path, 16 << 20)?))
+}
+
+/// Whether PoE2 is the window in front (focus.rs); `true` when unknown.
+#[tauri::command]
+fn game_in_front() -> bool {
+    focus::in_front()
 }
 
 /// Lets the layer-shell overlay take the keyboard only while it is
@@ -527,6 +534,7 @@ pub fn run() {
         .manage(TailControl::default())
         .setup(|app| {
             migrate_old_store(app.handle());
+            focus::watch(app.handle().clone());
             if let Ok(duration) = SystemTime::now().duration_since(UNIX_EPOCH) {
                 info!("tauri start: {}", duration.as_millis());
             }
@@ -577,6 +585,7 @@ pub fn run() {
             build_planner_dir,
             install_build_files,
             set_overlay_interactive,
+            game_in_front,
             game_copy_settings,
             os_copy,
             alt_tab,

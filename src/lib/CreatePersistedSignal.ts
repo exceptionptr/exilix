@@ -15,6 +15,7 @@ import {
   hydratePriceUnit,
 } from "./PoeNinja";
 import { hydrateCheckUpdates } from "./Updates";
+import { hydrateOnlyOverGame } from "./GameInFront";
 import { hydrateItemInfo } from "@/components/ItemInfo/ItemInfoState";
 import { hydrateMapInfoMods } from "@/components/MapInfo/MapInfoState";
 import {
@@ -67,5 +68,6 @@ export const HydratePersistedSignals = async () => {
     hydrateAutoWidgetWidth(),
     hydrateZone(),
     hydrateCheckUpdates(),
+    hydrateOnlyOverGame(),
   ]);
 };

@@ -116,6 +116,7 @@ import {
   setGuideFade,
   setGuideFadeSeconds,
 } from "../Zone/utils/Fade";
+import { onlyOverGame, setOnlyOverGame } from "@/lib/GameInFront";
 import { ConfirmButton, Row, Section, Slider, Toggle } from "../ui/Ex";
 import { setShowItemInfo, showItemInfo } from "../ItemInfo/ItemInfoState";
 
@@ -251,6 +252,12 @@ function GeneralPage() {
     <>
       <Section title="overlay">
         <ShortcutRecorder name="overlay" description="edit mode on/off" />
+        <Toggle
+          label="only over the game"
+          description="hide while another window, like discord or a browser, is in front. edit mode always shows"
+          checked={onlyOverGame()}
+          onChange={setOnlyOverGame}
+        />
       </Section>
 
       <Show when={offerKwin()}>
