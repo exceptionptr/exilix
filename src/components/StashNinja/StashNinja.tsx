@@ -1,5 +1,6 @@
 import { createEffect, For, onSettled, Show } from "solid-js";
 import { createShortcut } from "@/lib/Shortcut";
+import { passthrough } from "@/lib/Passthrough";
 import { CurrencyIcon } from "../ui/CurrencyIcon";
 import {
   slotRect,
@@ -40,7 +41,8 @@ export function StashNinja() {
 
   return (
     <>
-      <Show when={stashOn()}>
+      {/* Hidden in edit mode, where it would mix with widgets being placed. */}
+      <Show when={stashOn() && passthrough()}>
         <For each={stashTabs}>{(tab, i) => <Tags tab={tab} index={i()} />}</For>
       </Show>
       <Show when={stashMessage()}>

@@ -209,12 +209,16 @@ export function ActDecoder() {
             <Show when={actDecoderPos()}>
               <button
                 type="button"
-                class="ex-button px-1"
-                title="back to the left edge"
+                class="ex-button p-0.5"
+                title="reset position: back to the left edge"
                 onPointerDown={(e) => e.stopPropagation()}
                 onClick={() => void setActDecoderPos(null)}
               >
-                reset position
+                <img
+                  class="h-[1.2em]"
+                  src={control("revert")}
+                  alt="reset position"
+                />
               </button>
             </Show>
           </div>
