@@ -1,6 +1,6 @@
 //! Runs the overlay as a Wayland layer-shell surface (wlr-layer-shell, which
 //! KWin, Hyprland and Sway support), so it sits in the compositor's overlay
-//! layer above fullscreen games, on a monitor Waystone chooses, without a
+//! layer above fullscreen games, on a monitor Exilix chooses, without a
 //! KWin rule.
 //!
 //! `libgtk-layer-shell.so.0` is loaded at runtime. When it is missing, or the
@@ -103,11 +103,11 @@ pub fn monitors(window: &gtk::ApplicationWindow) -> Vec<(i32, String, gtk::gdk::
         .collect()
 }
 
-/// The monitor for the overlay: `WAYSTONE_MONITOR` (an index) if set,
+/// The monitor for the overlay: `EXILIX_MONITOR` (an index) if set,
 /// otherwise the largest monitor.
 fn pick_monitor(window: &gtk::ApplicationWindow) -> Option<gtk::gdk::Monitor> {
     let display = window.display();
-    if let Some(i) = std::env::var("WAYSTONE_MONITOR")
+    if let Some(i) = std::env::var("EXILIX_MONITOR")
         .ok()
         .and_then(|v| v.parse::<i32>().ok())
     {
@@ -139,7 +139,7 @@ pub fn apply(window: &gtk::ApplicationWindow) -> bool {
             return false;
         }
         (api.init_for_window)(w);
-        (api.set_namespace)(w, c"waystone".as_ptr());
+        (api.set_namespace)(w, c"exilix".as_ptr());
         (api.set_layer)(w, LAYER_OVERLAY);
         for edge in EDGES {
             (api.set_anchor)(w, edge, 1);
@@ -157,8 +157,9 @@ pub fn apply(window: &gtk::ApplicationWindow) -> bool {
     true
 }
 
-/// While the overlay is interactive it may take the keyboard when clicked;
-/// while clicks pass through to the game it never takes it.
+/// The overlay may take the keyboard when clicked (ON_DEMAND) only while you
+/// type in it (Passthrough.ts); otherwise it never takes it, and the game
+/// stays the active window.
 pub fn set_interactive(window: &gtk::ApplicationWindow, interactive: bool) {
     let Some(api) = api().filter(|_| is_active()) else {
         return;

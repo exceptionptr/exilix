@@ -1,4 +1,4 @@
-// Exile UI's guide in Waystone: the PoE2 default guide, its settings and the
+// Exile UI's guide in Exilix: the PoE2 default guide, its settings and the
 // page shown. Progress lives in the tracker, so each character profile keeps
 // its own.
 import { flush } from "solid-js";

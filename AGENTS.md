@@ -1,4 +1,4 @@
-# Waystone
+# Exilix
 
 A Linux replacement for Exile UI for Path of Exile 2: the same PoE2 features,
 with the same look and feel, using Exile UI's data (`src/assets/exile-ui/`,
@@ -121,6 +121,12 @@ Import from `src/` with the `@/` alias.
   installs only after a click.
 - Do not break saved user data (store keys, guide and layout import formats)
   without a migration.
+- Branches: work in `feature/...` or `fix/...` off `develop` and merge into
+  `develop`. A release merges `develop` into `master` and tags `master`
+  (`vX.Y.Z`, equal to `package.json`). `master` is what users get: the
+  website deploys from it and the release workflow builds from its tags.
+  Publishing the draft release also updates the AUR package `exilix-bin`
+  (`.github/workflows/aur.yml`, `packaging/aur/`).
 - Version: edit `package.json` only. `scripts/sync-version.js` updates
   `Cargo.toml` at build time.
 

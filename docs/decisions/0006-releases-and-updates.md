@@ -11,18 +11,18 @@
   `.github/workflows/release.yml`. It runs the checks, builds an AppImage, a
   `.deb`, an `.rpm` and an Arch package for x86_64 and puts them on a **draft** release. The
   owner tries the draft and publishes it.
-- Linux only. The Windows, macOS and ARM builds from Qutm are gone: Waystone
+- Linux only. The Windows, macOS and ARM builds from Qutm are gone: Exilix
   is made for Linux, and stash-ninja's screen capture works only there.
-- Waystone's versions start at 0.1.0. The older `v0.9.x` tags are Qutm's.
+- Exilix's versions start at 0.1.0. The older `v0.9.x` tags are Qutm's.
 
 ## Updates
 
 D1 removed the updater because it pointed at Qutm's releases and trusted
-Qutm's key. With Waystone's own releases and key, that reason is gone.
+Qutm's key. With Exilix's own releases and key, that reason is gone.
 
 - Tauri's updater plugin reads `latest.json` from the newest published
   GitHub release. A draft is not seen, so publishing is what ships an update.
-- Waystone looks once at start and shows a short note when there is a new
+- Exilix looks once at start and shows a short note when there is a new
   version. Installing is a button in Settings > general, so nothing changes
   during play on its own. A switch there turns the look off.
 - The AppImage replaces itself. A `.deb` or `.rpm` asks for the admin
@@ -34,6 +34,6 @@ Qutm's key. With Waystone's own releases and key, that reason is gone.
   installed copies cannot be updated any more, so it needs a backup.
 
 `createUpdaterArtifacts` is set by the release workflow only, so anyone can
-still build Waystone without the key. The workflow needs the Actions secrets
+still build Exilix without the key. The workflow needs the Actions secrets
 `TAURI_SIGNING_PRIVATE_KEY` and `TAURI_SIGNING_PRIVATE_KEY_PASSWORD`, and
 the app needs a public repository, as it downloads without an account.

@@ -430,7 +430,7 @@ fn rule_installed() -> bool {
             "--file",
             "kwinrulesrc",
             "--group",
-            "waystone-keep-above",
+            "exilix-keep-above",
             "--key",
             "layer",
         ])
@@ -489,21 +489,31 @@ fn install_build_files(client_txt: String, files: Vec<String>) -> Result<Vec<Str
     Ok(names)
 }
 
-/// Waystone started as a build of Qutm, which kept its settings in the
-/// `qutm` data dir. On the first start, copy that `store.json` over so guide
-/// progress, profiles and settings carry over (ADR 0001 D2). The old files
+/// Data dirs of the app's earlier names, newest first: Waystone (renamed to
+/// Exilix, ADR 0007) and Qutm, which this app started from (ADR 0001 D2).
+const OLD_DATA_DIRS: [&str; 2] = ["io.github.exceptionptr.waystone", "qutm"];
+
+/// On the first start under a new name, copy the newest old `store.json`
+/// over so guide progress, profiles and settings carry over. The old files
 /// stay where they are.
 fn migrate_old_store(app: &AppHandle) {
     let Ok(dir) = app.path().app_data_dir() else {
         return;
     };
     let new = dir.join("store.json");
-    let Some(old) = dir.parent().map(|p| p.join("qutm").join("store.json")) else {
-        return;
-    };
-    if new.exists() || !old.exists() {
+    if new.exists() {
         return;
     }
+    let Some(parent) = dir.parent() else {
+        return;
+    };
+    let Some(old) = OLD_DATA_DIRS
+        .iter()
+        .map(|d| parent.join(d).join("store.json"))
+        .find(|p| p.exists())
+    else {
+        return;
+    };
     let copied = std::fs::create_dir_all(&dir).and_then(|_| std::fs::copy(&old, &new));
     match copied {
         Ok(_) => info!("migrated settings from {}", old.display()),

@@ -5,6 +5,6 @@
 `Maps/Witch Maps.build` and `readme.txt`), so it is a real zip as tools
 write it.
 
-The `.build` contents are placeholders: Waystone copies `.build` files
+The `.build` contents are placeholders: Exilix copies `.build` files
 byte for byte into the game's BuildPlanner folder and never reads them.
 Replace them with a real PoB2 export when one is available.

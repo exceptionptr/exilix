@@ -7,7 +7,7 @@ import { disablePassthrough, togglePassthrough } from "./Passthrough";
 import { exit } from "@tauri-apps/plugin-process";
 import { setShowSettings } from "@/components/Settings/SettingsState";
 
-const TRAY_ID = "waystone";
+const TRAY_ID = "exilix";
 
 export async function trayIcon() {
   try {

@@ -1,15 +1,15 @@
 # Exile UI parity inventory (PoE2)
 
 Audit date: 2026-12-13. Reference: `Lailloken/Exile-UI` at `9685d01`
-(2026-12-13), shallow clone. Waystone baseline: `e67b291` plus the updater
+(2026-12-13), shallow clone. Exilix baseline: `e67b291` plus the updater
 removal.
 
-Tags: **[V]** verified in Exile UI's or Waystone's source, **[I]** inferred,
+Tags: **[V]** verified in Exile UI's or Exilix's source, **[I]** inferred,
 **[R]** needs runtime testing or outside research. Exile UI was **not** run
 (it is AutoHotkey on Windows). Behavior comes from its source, its in-app
 help text (`data/english/help tooltips.json`) and its README.
 
-Goal (from the owner): Waystone is an independent Linux app that replaces
+Goal (from the owner): Exilix is an independent Linux app that replaces
 Exile UI for Path of Exile 2, with all of its PoE2 features and the same
 look and feel.
 
@@ -33,7 +33,7 @@ PoE1-only, so **out of scope**: betrayal-info, TLDR-tooltips, seed-explorer
 and the lab tracker (its PoE2 relevance is **[R]**).
 
 Infrastructure sections that are **not** features to copy: `updater` (removed
-from Waystone on purpose), `donations`, `add-ons` (AHK plug-in system).
+from Exilix on purpose), `donations`, `add-ons` (AHK plug-in system).
 
 ## 2. How Exile UI works (the interaction model)
 
@@ -87,7 +87,7 @@ Measured from the source and from Exile UI's own PoE2 screenshots
 | Act-tracker        | Compact black panel at the bottom of the screen with bullets, colored keywords (area names, NPCs, quest items), small inline icons, and `< ? >` buttons.                                                           | `img/readme/leveltracker_101.png`         |
 | Icons              | Small game-art icons (gems, currency, quest items, waypoints) from `img/GUI/*`.                                                                                                                                    | `img/GUI/` (50 entries)                   |
 
-Waystone today (Qutm's look) is daisyUI cards with Tailwind colors and
+Exilix today (Qutm's look) is daisyUI cards with Tailwind colors and
 widget frames. **[V]** It shares nothing with the list above. Matching
 Exile UI means a new token set (the theme colors above), Fontin SmallCaps,
 black panels and Exile UI's layouts, not a restyle of the daisyUI widgets.
@@ -109,10 +109,10 @@ Exile UI's default. Its default is the gray theme, white text, lime for
   [Fontin on Font Squirrel](https://www.fontsquirrel.com/fonts/fontin),
   [Gentoo copy of the exljbris-free license](https://ftp.riken.jp/Linux/gentoo-portage/licenses/exljbris-free).
 - Options: (a) ask exljbris for permission, or buy an app license;
-  (b) do not bundle it, and let the user point Waystone at a Fontin file
+  (b) do not bundle it, and let the user point Exilix at a Fontin file
   they have (Exile UI already supports a user font through `alt_font*`);
   (c) ship a free fallback font with a similar look. **Decision needed.**
-- **[I]** The icons in `img/GUI/` are mostly game art (GGG). Waystone's
+- **[I]** The icons in `img/GUI/` are mostly game art (GGG). Exilix's
   current `src/assets/icons/*.webp` are in the same position. Same handling
   as in `dependencies-and-licenses.md`: record their source, and decide
   whether to ship or download them.
@@ -124,14 +124,14 @@ Columns:
 - **Needs**: L = Client.txt, C = copy item (Ctrl+C), S = screen capture or
   image search, O = OCR, I = other synthetic input (search fill, chat
   command, field fill), N = network.
-- **Waystone**: what the Qutm code base already has.
+- **Exilix**: what the Qutm code base already has.
 - **Linux**: how it can work on KDE Wayland with PoE2 under Proton/Xwayland.
 - **Policy**: conflicts with `AGENTS.md` ("never add new input
   automation", "ask before touching enigo") that need an owner decision.
 
 ### Core campaign
 
-| Exile UI feature                                | What it does in PoE2                                                                                                                                                                                                     | Needs | Waystone today                                                                                                    | Linux                | Policy                                                                               |
+| Exile UI feature                                | What it does in PoE2                                                                                                                                                                                                     | Needs | Exilix today                                                                                                      | Linux                | Policy                                                                               |
 | ----------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ----- | ----------------------------------------------------------------------------------------------------------------- | -------------------- | ------------------------------------------------------------------------------------ |
 | **Act-tracker: guide**                          | Automated step guide by area, page switching from the log, level recommendations, league-start and optional-step toggles, guide profiles, editor and import. Guide data: `[leveltracker] default guide 2.json` (6 acts). | L     | Partial: area-keyed guide, quotes, editor. Acts 5–6, league-start and optionals missing (`campaign-and-gems.md`). | Log based, fine.     | –                                                                                    |
 | Act-tracker: timer                              | Act times, saved to CSV, flashes when paused.                                                                                                                                                                            | L     | Partial (`Sessions`).                                                                                             | Fine.                | –                                                                                    |
@@ -146,7 +146,7 @@ Columns:
 
 ### Items and economy
 
-| Exile UI feature                      | What it does in PoE2                                                                                                                                                                                                                                                                                           | Needs                         | Waystone today                                                                                               | Linux                                                                                                                                  | Policy                                 |
+| Exile UI feature                      | What it does in PoE2                                                                                                                                                                                                                                                                                           | Needs                         | Exilix today                                                                                                 | Linux                                                                                                                                  | Policy                                 |
 | ------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------- | ------------------------------------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------- |
 | **Item-info**                         | Compact tooltip: mods with roll ranges, roll bars (tier / global / ilvl range), tier highlighting, profiles of user highlighting, base percentages, quality and rune scaling, gear comparison with equipped slots, refresh on shift-click crafting. Data: `data/global/item mods 2.json`, `item bases 2.json`. | C (S for shift-click refresh) | Partial: the Price widget parses mods for trade filters only. No tiers, bars or profiles (`price-check.md`). | Copy works through Xwayland XTest **[R]**. Shift-click refresh needs the inventory screen-check.                                       | –                                      |
 | **Context menu**                      | One key opens a menu of 3rd-party sites for the item (trade, poe2db, …).                                                                                                                                                                                                                                       | C                             | Partial: a "Trade" button.                                                                                   | Fine (open URL).                                                                                                                       | –                                      |
@@ -156,11 +156,11 @@ Columns:
 | **Vaal Street (exchange)**            | Ratio calculator for the currency exchange, UX tweaks, trade, balance and sales logging, graphs. Async trade: quick repricing, price and age tracking, log viewer.                                                                                                                                             | S, C, I, N                    | Missing.                                                                                                     | Needs exchange and async screen-checks. Repricing fills fields.                                                                        | Field fill: ask.                       |
 | **Enchant finder (anoints)**          | Calculator of which recipes your materials allow, keyword and regex filters. Material import with the omni-key. Database can be re-downloaded.                                                                                                                                                                 | C, N                          | Missing.                                                                                                     | Fine.                                                                                                                                  | –                                      |
 | Essence tooltip                       | Holding the omni-key over an essence shows the next tier.                                                                                                                                                                                                                                                      | C                             | Missing.                                                                                                     | Fine.                                                                                                                                  | –                                      |
-| Price check (not an Exile UI feature) | Exile UI has **no** trade-search price checker for items.                                                                                                                                                                                                                                                      |                               | Present (Qutm). Keep as Waystone's addition.                                                                 |                                                                                                                                        | –                                      |
+| Price check (not an Exile UI feature) | Exile UI has **no** trade-search price checker for items.                                                                                                                                                                                                                                                      |                               | Present (Qutm). Keep as Exilix's addition.                                                                   |                                                                                                                                        | –                                      |
 
 ### Endgame
 
-| Exile UI feature              | What it does in PoE2                                                                                                                                                                                                        | Needs      | Waystone today                              | Linux                                                                      | Policy             |
+| Exile UI feature              | What it does in PoE2                                                                                                                                                                                                        | Needs      | Exilix today                                | Linux                                                                      | Policy             |
 | ----------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------- | ------------------------------------------- | -------------------------------------------------------------------------- | ------------------ |
 | **Map-tracker**               | Logs map runs: time, deaths, portals, loot, kills, side areas, mechanics (from dialogue lines, or screen checks on the widget-key), character and build, league, notes. Log viewer with search and export. Portal reminder. | L, C, S, I | Missing (Sessions records zone times only). | Log part fine. Screen mechanics need captures. `/kills` is a chat command. | Chat command: ask. |
 | **Statlas**                   | Hold the omni-key over atlas maps for an overlay: layouts, bosses, map-tracker stats. Uses **OCR** of the atlas.                                                                                                            | S, O       | Missing.                                    | Capture + OCR.                                                             | OCR: ask.          |
@@ -169,7 +169,7 @@ Columns:
 
 ### Tools and QoL
 
-| Exile UI feature                                 | What it does in PoE2                                                                                                                                      | Needs          | Waystone today          | Linux                                                                                                                                                             | Policy                                                          |
+| Exile UI feature                                 | What it does in PoE2                                                                                                                                      | Needs          | Exilix today            | Linux                                                                                                                                                             | Policy                                                          |
 | ------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------- | ----------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------- |
 | **Search-strings**                               | Per-UI menus of saved in-game search strings (vendor, stash, …). Picks the use-case with a screen-check and pastes the string into the game's search box. | S, I           | Missing.                | Capture for context. Search fill via XTest.                                                                                                                       | **New input**: ask.                                             |
 | **Chat macros**                                  | Chat wheels and hotkeys for commands (`/hideout`, Kingsmarch, custom).                                                                                    | I              | Missing.                | XTest into Xwayland.                                                                                                                                              | **New input**: ask. GGG's one-action-per-keypress rule **[R]**. |
@@ -201,7 +201,7 @@ Columns:
 **Every one of these needs a picture of the game window.** About half of
 Exile UI's PoE2 features depend on that.
 
-## 5. Linux building blocks Waystone needs
+## 5. Linux building blocks Exilix needs
 
 | Block                       | Needed by                                       | Approach                                                                                                                                                                                                                           | Status                                                                     |
 | --------------------------- | ----------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------- |
@@ -265,4 +265,4 @@ questions:
 | E4  | Screen capture: is a portal prompt acceptable, or X11-only capture?                                                                              |
 | E5  | OCR engine: system Tesseract (an extra package for users) or an embedded engine?                                                                 |
 | E6  | Default hotkeys: keep Exile UI's CapsLock omni-key and Tab widget-key on Linux?                                                                  |
-| E7  | Keep Qutm's trade price check as a Waystone-only extra next to Exile UI's item-info?                                                             |
+| E7  | Keep Qutm's trade price check as a Exilix-only extra next to Exile UI's item-info?                                                               |

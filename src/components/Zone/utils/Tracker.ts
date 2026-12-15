@@ -70,7 +70,7 @@ export const initTracker = () => {
 
 const areaListeners: ((code: string) => void)[] = [];
 
-/** Called for each zone the player enters while Waystone runs. */
+/** Called for each zone the player enters while Exilix runs. */
 export const onAreaEntered = (fn: (code: string) => void) => {
   if (!areaListeners.includes(fn)) areaListeners.push(fn);
 };

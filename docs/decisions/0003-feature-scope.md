@@ -1,4 +1,4 @@
-# ADR 0003: Waystone builds eight Exile UI features
+# ADR 0003: Exilix builds eight Exile UI features
 
 - Status: accepted
 - Date: 2026-12-13
@@ -8,13 +8,13 @@
 
 Exile UI has about twenty features
 (https://github.com/Lailloken/Exile-UI#main-features). Many are niche or
-small QoL. Waystone uses Qutm's technology, but the product is Exile UI.
+small QoL. Exilix uses Qutm's technology, but the product is Exile UI.
 Qutm-only features (the guided tour, Discord/Patreon links, the privacy
 page) are already removed.
 
 ## Decision
 
-Waystone builds these Exile UI features for PoE2, with Exile UI's look
+Exilix builds these Exile UI features for PoE2, with Exile UI's look
 (the PoE2 screenshots in Exile UI's README are the reference):
 
 | Feature        | Exile UI does                      | Linux approach                                     | Needs                                                           |
@@ -40,14 +40,14 @@ Exile UI's data and images are MIT-licensed (Copyright (c) 2022 Lailloken).
 Copied files keep that notice in `src/assets/exile-ui/LICENSE.md`;
 `SOURCE.md` there lists where each file came from.
 
-## How Waystone differs from Exile UI
+## How Exilix differs from Exile UI
 
 - Act-tracker: Exile UI's guide, pages and step detection. League-start
   mode is on by default (Exile UI: off), since a fresh league is the
   common case (owner, 2026-12-13).
 - Act-decoder: Exile UI shows the layouts while Tab is held. On Wayland a
   global shortcut takes its key from the game, and Tab is the game's map
-  key, so Waystone uses its own key (default Ctrl+Tab, Exile UI's
+  key, so Exilix uses its own key (default Ctrl+Tab, Exile UI's
   "alternative hotkey"). It toggles the layouts instead of showing them
   while held (owner, 2026-12-13). The images' black background is made
   transparent, so the panel background with the global opacity shows
@@ -66,7 +66,7 @@ Copied files keep that notice in `src/assets/exile-ui/LICENSE.md`;
 
 - Map-info: the item-info hotkey over a waystone opens the panel, as
   Exile UI's omni-key does. Exile UI ranks mods with number keys while
-  hovering the panel; Waystone cannot see the hover while clicks pass
+  hovering the panel; Exilix cannot see the hover while clicks pass
   through, so ranks and visibility are set in Settings > map-info.
 
 - Search-strings: only Exile UI's "universal" list (hotkey, no screen
@@ -95,7 +95,7 @@ Copied files keep that notice in `src/assets/exile-ui/LICENSE.md`;
   inventory. Normal, magic and rare items show no price: no list has one, and
   a trade search is **not built**. Exile UI has none either, and the trade
   site's interface is not officially supported for tools. Exile UI itself
-  only prices its special stash tabs; the price in item-info is a Waystone
+  only prices its special stash tabs; the price in item-info is a Exilix
   extra.
 
 - PoB import, gem-setup, gem-cutting and tree overlays: **not built**
@@ -104,7 +104,7 @@ Copied files keep that notice in `src/assets/exile-ui/LICENSE.md`;
   on its real tree, lists the build's gems in its gem window and shows
   item hints. That replaces Exile UI's PoB features and does better than a
   tree drawn in a separate window. A first PoB import with a gem panel is
-  kept, unmerged, on the local branch `feature/pob-import`. Waystone
+  kept, unmerged, on the local branch `feature/pob-import`. Exilix
   instead helps put `.build` files into the BuildPlanner folder inside the
   Proton prefix (Settings > general).
 

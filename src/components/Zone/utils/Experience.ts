@@ -1,7 +1,7 @@
 // Experience for the guide's control row: a port of Exile UI's PoE2
 // `Leveltracker_Experience(..., safe := 1, "act-tracker")` and the color
 // choice in `Leveltracker_Progress` (modules/leveling tracker.ahk), with
-// Waystone's gold where Exile UI uses lime.
+// Exilix's gold where Exile UI uses lime.
 
 export type ExperienceColor = "gold" | "orange" | "fuchsia";
 

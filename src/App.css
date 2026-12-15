@@ -39,12 +39,12 @@
 
 /* Exile UI look (src/lib/ExileTheme.ts sets the variables per theme). */
 @font-face {
-  font-family: "Waystone SC";
+  font-family: "Exilix SC";
   src: url("./assets/fonts/AlegreyaSC-Regular.ttf") format("truetype");
   font-weight: 400;
 }
 @font-face {
-  font-family: "Waystone SC";
+  font-family: "Exilix SC";
   src: url("./assets/fonts/AlegreyaSC-Bold.ttf") format("truetype");
   font-weight: 700;
 }
@@ -63,7 +63,7 @@
   --color-ex-fill: var(--ex-fill);
   /* Hover and selection. */
   --color-ex-gold: #d4af37;
-  --font-ex: "Fontin SmallCaps", "Fontin-SmallCaps", "Waystone SC", serif;
+  --font-ex: "Fontin SmallCaps", "Fontin-SmallCaps", "Exilix SC", serif;
 }
 
 @layer components {

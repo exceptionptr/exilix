@@ -1,5 +1,5 @@
 //! Finds Path of Exile 2's files in Steam installs, and reads the few game
-//! settings Waystone needs.
+//! settings Exilix needs.
 //!
 //! Only known Steam locations are checked. Nothing else on disk is scanned.
 
@@ -234,7 +234,7 @@ mod tests {
     impl FakeHome {
         fn new(name: &str) -> Self {
             let dir =
-                std::env::temp_dir().join(format!("waystone-game-{name}-{}", std::process::id()));
+                std::env::temp_dir().join(format!("exilix-game-{name}-{}", std::process::id()));
             let _ = fs::remove_dir_all(&dir);
             fs::create_dir_all(&dir).unwrap();
             Self(dir)

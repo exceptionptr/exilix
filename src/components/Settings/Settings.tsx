@@ -162,7 +162,7 @@ export function Settings() {
       ]}
     >
       <header class="ex-row flex shrink-0 items-center justify-between px-4 py-1.5">
-        <h2 class="text-ex-gold">waystone settings</h2>
+        <h2 class="text-ex-gold">exilix settings</h2>
         <span class="ex-hint">esc to close</span>
       </header>
 
@@ -341,8 +341,8 @@ function UpdateSection() {
         return "this copy was built from source and does not update itself";
       case "available":
         return s.manual
-          ? `version ${s.version} is out. install it with pacman`
-          : `version ${s.version} is out. installing restarts waystone`;
+          ? `version ${s.version} is out. update with your aur helper (yay -Syu) or pacman`
+          : `version ${s.version} is out. installing restarts exilix`;
       case "installing":
         return `installing version ${s.version}`;
       case "failed":

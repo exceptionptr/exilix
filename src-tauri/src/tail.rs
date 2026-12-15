@@ -192,7 +192,7 @@ mod tests {
     impl TempLog {
         fn new(name: &str, initial: &str) -> Self {
             let dir =
-                std::env::temp_dir().join(format!("waystone-tail-{name}-{}", std::process::id()));
+                std::env::temp_dir().join(format!("exilix-tail-{name}-{}", std::process::id()));
             fs::create_dir_all(&dir).unwrap();
             let path = dir.join("Client.txt");
             fs::write(&path, initial).unwrap();

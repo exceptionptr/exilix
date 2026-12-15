@@ -1,8 +1,8 @@
 # Fonts
 
 Exile UI uses **Fontin SmallCaps** (© Jos Buivenga, exljbris). Its license
-does not clearly allow shipping it inside an app, so Waystone does not
-bundle it (ADR 0001 E1). When it is installed on the system, Waystone uses
+does not clearly allow shipping it inside an app, so Exilix does not
+bundle it (ADR 0001 E1). When it is installed on the system, Exilix uses
 it (CSS `local()` through fontconfig).
 
 Fallback, bundled here: **Alegreya SC** Regular and Bold, unmodified, from

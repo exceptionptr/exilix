@@ -20,12 +20,14 @@ a layer-shell surface (`src-tauri/src/layer_shell.rs`):
 
 - layer **overlay**, anchored to all four edges, exclusive zone −1, so it
   covers the whole monitor above fullscreen games and panels;
-- on a monitor Waystone picks: `WAYSTONE_MONITOR=<index>` if set, otherwise
+- on a monitor Exilix picks: `EXILIX_MONITOR=<index>` if set, otherwise
   the largest monitor. A settings choice and following the game window
   come next;
-- keyboard mode **none** while clicks pass through to the game, **on
-  demand** while the overlay is interactive, so it never takes focus by
-  itself.
+- keyboard mode **none**, also in edit mode, and **on demand** only after
+  a click into a text field, a dropdown or a hotkey recorder (2026-12-15).
+  It never takes focus by itself, and the game stays the active window
+  while you move widgets: KDE shows its panel above a fullscreen game that
+  is not active.
 
 Otherwise (X11, GNOME, missing library) it stays a normal always-on-top
 window, and the KWin rule is still offered on KDE.

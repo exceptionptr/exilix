@@ -3,19 +3,19 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Waystone: Exile UI for Path of Exile 2 on Linux</title>
+    <title>Exilix: Exile UI for Path of Exile 2 on Linux</title>
     <meta
       name="description"
       content="A Path of Exile 2 overlay for Linux: campaign guide, zone layouts, item info and poe.ninja prices."
     />
-    <meta property="og:title" content="Waystone" />
+    <meta property="og:title" content="Exilix" />
     <meta
       property="og:description"
       content="Exile UI for Path of Exile 2, on Linux"
     />
     <meta
       property="og:image"
-      content="https://exceptionptr.github.io/waystone/images/hero.jpg"
+      content="https://exceptionptr.github.io/exilix/images/hero.jpg"
     />
     <link rel="icon" href="icon.png" />
     <link rel="stylesheet" href="style.css" />
@@ -23,28 +23,28 @@
   <body>
     <nav>
       <div class="wrap">
-        <a href="#top"><img src="icon.png" alt="" />Waystone</a>
+        <a href="#top"><img src="icon.png" alt="" />Exilix</a>
         <a href="#features">Features</a>
         <a href="#download">Download</a>
         <a href="#setup">Setup</a>
         <a href="#questions">Questions</a>
-        <a href="https://github.com/exceptionptr/waystone">GitHub</a>
+        <a href="https://github.com/exceptionptr/exilix">GitHub</a>
       </div>
     </nav>
     <header class="hero" id="top">
-      <h1>Waystone</h1>
+      <h1>Exilix</h1>
       <p>
         Exile UI for Path of Exile 2, on Linux. Campaign guide, zone layouts,
         item info and prices, drawn over your game.
       </p>
       <a class="button main" href="#download">Download</a>
-      <a class="button" href="https://github.com/exceptionptr/waystone"
+      <a class="button" href="https://github.com/exceptionptr/exilix"
         >Source code</a
       >
       <img
         class="shot"
         src="images/hero.jpg"
-        alt="Path of Exile 2 with Waystone's campaign guide and zone layouts"
+        alt="Path of Exile 2 with Exilix's campaign guide and zone layouts"
       />
     </header>
     <main class="wrap">
@@ -274,7 +274,7 @@
       <p style="text-align: center">
         <a
           class="button main"
-          href="https://github.com/exceptionptr/waystone/releases/latest"
+          href="https://github.com/exceptionptr/exilix/releases/latest"
           >Latest release on GitHub</a
         >
       </p>
@@ -286,8 +286,8 @@
         <div class="box">
           <h3>AppImage</h3>
           <p>Runs on most distributions without installing.</p>
-          <pre><code>chmod +x Waystone_*.AppImage
-./Waystone_*.AppImage</code></pre>
+          <pre><code>chmod +x Exilix_*.AppImage
+./Exilix_*.AppImage</code></pre>
           <p>
             Updates itself. Install gtk-layer-shell from your distribution as
             well.
@@ -296,19 +296,19 @@
         <div class="box">
           <h3>Arch, CachyOS</h3>
           <p>The <code>.pkg.tar.zst</code> package.</p>
-          <pre><code>sudo pacman -U waystone-bin-*.pkg.tar.zst</code></pre>
+          <pre><code>sudo pacman -U exilix-bin-*.pkg.tar.zst</code></pre>
           <p>Shows a note when there is a new version to download.</p>
         </div>
         <div class="box">
           <h3>Debian, Ubuntu</h3>
           <p>The <code>.deb</code> package.</p>
-          <pre><code>sudo apt install ./Waystone_*_amd64.deb</code></pre>
+          <pre><code>sudo apt install ./Exilix_*_amd64.deb</code></pre>
           <p>Updates itself and asks for your password.</p>
         </div>
         <div class="box">
           <h3>Fedora</h3>
           <p>The <code>.rpm</code> package.</p>
-          <pre><code>sudo dnf install ./Waystone-*.x86_64.rpm</code></pre>
+          <pre><code>sudo dnf install ./Exilix-*.x86_64.rpm</code></pre>
           <p>Updates itself and asks for your password.</p>
         </div>
       </div>
@@ -318,7 +318,7 @@
         <div class="box">
           <h3>Find the game</h3>
           <p>
-            Start Waystone. It looks for the game's <code>Client.txt</code> in
+            Start Exilix. It looks for the game's <code>Client.txt</code> in
             your Steam libraries. If it finds none, pick the file in Settings;
             it is in the game's <code>logs</code> folder.
           </p>
@@ -326,9 +326,8 @@
         <div class="box">
           <h3>Allow the copy key</h3>
           <p>
-            KDE asks once whether Waystone may control input devices. Tick
-            "Always allow" and click Allow, or <kbd>Ctrl+D</kbd> cannot copy
-            items.
+            KDE asks once whether Exilix may control input devices. Tick "Always
+            allow" and click Allow, or <kbd>Ctrl+D</kbd> cannot copy items.
           </p>
         </div>
         <div class="box">
@@ -352,7 +351,7 @@
       <details>
         <summary>Does it read the game's memory or play for me?</summary>
         <p>
-          No. Waystone reads the game's log file, the item text you copy and,
+          No. Exilix reads the game's log file, the item text you copy and,
           while stash-ninja is on, a picture of the game's window. It never
           reads memory, injects code, moves, uses skills or flasks, clicks items
           or accepts trades. One key press or click sends at most one action.
@@ -361,9 +360,9 @@
       <details>
         <summary>Is it approved by Grinding Gear Games?</summary>
         <p>
-          No. Waystone is a fan project. It is built to stay within one action
-          per key press, but no third-party tool can promise you what the rules
-          will allow.
+          No. Exilix is a fan project. It is built to stay within one action per
+          key press, but no third-party tool can promise you what the rules will
+          allow.
         </p>
       </details>
       <details>
@@ -385,7 +384,7 @@
       <details>
         <summary>Ctrl+D does nothing. What now?</summary>
         <p>
-          Check that item-info is on in Settings. On KDE, Waystone also needs
+          Check that item-info is on in Settings. On KDE, Exilix also needs
           permission to control input devices, because it copies the item for
           you.
         </p>
@@ -395,7 +394,7 @@
         <p>
           No. Use
           <a href="https://github.com/Lailloken/Exile-UI">Exile UI</a> there;
-          Waystone brings its Path of Exile 2 features to Linux.
+          Exilix brings its Path of Exile 2 features to Linux.
         </p>
       </details>
     </main>
@@ -409,9 +408,9 @@
           2.0).
         </p>
         <p>
-          Path of Exile 2 and its artwork belong to Grinding Gear Games.
-          Waystone is free and not affiliated with or endorsed by Grinding Gear
-          Games or Exile UI.
+          Path of Exile 2 and its artwork belong to Grinding Gear Games. Exilix
+          is free and not affiliated with or endorsed by Grinding Gear Games or
+          Exile UI.
         </p>
       </div>
     </footer>

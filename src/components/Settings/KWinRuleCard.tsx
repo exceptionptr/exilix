@@ -8,7 +8,7 @@ export function KWinRuleCard() {
     <Section title="kde window rule (recommended)">
       <span class="ex-hint">
         without gtk-layer-shell, the game can cover the overlay on kde plasma
-        wayland. a window rule keeps waystone above other windows. remove it in
+        wayland. a window rule keeps exilix above other windows. remove it in
         system settings, window rules.
       </span>
       <Show when={kwinError()}>

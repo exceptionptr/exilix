@@ -20,7 +20,7 @@ borderless fullscreen at 3440x1440, game HDR off, desktop HDR on:
   each), the first read was old once; every read from 20 ms on was current.
   The cause is not known.
 
-Not tested: whether Waystone's overlay stays out of the picture (expected,
+Not tested: whether Exilix's overlay stays out of the picture (expected,
 it is a Wayland surface), game HDR on, exclusive fullscreen, DirectX 12,
 other GPUs, and Proton's Wayland driver (no X11 window, so this cannot work).
 

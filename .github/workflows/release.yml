@@ -59,6 +59,16 @@ jobs:
           mkdir -p dist/client && touch dist/client/index.html
           cargo test --manifest-path src-tauri/Cargo.toml
 
+      # The release notes are this version's section of CHANGELOG.md.
+      - name: release notes
+        id: notes
+        run: |
+          v="${GITHUB_REF_NAME#v}"
+          awk -v v="$v" '/^## /{p = index($0, "## " v " ") == 1 || $0 == "## " v; next} p' CHANGELOG.md > notes.md
+          test -s notes.md
+          printf '\n[Install help](https://exceptionptr.github.io/exilix/#download)\n' >> notes.md
+          { echo 'body<<EOF_NOTES'; cat notes.md; echo 'EOF_NOTES'; } >> "$GITHUB_OUTPUT"
+
       - uses: tauri-apps/tauri-action@v1
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -66,8 +76,8 @@ jobs:
           TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
         with:
           tagName: ${{ github.ref_name }}
-          releaseName: "Waystone __VERSION__"
-          releaseBody: "Download the AppImage, or the package for your distribution (.deb, .rpm or .pkg.tar.zst). Install help: https://exceptionptr.github.io/waystone/#download"
+          releaseName: "Exilix __VERSION__"
+          releaseBody: ${{ steps.notes.outputs.body }}
           releaseDraft: true
           prerelease: false
           args: >-

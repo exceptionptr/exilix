@@ -2,25 +2,25 @@
 
 <img src="src-tauri/icons/128x128@2x.png" width="96" alt="">
 
-# Waystone
+# Exilix
 
 **Exile UI for Path of Exile 2, on Linux**
 
 </div>
 
-Waystone is an overlay for Path of Exile 2 that brings
+Exilix is an overlay for Path of Exile 2 that brings
 [Exile UI](https://github.com/Lailloken/Exile-UI)'s features to Linux, with
 Exile UI's look and its data. It is built for KDE Plasma on Wayland and also
 runs on other Linux desktops.
 
-> Waystone is not affiliated with or endorsed by Grinding Gear Games or by
+> Exilix is not affiliated with or endorsed by Grinding Gear Games or by
 > Exile UI.
 
-Website: https://exceptionptr.github.io/waystone/
+Website: https://exceptionptr.github.io/exilix/
 
 ## Features
 
-![Path of Exile 2 with Waystone's campaign guide and zone layouts](site/images/hero.jpg)
+![Path of Exile 2 with Exilix's campaign guide and zone layouts](site/images/hero.jpg)
 
 ### Act-tracker
 
@@ -89,7 +89,7 @@ opacity). Every hotkey can be changed in Settings.
 
 ## Game safety
 
-Waystone reads the game's `Client.txt` log to follow your zone and level. It
+Exilix reads the game's `Client.txt` log to follow your zone and level. It
 never reads game memory and never injects into the game. It sends keys to
 the game only when you press a key or click, and each press sends one
 action:
@@ -106,33 +106,33 @@ no input is sent on a timer. There is no account and no telemetry.
 ## Install
 
 Download the package for your system from the
-[latest release](https://github.com/exceptionptr/waystone/releases/latest)
+[latest release](https://github.com/exceptionptr/exilix/releases/latest)
 (64-bit PCs, x86_64):
 
-| System         | Install                                                      | Updates                       |
-| -------------- | ------------------------------------------------------------ | ----------------------------- |
-| Any (AppImage) | `chmod +x Waystone_*.AppImage`, then `./Waystone_*.AppImage` | in the app                    |
-| Arch, CachyOS  | `sudo pacman -U waystone-bin-*.pkg.tar.zst`                  | note with a download link     |
-| Debian, Ubuntu | `sudo apt install ./Waystone_*_amd64.deb`                    | in the app, asks for password |
-| Fedora         | `sudo dnf install ./Waystone-*.x86_64.rpm`                   | in the app, asks for password |
+| System         | Install                                                  | Updates                       |
+| -------------- | -------------------------------------------------------- | ----------------------------- |
+| Any (AppImage) | `chmod +x Exilix_*.AppImage`, then `./Exilix_*.AppImage` | in the app                    |
+| Arch, CachyOS  | `sudo pacman -U exilix-bin-*.pkg.tar.zst`                | note with a download link     |
+| Debian, Ubuntu | `sudo apt install ./Exilix_*_amd64.deb`                  | in the app, asks for password |
+| Fedora         | `sudo dnf install ./Exilix-*.x86_64.rpm`                 | in the app, asks for password |
 
 For the overlay to stay above a fullscreen game on Wayland, it needs
 gtk-layer-shell. The packages bring it along; for the AppImage, install it
 yourself (`gtk-layer-shell` on Arch and Fedora, `libgtk-layer-shell0` on
-Debian and Ubuntu). Without it, Waystone is a normal always-on-top window,
+Debian and Ubuntu). Without it, Exilix is a normal always-on-top window,
 and on KDE Settings offers a KWin rule that keeps it on top.
 
-At start Waystone asks GitHub whether there is a new version and shows a
+At start Exilix asks GitHub whether there is a new version and shows a
 note. It installs only when you click the button in Settings > general,
 where you can also turn the check off. A copy built from source does not
 update itself.
 
 ## Setup
 
-1. Start Waystone. It looks for `Client.txt` in your Steam libraries and
+1. Start Exilix. It looks for `Client.txt` in your Steam libraries and
    opens Settings. If it is not found, pick it there (it is in the game's
    `logs` folder).
-2. On KDE Plasma (Wayland), KDE asks once whether Waystone may control input
+2. On KDE Plasma (Wayland), KDE asks once whether Exilix may control input
    devices. Tick "Always allow" and click Allow, or `Ctrl+D` cannot copy
    items.
 3. `Ctrl+Shift+F` opens edit mode. Open Settings from the toolbar and turn
@@ -140,9 +140,9 @@ update itself.
 4. Prices use poe.ninja's newest league. You can choose another one, and the
    currency, under stash-ninja or item-info.
 
-The overlay covers the largest monitor. To choose another, start Waystone
-with `WAYSTONE_MONITOR=<index>`; the indexes are in the log
-(`~/.local/share/io.github.exceptionptr.waystone/logs/`).
+The overlay covers the largest monitor. To choose another, start Exilix
+with `EXILIX_MONITOR=<index>`; the indexes are in the log
+(`~/.local/share/io.github.exceptionptr.exilix/logs/`).
 
 ## Development
 
@@ -150,8 +150,8 @@ Requirements: [Bun](https://bun.sh) and the
 [Tauri prerequisites](https://v2.tauri.app/start/prerequisites/) for Linux.
 
 ```bash
-git clone https://github.com/exceptionptr/waystone.git
-cd waystone
+git clone https://github.com/exceptionptr/exilix.git
+cd exilix
 bun install
 bun run tauri dev      # run the app
 bun run tauri build    # release build and packages
@@ -165,11 +165,11 @@ Checks: `bun run typecheck`, `bun run lint`, `bun test`,
 
 - [Exile UI](https://github.com/Lailloken/Exile-UI) by Lailloken (MIT): the
   campaign guide, zone layouts, item and map data and icons in
-  `src/assets/exile-ui/`, and the logic Waystone ports.
+  `src/assets/exile-ui/`, and the logic Exilix ports.
 - [Qutm](https://github.com/Vyary/qutm) by Vyary (Apache 2.0): the code
-  Waystone started from.
+  Exilix started from.
 
-Waystone is licensed under the Apache License 2.0, see [LICENSE](LICENSE)
+Exilix is licensed under the Apache License 2.0, see [LICENSE](LICENSE)
 and [NOTICE](NOTICE). The Exile UI files keep their MIT license
 (`src/assets/exile-ui/LICENSE.md`). Path of Exile 2 and its artwork in the
 screenshots and on the website belong to Grinding Gear Games.

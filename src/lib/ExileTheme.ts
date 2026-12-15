@@ -31,7 +31,7 @@ export const [exileTheme, setExileTheme, hydrateExileTheme] =
   createPersistedSignal<ExileThemeName>("exileTheme", "gray", "gray");
 
 /**
- * Waystone's default text is this many points smaller than Exile UI's size
+ * Exilix's default text is this many points smaller than Exile UI's size
  * for the screen height, which reads too large in the overlay.
  */
 export const BASE_FONT_OFFSET = -3;

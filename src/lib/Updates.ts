@@ -1,4 +1,4 @@
-// Updates from Waystone's GitHub releases (ADR 0006): looks once at start,
+// Updates from Exilix's GitHub releases (ADR 0006): looks once at start,
 // installs only after a click in Settings.
 import { getBundleType } from "@tauri-apps/api/app";
 import { error, info } from "@tauri-apps/plugin-log";
@@ -14,7 +14,7 @@ export const [checkUpdates, setCheckUpdates, hydrateCheckUpdates] =
 
 export type UpdateState =
   | { step: "idle" | "checking" | "latest" | "source" }
-  /** `manual`: pacman installs it, the user downloads it. */
+  /** `manual`: pacman installs it (AUR helper or a downloaded package). */
   | { step: "available"; version: string; manual: boolean }
   | { step: "installing"; version: string }
   | { step: "failed"; reason: string };
@@ -71,13 +71,13 @@ export const lookForUpdateAtStart = async () => {
   if (!checkUpdates()) return;
   await lookForUpdate();
   if (!found) return;
-  setUpdateNote(`waystone ${found.version} is out: settings > general`);
+  setUpdateNote(`exilix ${found.version} is out: settings > general`);
   setTimeout(() => setUpdateNote(""), NOTE_MS);
 };
 
 /** For packages the updater cannot install. */
 export const openReleasePage = () =>
-  openUrl("https://github.com/exceptionptr/waystone/releases/latest").catch(
+  openUrl("https://github.com/exceptionptr/exilix/releases/latest").catch(
     failed,
   );
 

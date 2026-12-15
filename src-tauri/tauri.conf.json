@@ -1,8 +1,8 @@
 {
   "$schema": "https://schema.tauri.app/config/2",
-  "productName": "Waystone",
+  "productName": "Exilix",
   "version": "../package.json",
-  "identifier": "io.github.exceptionptr.waystone",
+  "identifier": "io.github.exceptionptr.exilix",
   "build": {
     "beforeDevCommand": "bun run dev",
     "devUrl": "http://localhost:1420",
@@ -12,7 +12,7 @@
   "app": {
     "windows": [
       {
-        "title": "Waystone",
+        "title": "Exilix",
         "titleBarStyle": "Overlay",
         "hiddenTitle": true,
         "transparent": true,
@@ -36,7 +36,7 @@
     "category": "Game",
     "license": "Apache-2.0",
     "licenseFile": "../LICENSE",
-    "homepage": "https://exceptionptr.github.io/waystone/",
+    "homepage": "https://exceptionptr.github.io/exilix/",
     "shortDescription": "Exile UI for Path of Exile 2 on Linux",
     "linux": {
       "deb": { "recommends": ["libgtk-layer-shell0"] },
@@ -56,7 +56,7 @@
     "updater": {
       "pubkey": "dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXk6IDk4RDNEMEJDNjA5RjA1NzcKUldSM0JaOWd2TkRUbUw5cUEvbHpJTHJrYjFySEt3MXVhZ0VWUG5BUGFmVDkvUGlmZmV5VXBvaTYK",
       "endpoints": [
-        "https://github.com/exceptionptr/waystone/releases/latest/download/latest.json"
+        "https://github.com/exceptionptr/exilix/releases/latest/download/latest.json"
       ]
     }
   }

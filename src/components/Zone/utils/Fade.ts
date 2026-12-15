@@ -1,6 +1,6 @@
 // Exile UI's act-tracker fade ("enable fading", "fade-time"): the guide hides
 // a few seconds after it last changed and shows again on the next change.
-// Exile UI also shows it on hover and while Tab is held; Waystone cannot see
+// Exile UI also shows it on hover and while Tab is held; Exilix cannot see
 // the mouse while clicks pass through on Wayland, and grabbing Tab would take
 // it from the game, so it shows while the overlay is interactive instead.
 import { createPersistedSignal } from "@/lib/PersistedSignal";

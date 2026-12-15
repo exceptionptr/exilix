@@ -1,6 +1,6 @@
 //! PoE2's BuildPlanner loads `.build` files (PoB2 exports them) from
 //! `Documents/My Games/Path of Exile 2/BuildPlanner`. Under Proton or Wine
-//! that folder is deep inside the game's prefix, so Waystone finds it from
+//! that folder is deep inside the game's prefix, so Exilix finds it from
 //! the Client.txt path and copies `.build` files there, also out of `.zip`
 //! files. Only `.build` files are written, under their own file name.
 
@@ -12,7 +12,7 @@ use std::path::{Path, PathBuf};
 use crate::game::POE2_APP_ID;
 
 const GAME_DIR: &str = "Path of Exile 2";
-/// The largest input file and the largest `.build` Waystone handles.
+/// The largest input file and the largest `.build` Exilix handles.
 const MAX_FILE: u64 = 50 * 1024 * 1024;
 
 /// `Documents/My Games/Path of Exile 2/BuildPlanner` for the game whose log
@@ -186,7 +186,7 @@ mod tests {
     impl Tmp {
         fn new(name: &str) -> Self {
             let dir = std::env::temp_dir().join(format!(
-                "waystone-build-planner-{name}-{}",
+                "exilix-build-planner-{name}-{}",
                 std::process::id()
             ));
             let _ = fs::remove_dir_all(&dir);
