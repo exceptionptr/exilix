@@ -23,6 +23,12 @@ export async function trayIcon() {
             disablePassthrough();
           },
         },
+        {
+          // Works whatever has the keyboard, unlike the hotkeys (X11).
+          id: "edit-mode",
+          text: "Edit mode on/off",
+          action: () => togglePassthrough(),
+        },
         sep,
         {
           id: "quit",
