@@ -56,15 +56,17 @@ if (typeof document !== "undefined") {
 
 /**
  * Escape leaves edit mode (and closes Settings). Exilix grabs it on X11 while
- * edit mode is on, and only then (src-tauri/src/escape.rs): in play mode it
+ * edit mode is on, and only then (src-tauri/src/keygrab.rs): in play mode it
  * stays the game's.
  */
 const holdEscape = (on: boolean) =>
-  void invoke("hold_escape", { on }).catch((e) =>
-    error(`escape key: ${String(e)}`),
-  );
+  void invoke("grab_keys", {
+    group: "escape",
+    keys: on ? ["Escape"] : [],
+  }).catch((e) => error(`escape key: ${String(e)}`));
 if (typeof window !== "undefined") {
-  void listen("edit-escape", () => {
+  void listen<{ group: string }>("grabbed-key", (e) => {
+    if (e.payload.group !== "escape") return;
     info("escape: leaving edit mode");
     setShowSettings(false);
     enablePassthrough();

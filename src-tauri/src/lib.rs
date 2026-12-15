@@ -2,10 +2,10 @@ mod build_planner;
 #[cfg(target_os = "linux")]
 mod capture;
 mod client_log;
-mod escape;
 mod focus;
 mod game;
 mod game_window;
+mod keygrab;
 #[cfg(target_os = "linux")]
 mod layer_shell;
 mod stash;
@@ -93,11 +93,11 @@ fn game_in_front() -> bool {
     focus::in_front()
 }
 
-/// Grabs Escape while edit mode is on, so it leaves edit mode instead of
-/// reaching the game (escape.rs).
+/// Grabs a group of keys while the page needs them, replacing the group's
+/// earlier keys (keygrab.rs). Returns the keys that cannot be grabbed.
 #[tauri::command(async)]
-fn hold_escape(on: bool) {
-    escape::hold(on);
+fn grab_keys(group: String, keys: Vec<String>) -> Vec<String> {
+    keygrab::set(&group, &keys)
 }
 
 /// Brings PoE2 back to the front (focus.rs). Does nothing without X11 or
@@ -600,7 +600,7 @@ pub fn run() {
         .setup(|app| {
             migrate_old_store(app.handle());
             focus::watch(app.handle().clone());
-            escape::watch(app.handle().clone());
+            keygrab::watch(app.handle().clone());
             if let Ok(duration) = SystemTime::now().duration_since(UNIX_EPOCH) {
                 info!("tauri start: {}", duration.as_millis());
             }
@@ -653,7 +653,7 @@ pub fn run() {
             set_overlay_interactive,
             game_in_front,
             activate_game,
-            hold_escape,
+            grab_keys,
             game_copy_settings,
             os_copy,
             should_offer_kwin_rule,

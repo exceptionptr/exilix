@@ -1,4 +1,5 @@
-import { register, unregister } from "@tauri-apps/plugin-global-shortcut";
+import { invoke } from "@tauri-apps/api/core";
+import { listen } from "@tauri-apps/api/event";
 import { error } from "@tauri-apps/plugin-log";
 import { showOverlay } from "@/lib/ShowOverlay";
 
@@ -50,23 +51,29 @@ export const decoderKeys = (
 };
 
 let active = new Map<string, () => void>();
+let listening = false;
 
 /**
- * Registers these shortcuts while the act-decoder is shown, and only then,
- * so they never take keys from the game otherwise.
+ * Grabs these keys while the act-decoder is shown, and only then, so they
+ * never take keys from the game otherwise (src-tauri/src/keygrab.rs; the
+ * global-shortcut plugin could freeze when keys changed often).
  */
 export const setDecoderKeys = async (keys: Map<string, () => void>) => {
-  const old = active;
   active = keys;
-  for (const key of old.keys()) {
-    if (!keys.has(key)) await unregister(key).catch(() => {});
+  if (!listening) {
+    listening = true;
+    await listen<{ group: string; key: string }>("grabbed-key", (e) => {
+      if (e.payload.group === "act-decoder" && showOverlay()) {
+        active.get(e.payload.key)?.();
+      }
+    });
   }
-  for (const key of keys.keys()) {
-    if (old.has(key)) continue;
-    // After a page reload the app may still hold the old page's keys.
-    await unregister(key).catch(() => {});
-    await register(key, (e) => {
-      if (e.state === "Pressed" && showOverlay()) active.get(key)?.();
-    }).catch((e) => error(`act-decoder: ${key}: ${e}`));
-  }
+  const bad = await invoke<string[]>("grab_keys", {
+    group: "act-decoder",
+    keys: [...keys.keys()],
+  }).catch((e) => {
+    error(`act-decoder keys: ${String(e)}`);
+    return [];
+  });
+  if (bad.length) error(`act-decoder: cannot use ${bad.join(", ")}`);
 };
