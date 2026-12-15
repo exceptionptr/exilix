@@ -186,6 +186,29 @@
   }
   /* A bordered cell of the item-info tooltip (Exile UI's "Border" text). */
   /* Stash-ninja: a price at the bottom edge of its slot. */
+  /* Edit mode: a grid to line widgets up, as World of Warcraft's edit mode
+     draws it. Fine lines every 40px from the middle, and a gold cross on
+     the middle of the screen. */
+  .edit-grid {
+    background-image:
+      linear-gradient(var(--color-ex-gold), var(--color-ex-gold)),
+      linear-gradient(var(--color-ex-gold), var(--color-ex-gold)),
+      linear-gradient(to right, rgb(255 255 255 / 0.12) 1px, transparent 1px),
+      linear-gradient(to bottom, rgb(255 255 255 / 0.12) 1px, transparent 1px);
+    background-size:
+      2px 100%,
+      100% 2px,
+      40px 40px,
+      40px 40px;
+    /* A 40px tile at calc(50% + 20px) starts exactly at the middle, so a
+       line runs through the gold cross. */
+    background-position:
+      center,
+      center,
+      calc(50% + 20px) 0,
+      0 calc(50% + 20px);
+    background-repeat: no-repeat, no-repeat, repeat, repeat;
+  }
   .stash-price {
     position: fixed;
     z-index: 20;
