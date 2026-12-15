@@ -190,14 +190,15 @@
      draws it. Fine lines every 40px from the middle, and a gold cross on
      the middle of the screen. */
   .edit-grid {
+    --edit-cross: color-mix(in srgb, var(--color-ex-gold) 45%, transparent);
     background-image:
-      linear-gradient(var(--color-ex-gold), var(--color-ex-gold)),
-      linear-gradient(var(--color-ex-gold), var(--color-ex-gold)),
+      linear-gradient(var(--edit-cross), var(--edit-cross)),
+      linear-gradient(var(--edit-cross), var(--edit-cross)),
       linear-gradient(to right, rgb(255 255 255 / 0.12) 1px, transparent 1px),
       linear-gradient(to bottom, rgb(255 255 255 / 0.12) 1px, transparent 1px);
     background-size:
-      2px 100%,
-      100% 2px,
+      1px 100%,
+      100% 1px,
       40px 40px,
       40px 40px;
     /* A 40px tile at calc(50% + 20px) starts exactly at the middle, so a
