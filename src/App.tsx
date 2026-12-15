@@ -44,6 +44,7 @@ import { Settings } from "./components/Settings/Settings";
 import { showSettings } from "./components/Settings/SettingsState";
 import { error, info } from "@tauri-apps/plugin-log";
 import { lookForUpdateAtStart, updateNote } from "./lib/Updates";
+import { lookForDataAtStart } from "./lib/ExileData";
 import { HydratePersistedSignals } from "./lib/CreatePersistedSignal";
 import {
   initZoneChecker,
@@ -85,6 +86,7 @@ function App() {
       // The loaded switch is readable only after Solid applied the write.
       flush();
       void initKdePanels();
+      void lookForDataAtStart();
       return lookForUpdateAtStart();
     });
     loadProfiles();

@@ -18,6 +18,8 @@ permissions:
 
 jobs:
   aur:
+    # Only app versions, not the "data" release (exile-data.yml).
+    if: github.event_name == 'workflow_dispatch' || startsWith(github.event.release.tag_name, 'v')
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v7

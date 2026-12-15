@@ -5,6 +5,7 @@ import { flush } from "solid-js";
 import guideJson from "@/assets/exile-ui/guide-2.json";
 import areasJson from "@/assets/exile-ui/areas-2.json";
 import hintsJson from "@/assets/exile-ui/hints-2.json";
+import { exileJson } from "@/lib/ExileData";
 import { createPersistedSignal } from "@/lib/PersistedSignal";
 import {
   backProgress,
@@ -21,9 +22,16 @@ import {
 } from "./ExileGuide";
 import { onAreaEntered, saveTracker, setTracker, tracker } from "./Tracker";
 
-export const pages = flattenGuide(guideJson as Page[][]);
-export const areas = buildAreas(areasJson as RawArea[][]);
-export const hints: string[] = hintsJson;
+export const pages = exileJson("guide-2.json", guideJson, (d) =>
+  flattenGuide(d as Page[][]),
+);
+export const areas = exileJson("areas-2.json", areasJson, (d) =>
+  buildAreas(d as RawArea[][]),
+);
+export const hints = exileJson("hints-2.json", hintsJson, (d) => {
+  if (!Array.isArray(d)) throw new Error("not a list");
+  return d as string[];
+});
 
 /**
  * Exile UI's guide settings. League start is on by default (Exile UI: off),

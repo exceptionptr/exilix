@@ -1,0 +1,90 @@
+# Keeps Exile UI's data current in installed copies without a new Exilix
+# version (ADR 0008). Every night: pull Exile UI, copy its data the way the
+# app's built-in copy is made (scripts/exile-data.ts), run the app's tests on
+# it, and when it changed, sign the manifest with the release key and publish
+# it on the release "data". The app checks the signature and checksums and
+# uses the data from its next start.
+#
+# Uses master, the code users run: its data.rs says which data format they
+# read. The "data" release is a prerelease and never "latest", so the
+# updater's releases/latest URL keeps pointing at the newest version.
+name: exile data
+
+on:
+  schedule:
+    - cron: "17 4 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency: exile-data
+
+jobs:
+  data:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: master
+
+      - uses: actions/checkout@v7
+        with:
+          repository: Lailloken/Exile-UI
+          path: exile-ui
+          fetch-depth: 1
+
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: 1.4.4
+
+      - run: bun install --frozen-lockfile
+
+      - name: copy the data
+        run: |
+          export EXILE_UI_COMMIT="$(git -C exile-ui rev-parse HEAD)"
+          bun scripts/exile-data.ts exile-ui out
+          cp src/assets/exile-ui/LICENSE.md out/LICENSE.md
+
+      # Data the app's own tests reject is never published.
+      - run: bun test
+
+      - name: changed?
+        id: changed
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if gh release download data -p manifest.json -D old 2>/dev/null &&
+            [ "$(jq -cS '[.format, .files]' old/manifest.json)" = "$(jq -cS '[.format, .files]' out/manifest.json)" ]; then
+            echo "same data as published"
+            echo "publish=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "publish=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: sign
+        if: steps.changed.outputs.publish == 'true'
+        env:
+          TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
+          TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
+        run: |
+          bunx tauri signer sign out/manifest.json
+          # The app reads the plain minisign file, as minisign writes it.
+          base64 -d out/manifest.json.sig > out/manifest.minisig
+          rm out/manifest.json.sig
+
+      - name: publish
+        if: steps.changed.outputs.publish == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release view data >/dev/null 2>&1 ||
+            gh release create data --prerelease --latest=false \
+              --title "Exile UI data" \
+              --notes "Exile UI's data (https://github.com/Lailloken/Exile-UI, MIT, see LICENSE.md) for Exilix's auto data. Updated by the exile data workflow; Exilix downloads it by itself."
+          # The files first and the manifest last, so a copy that looks in
+          # between still finds the files its manifest names.
+          cd out
+          gh release upload data --clobber $(ls | grep -v '^manifest')
+          gh release upload data --clobber manifest.json manifest.minisig
+          jq '{version, source}' manifest.json
