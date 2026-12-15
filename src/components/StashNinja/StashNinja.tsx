@@ -63,6 +63,7 @@ function Tags(props: { tab: StashTab; index: number }) {
       y: 0,
       height: window.innerHeight,
       in_folder: false,
+      covered: [],
     };
   const rect = (slot: Slot) => slotRect(slot, view());
   const price = (slot: Slot) => priceOf(props.tab.types, slot.id);
@@ -74,11 +75,15 @@ function Tags(props: { tab: StashTab; index: number }) {
       ]}
     >
       <For each={props.tab.slots}>
-        {(slot) => (
+        {(slot, i) => (
           <Show when={price(slot)}>
             {(p) => (
               <div
-                class="stash-price"
+                class={[
+                  "stash-price",
+                  // Under the game's tooltip for an item.
+                  { invisible: openView()?.covered.includes(i()) },
+                ]}
                 style={{
                   left: `${rect(slot).x}px`,
                   top: `${rect(slot).y + rect(slot).height}px`,

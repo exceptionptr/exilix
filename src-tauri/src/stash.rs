@@ -102,7 +102,12 @@ pub fn region(window_height: u32, tabs: &[TabLayout]) -> (u32, u32) {
 
 /// Whether the slot at (x, y) has a frame on at least three of four sides;
 /// an item's glow or the mouse may hide one.
-fn has_frame(image: &Gray, (x, y, width, height): Slot, scale: f64) -> bool {
+fn has_frame(image: &Gray, slot: Slot, scale: f64) -> bool {
+    sides(image, slot, scale).iter().filter(|s| **s).count() >= 3
+}
+
+/// Which sides of the slot show a frame: top, bottom, left, right.
+fn sides(image: &Gray, (x, y, width, height): Slot, scale: f64) -> [bool; 4] {
     let px = |v: f64| (v * scale).floor() as i64;
     let reach = (3.0 * scale).ceil() as i64;
     let inset = width.min(height) / 6.0;
@@ -122,7 +127,23 @@ fn has_frame(image: &Gray, (x, y, width, height): Slot, scale: f64) -> bool {
             bright - dark >= CONTRAST && dark < bright / 3.0
         })
     };
-    sides.iter().filter(framed).count() >= 3
+    [0, 1, 2, 3].map(|i| framed(&&sides[i]))
+}
+
+/// Which of the open tab's slots are covered, mostly by an item's tooltip:
+/// their frame is gone, or the bottom of it, where the price tag sits.
+pub fn covered(image: &Gray, window_height: u32, tab: &TabLayout, in_folder: bool) -> Vec<usize> {
+    let scale = f64::from(window_height) / BASE;
+    let down = if in_folder { FOLDER } else { 0.0 };
+    tab.slots
+        .iter()
+        .enumerate()
+        .filter(|(_, (x, y, w, h))| {
+            let s = sides(image, (*x, y + down, *w, *h), scale);
+            !s[1] || s.iter().filter(|v| **v).count() < 3
+        })
+        .map(|(i, _)| i)
+        .collect()
 }
 
 fn score_tab(image: &Gray, window_height: u32, tab: &TabLayout, needed: f64) -> Found {
@@ -296,6 +317,53 @@ mod tests {
         assert_eq!(open, None, "{found:?}");
         let (open, found) = find_tab(&image, 1440, &supported(), Some(0));
         assert_eq!(open, Some((0, false)), "{found:?}");
+    }
+
+    /// On the real pictures no slot is covered.
+    #[test]
+    fn nothing_covered_without_a_tooltip() {
+        let tabs = supported();
+        for (image, tab, folder) in [
+            (CURRENCY, 0, false),
+            (ESSENCES, 1, true),
+            (RUNES, 2, true),
+            (RUNES2, 3, true),
+            (SOULCORES, 4, true),
+            (IDOLS, 5, true),
+            (ANCIENT, 6, true),
+            (FRAGMENTS, 7, true),
+        ] {
+            let hidden = covered(&load(image), 1440, &tabs[tab], folder);
+            assert!(hidden.is_empty(), "tab {tab}: {hidden:?}");
+        }
+    }
+
+    /// The box of the tooltip test covers exactly the slots under it, and
+    /// the ones whose bottom edge it covers.
+    #[test]
+    fn a_tooltip_covers_the_slots_under_it() {
+        let mut image = load(CURRENCY);
+        let (left, right, top, bottom) = (40.0, 500.0, 190.0, 400.0);
+        for y in top as usize..bottom as usize {
+            image.pixels[y * image.width + left as usize..y * image.width + right as usize].fill(8);
+        }
+        let tab = &supported()[0];
+        let hidden = covered(&image, 1440, tab, false);
+        assert!(!hidden.is_empty());
+        let scale = 1440.0 / BASE;
+        for (i, (x, y, w, h)) in tab.slots.iter().enumerate() {
+            let (x0, x1) = (x * scale, (x + w) * scale);
+            let (y0, y1) = (y * scale, (y + h) * scale);
+            let inside = |a: f64, lo: f64, hi: f64| a > lo + 4.0 && a < hi - 4.0;
+            let bottom_under = inside(y1, top, bottom) && x0 > left && x1 < right;
+            let clear = x1 < left - 4.0 || x0 > right + 4.0 || y1 < top - 4.0 || y0 > bottom + 4.0;
+            if bottom_under {
+                assert!(hidden.contains(&i), "slot {i} is under the box");
+            }
+            if clear {
+                assert!(!hidden.contains(&i), "slot {i} is clear of the box");
+            }
+        }
     }
 
     #[test]
