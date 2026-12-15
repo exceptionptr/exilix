@@ -374,6 +374,8 @@ struct StashView {
     height: u32,
     /// The tab is inside a folder, which moves its slots down.
     in_folder: bool,
+    /// Slots covered by a tooltip, whose tags are hidden.
+    covered: Vec<usize>,
 }
 
 /// Looks at the game's window once and checks which of these tabs is open.
@@ -397,6 +399,7 @@ fn find_stash_tab(
         y: game.y - oy,
         height: game.height,
         in_folder,
+        covered: stash::covered(&image, game.height, &tabs[tab], in_folder),
     }))
 }
 

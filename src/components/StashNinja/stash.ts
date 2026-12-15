@@ -102,6 +102,8 @@ export interface StashView {
   y: number;
   height: number;
   in_folder: boolean;
+  /** Slots covered by a tooltip: their tags are hidden. */
+  covered: number[];
 }
 
 /** A slot's rectangle in overlay pixels. */
