@@ -14,6 +14,8 @@ const NEEDED: f64 = 0.8;
 /// The share that keeps the tab found last: an item's tooltip covers slots.
 /// Another open tab scored 0.47 at most in the test pictures.
 const NEEDED_TO_STAY: f64 = 0.55;
+/// A frame darker than this share of the tab's median is under a tooltip.
+const COVERED_BELOW: f64 = 0.5;
 
 /// A grayscale picture.
 pub struct Gray {
@@ -103,11 +105,12 @@ pub fn region(window_height: u32, tabs: &[TabLayout]) -> (u32, u32) {
 /// Whether the slot at (x, y) has a frame on at least three of four sides;
 /// an item's glow or the mouse may hide one.
 fn has_frame(image: &Gray, slot: Slot, scale: f64) -> bool {
-    sides(image, slot, scale).iter().filter(|s| **s).count() >= 3
+    sides(image, slot, scale).iter().flatten().count() >= 3
 }
 
-/// Which sides of the slot show a frame: top, bottom, left, right.
-fn sides(image: &Gray, (x, y, width, height): Slot, scale: f64) -> [bool; 4] {
+/// The sides of the slot that show a frame (top, bottom, left, right), with
+/// how bright the frame is.
+fn sides(image: &Gray, (x, y, width, height): Slot, scale: f64) -> [Option<f64>; 4] {
     let px = |v: f64| (v * scale).floor() as i64;
     let reach = (3.0 * scale).ceil() as i64;
     let inset = width.min(height) / 6.0;
@@ -121,26 +124,35 @@ fn sides(image: &Gray, (x, y, width, height): Slot, scale: f64) -> [bool; 4] {
         let lines: Option<Vec<f64>> = (at - reach..=at + reach)
             .map(|i| image.line(horizontal, i, from, to))
             .collect();
-        lines.is_some_and(|lines| {
-            let bright = lines.iter().copied().fold(0.0, f64::max);
-            let dark = lines.iter().copied().fold(255.0, f64::min);
-            bright - dark >= CONTRAST && dark < bright / 3.0
-        })
+        let lines = lines?;
+        let bright = lines.iter().copied().fold(0.0, f64::max);
+        let dark = lines.iter().copied().fold(255.0, f64::min);
+        (bright - dark >= CONTRAST && dark < bright / 3.0).then_some(bright)
     };
     [0, 1, 2, 3].map(|i| framed(&&sides[i]))
 }
 
 /// Which of the open tab's slots are covered, mostly by an item's tooltip:
-/// their frame is gone, or the bottom of it, where the price tag sits.
+/// their frame is gone, or the bottom of it, where the price tag sits. The
+/// tooltip is see-through, so a frame under it still shows, but far darker:
+/// a side counts only at half the brightness of the tab's frames (on clean
+/// pictures every side has two thirds of it, under a tooltip a third).
 pub fn covered(image: &Gray, window_height: u32, tab: &TabLayout, in_folder: bool) -> Vec<usize> {
     let scale = f64::from(window_height) / BASE;
     let down = if in_folder { FOLDER } else { 0.0 };
-    tab.slots
+    let all: Vec<[Option<f64>; 4]> = tab
+        .slots
         .iter()
+        .map(|(x, y, w, h)| sides(image, (*x, y + down, *w, *h), scale))
+        .collect();
+    let mut bright: Vec<f64> = all.iter().flatten().flatten().copied().collect();
+    bright.sort_by(f64::total_cmp);
+    let least = bright.get(bright.len() / 2).copied().unwrap_or(0.0) * COVERED_BELOW;
+    all.iter()
         .enumerate()
-        .filter(|(_, (x, y, w, h))| {
-            let s = sides(image, (*x, y + down, *w, *h), scale);
-            !s[1] || s.iter().filter(|v| **v).count() < 3
+        .filter(|(_, s)| {
+            let lit = |side: &Option<f64>| side.is_some_and(|b| b >= least);
+            !lit(&s[1]) || s.iter().filter(|side| lit(side)).count() < 3
         })
         .map(|(i, _)| i)
         .collect()
@@ -339,13 +351,24 @@ mod tests {
     }
 
     /// The box of the tooltip test covers exactly the slots under it, and
-    /// the ones whose bottom edge it covers.
+    /// the ones whose bottom edge it covers: a solid box, and a see-through
+    /// one as the game draws it (frames under it at about 30%, measured on a
+    /// screenshot of an exalted orb's tooltip on the currency tab).
     #[test]
     fn a_tooltip_covers_the_slots_under_it() {
+        for see_through in [0.0, 0.3] {
+            tooltip_box(see_through);
+        }
+    }
+
+    fn tooltip_box(see_through: f64) {
         let mut image = load(CURRENCY);
         let (left, right, top, bottom) = (40.0, 500.0, 190.0, 400.0);
         for y in top as usize..bottom as usize {
-            image.pixels[y * image.width + left as usize..y * image.width + right as usize].fill(8);
+            let row = y * image.width;
+            for p in &mut image.pixels[row + left as usize..row + right as usize] {
+                *p = (f64::from(*p) * see_through) as u8;
+            }
         }
         let tab = &supported()[0];
         let hidden = covered(&image, 1440, tab, false);
