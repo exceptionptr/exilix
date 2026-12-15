@@ -16,6 +16,7 @@ import {
 } from "./PoeNinja";
 import { hydrateCheckUpdates } from "./Updates";
 import { hydrateOnlyOverGame } from "./GameInFront";
+import { hydrateHidePanels, hydrateSavedPanels } from "./KdePanels";
 import { hydrateItemInfo } from "@/components/ItemInfo/ItemInfoState";
 import { hydrateMapInfoMods } from "@/components/MapInfo/MapInfoState";
 import {
@@ -69,5 +70,7 @@ export const HydratePersistedSignals = async () => {
     hydrateZone(),
     hydrateCheckUpdates(),
     hydrateOnlyOverGame(),
+    hydrateHidePanels(),
+    hydrateSavedPanels(),
   ]);
 };

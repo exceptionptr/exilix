@@ -14,7 +14,7 @@ use tauri_plugin_log::log::{info, warn};
 use x11rb::connection::Connection;
 use x11rb::protocol::Event;
 use x11rb::protocol::xproto::{
-    Atom, AtomEnum, ChangeWindowAttributesAux, ConnectionExt, EventMask, Window,
+    Atom, AtomEnum, ChangeWindowAttributesAux, ClientMessageEvent, ConnectionExt, EventMask, Window,
 };
 
 static IN_FRONT: AtomicBool = AtomicBool::new(true);
@@ -80,4 +80,48 @@ fn game_active(conn: &impl Connection, root: Window, active: Atom, class: &[u8])
         .ok()
         .and_then(|c| c.reply().ok())
         .is_some_and(|p| p.value.split(|b| *b == 0).any(|s| s == class))
+}
+
+/// The game's window: the client window with the game's class.
+fn find_game(conn: &impl Connection, root: Window, class: &[u8]) -> Result<Window, Error> {
+    let list = conn.intern_atom(false, b"_NET_CLIENT_LIST")?.reply()?.atom;
+    let windows: Vec<Window> = conn
+        .get_property(false, root, list, AtomEnum::WINDOW, 0, 4096)?
+        .reply()?
+        .value32()
+        .map(Iterator::collect)
+        .unwrap_or_default();
+    windows
+        .into_iter()
+        .find(|w| {
+            conn.get_property(false, *w, AtomEnum::WM_CLASS, AtomEnum::STRING, 0, 256)
+                .ok()
+                .and_then(|c| c.reply().ok())
+                .is_some_and(|p| p.value.split(|b| *b == 0).any(|s| s == class))
+        })
+        .ok_or_else(|| "the game's window was not found".into())
+}
+
+/// Brings the game back to the front after Exilix had the keyboard, the way
+/// a taskbar click does: a `_NET_ACTIVE_WINDOW` request with source 2
+/// (pager) to the window manager. Window management only; nothing is sent
+/// to the game.
+pub fn activate_game() -> Result<(), Error> {
+    let (conn, screen) = x11rb::connect(None)?;
+    let root = conn.setup().roots[screen].root;
+    let class = format!("steam_app_{POE2_APP_ID}");
+    let game = find_game(&conn, root, class.as_bytes())?;
+    let active = conn
+        .intern_atom(false, b"_NET_ACTIVE_WINDOW")?
+        .reply()?
+        .atom;
+    let request = ClientMessageEvent::new(32, game, active, [2u32, 0, 0, 0, 0]);
+    conn.send_event(
+        false,
+        root,
+        EventMask::SUBSTRUCTURE_REDIRECT | EventMask::SUBSTRUCTURE_NOTIFY,
+        request,
+    )?;
+    conn.flush()?;
+    Ok(())
 }

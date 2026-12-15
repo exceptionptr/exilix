@@ -28,6 +28,7 @@ import {
   onlyOverGame,
   stopGameInFront,
 } from "./lib/GameInFront";
+import { initKdePanels } from "./lib/KdePanels";
 import { Zone, showZone } from "./components/Zone/Zone";
 import { ItemInfo } from "./components/ItemInfo/ItemInfo";
 import { ActDecoder } from "./components/ActDecoder/ActDecoder";
@@ -83,6 +84,7 @@ function App() {
     void HydratePersistedSignals().then(() => {
       // The loaded switch is readable only after Solid applied the write.
       flush();
+      void initKdePanels();
       return lookForUpdateAtStart();
     });
     loadProfiles();
@@ -149,7 +151,7 @@ function App() {
           class="min-h-dvh min-w-dvw"
           onClick={() => {
             if (closeOverlay()) {
-              invoke("alt_tab");
+              void invoke("activate_game");
               enablePassthrough();
             }
           }}
