@@ -10,20 +10,45 @@ const [passthrough, setPassthrough] = createSignal(false);
 const setInteractive = (interactive: boolean) =>
   void invoke("set_overlay_interactive", { interactive }).catch(() => {});
 
+/**
+ * Controls you type into. Edit mode is otherwise mouse-only, so the overlay
+ * takes the keyboard only after a click on one of these. Until then the game
+ * stays the active window, and KDE keeps its panel hidden behind the
+ * fullscreen game (it shows the panel above an inactive one).
+ */
+const TYPING =
+  "input:not([type=checkbox]):not([type=radio]):not([type=range]), textarea, select, [data-keyboard]";
+
+let typing = false;
+const setTyping = (on: boolean) => {
+  if (on === typing) return;
+  typing = on;
+  setInteractive(on);
+  if (on) void appWindow.setFocus();
+};
+
+/** In edit mode, a click decides whether the overlay needs the keyboard. */
+const onPointerDown = (e: PointerEvent) => {
+  if (untrack(passthrough)) return;
+  setTyping(e.target instanceof Element && e.target.closest(TYPING) !== null);
+};
+if (typeof document !== "undefined") {
+  document.addEventListener("pointerdown", onPointerDown, true);
+}
+
 const enablePassthrough = () => {
   setPassthrough(true);
   appWindow.setIgnoreCursorEvents(true);
+  typing = false;
   setInteractive(false);
 };
 
-// The overlay starts without keyboard focus (tauri.conf.json `focus: false`)
-// and only takes it when the user makes it interactive, so starting the app
-// never pulls focus away from the game or the desktop.
+// The overlay starts without keyboard focus (tauri.conf.json `focus: false`).
+// Edit mode only takes clicks; the keyboard follows a click into a text field
+// (onPointerDown), so the game keeps focus while you move widgets.
 const disablePassthrough = () => {
   setPassthrough(false);
   appWindow.setIgnoreCursorEvents(false);
-  setInteractive(true);
-  void appWindow.setFocus();
 };
 
 /**

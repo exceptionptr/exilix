@@ -19,6 +19,7 @@ export function ShortcutRecorder(props: { name: string; description: string }) {
         <button
           type="button"
           class="ex-button"
+          data-keyboard
           onClick={recorder.startRecording}
           disabled={recorder.isRecording()}
         >
