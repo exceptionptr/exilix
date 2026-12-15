@@ -6,7 +6,7 @@
     <title>Exilix: Exile UI for Path of Exile 2 on Linux</title>
     <meta
       name="description"
-      content="A Path of Exile 2 overlay for Linux: campaign guide, zone layouts, item info and poe.ninja prices."
+      content="A Path of Exile 2 overlay for Linux: campaign guide, zone layouts, item info and poe.ninja prices, with Exile UI's data kept current."
     />
     <meta property="og:title" content="Exilix" />
     <meta
@@ -23,7 +23,7 @@
   <body>
     <nav>
       <div class="wrap">
-        <a href="#top"><img src="icon.png" alt="" />Exilix</a>
+        <a href="#top"><img src="icon.png" alt="" /><span>Exilix</span></a>
         <a href="#features">Features</a>
         <a href="#download">Download</a>
         <a href="#setup">Setup</a>
@@ -85,13 +85,20 @@
               <p>Hotkey: <kbd>Ctrl+Tab</kbd></p>
               <ul>
                 <li>Shows every known layout of the zone you are in</li>
+                <li>Opens by itself in zones that have layouts</li>
                 <li>
                   <kbd>Ctrl+3</kbd> to <kbd>Ctrl+0</kbd> picks the one that
                   matches
                 </li>
                 <li><kbd>Ctrl+-</kbd> starts the zone over</li>
                 <li>Rule out, flip and rotate layouts in edit mode</li>
+                <li>
+                  Drag it and resize it with the mouse wheel, even in town
+                </li>
               </ul>
+              <p class="note">
+                Its keys are taken from the game only while it is shown
+              </p>
             </div>
           </div>
           <img
@@ -176,6 +183,8 @@
                 <li>Follows the tab you open</li>
                 <li>Currency, essences and fragments</li>
                 <li>Runes, soul cores, idols and ancient augments</li>
+                <li>Hides the tags under an item's tooltip</li>
+                <li>Stays on or off after a restart</li>
                 <li>
                   In <img src="images/exalted.png" alt="exalted" />,
                   <img src="images/chaos.png" alt="chaos" /> or
@@ -268,6 +277,62 @@
             loading="lazy"
           />
         </section>
+        <section class="feature alone">
+          <div class="info">
+            <div class="card">
+              <header>
+                <h3>Overlay</h3>
+                <span>Only over your game</span>
+              </header>
+              <p>Hotkey: <kbd>Ctrl+Shift+F</kbd> for edit mode</p>
+              <ul>
+                <li>
+                  Shows only while Path of Exile 2 is in front: switch to
+                  Discord and it is gone
+                </li>
+                <li>
+                  Edit mode draws a grid to line widgets up;
+                  <kbd>Esc</kbd> leaves it
+                </li>
+                <li>
+                  The game keeps the keyboard; Exilix takes it only while you
+                  type
+                </li>
+                <li>
+                  On KDE Plasma, hides the panels while you type, if you like
+                </li>
+                <li>Every hotkey can be changed</li>
+              </ul>
+              <p class="note">Settings > general</p>
+            </div>
+          </div>
+        </section>
+        <section class="feature alone">
+          <div class="info">
+            <div class="card">
+              <header>
+                <h3>Always current</h3>
+                <span>Exile UI's data, nightly</span>
+              </header>
+              <p>Without a new Exilix version</p>
+              <ul>
+                <li>
+                  A nightly check picks up Exile UI's changes to the guide, item
+                  and map mods and stash layouts
+                </li>
+                <li>
+                  Exilix's tests run on the new data before it is published
+                </li>
+                <li>Signed with Exilix's key and checked file by file</li>
+                <li>
+                  Used from the next start; a file that does not load falls back
+                  to the built-in one
+                </li>
+              </ul>
+              <p class="note">On by default, in Settings > general > updates</p>
+            </div>
+          </div>
+        </section>
       </div>
 
       <h2 id="download">Download</h2>
@@ -283,6 +348,12 @@
         other Linux desktops.
       </p>
       <div class="boxes">
+        <div class="box">
+          <h3>Arch (AUR)</h3>
+          <p>The <code>exilix-bin</code> package, for any AUR helper.</p>
+          <pre><code>yay -S exilix-bin</code></pre>
+          <p>Updates with your AUR helper, like any package.</p>
+        </div>
         <div class="box">
           <h3>AppImage</h3>
           <p>Runs on most distributions without installing.</p>
@@ -319,8 +390,9 @@
           <h3>Find the game</h3>
           <p>
             Start Exilix. It looks for the game's <code>Client.txt</code> in
-            your Steam libraries. If it finds none, pick the file in Settings;
-            it is in the game's <code>logs</code> folder.
+            your Steam libraries. If it finds none, for example with the
+            standalone client, pick the file in Settings; it is in the game's
+            <code>logs</code> folder.
           </p>
         </div>
         <div class="box">
@@ -335,7 +407,7 @@
           <p>
             <kbd>Ctrl+Shift+F</kbd> opens edit mode: open Settings from the
             toolbar, where item-info, stash-ninja and search-strings start
-            switched off. Press it again to play.
+            switched off. Press it again, or <kbd>Esc</kbd>, to play.
           </p>
         </div>
         <div class="box">
@@ -368,9 +440,29 @@
       <details>
         <summary>What does it send over the internet?</summary>
         <p>
-          It loads prices from poe.ninja and asks GitHub for new versions, which
-          you can turn off. There is no account and no telemetry. Pictures of
-          the game are never saved or sent.
+          It loads prices from poe.ninja, and asks GitHub for new versions and
+          for Exile UI's newest data; both can be turned off. There is no
+          account and no telemetry. Pictures of the game are never saved or
+          sent.
+        </p>
+      </details>
+      <details>
+        <summary>What happens when Exile UI updates its guide or data?</summary>
+        <p>
+          A GitHub workflow checks Exile UI every night. When its data changed,
+          Exilix's tests run on it, and only data that passes is signed and
+          published. Exilix downloads it at start, checks the signature and
+          every file, and uses it from the next start. If Exile UI changes the
+          format of its data, Exilix keeps the data it has until a new Exilix
+          version can read it.
+        </p>
+      </details>
+      <details>
+        <summary>Does it work with the standalone client?</summary>
+        <p>
+          Yes. Exilix finds the game's window by its title, under Wine, Lutris
+          or Bottles too. Pick the client's <code>Client.txt</code> in Settings;
+          Exilix only finds it by itself in Steam libraries.
         </p>
       </details>
       <details>
@@ -387,6 +479,16 @@
           Check that item-info is on in Settings. On KDE, Exilix also needs
           permission to control input devices, because it copies the item for
           you.
+        </p>
+      </details>
+      <details>
+        <summary>Something does not work. Where do I report it?</summary>
+        <p>
+          Open an
+          <a href="https://github.com/exceptionptr/exilix/issues/new/choose"
+            >issue on GitHub</a
+          >. Settings > general > open log folder shows <code>Exilix.log</code>;
+          attach it to the report.
         </p>
       </details>
       <details>

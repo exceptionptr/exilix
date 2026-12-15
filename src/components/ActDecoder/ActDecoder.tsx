@@ -4,8 +4,14 @@ import { decoderKeys, setDecoderKeys } from "./digitKeys";
 import { passthrough } from "@/lib/Passthrough";
 import { tracker } from "../Zone/utils/Tracker";
 import {
+  actDecoderPos,
   actDecoderSize,
+  autoOpen,
   decoderOpen,
+  setActDecoderPos,
+  setActDecoderSize,
+  SIZE_MAX,
+  SIZE_MIN,
   layoutKeys,
   resetKeys,
   opsOf,
@@ -48,6 +54,9 @@ const CONTROLS = import.meta.glob<string>(
   "@/assets/exile-ui/act-decoder/*.png",
   { eager: true, query: "?url", import: "default" },
 );
+/** Clearfell, three layouts: the preview where the zone has none. */
+const PREVIEW_ZONE = "g1_2";
+
 const control = (name: string) =>
   CONTROLS[`/src/assets/exile-ui/act-decoder/${name}.png`] ?? "";
 
@@ -59,17 +68,24 @@ const control = (name: string) =>
  * tile shows its key top right. In edit mode the images stay
  * up and can be narrowed down: click a layout to open its sub-layouts or
  * keep only it, right-click to rule it out, and turn or flip an image to
- * match the minimap.
+ * match the minimap. In edit mode it can also be dragged by its bar and
+ * resized with the mouse wheel; where the zone has no layouts (towns), it
+ * shows Clearfell's as a preview.
  */
 export function ActDecoder() {
   createShortcut("actDecoder", "Control+Tab", false, () =>
     setDecoderOpen(!decoderOpen()),
   );
 
-  const area = () => tracker.zone;
+  const editing = () => !passthrough();
+  /** In edit mode without layouts here: show Clearfell's to place it. */
+  const preview = () =>
+    editing() && zoneLayouts(FILES, tracker.zone).length === 0;
+  const area = () => (preview() ? PREVIEW_ZONE : tracker.zone);
   const layouts = () => zoneLayouts(FILES, area());
   const shown = () => visibleLayouts(layouts(), selectionOf(area()));
-  const editing = () => !passthrough();
+  /** Choices and keys act on real zones only, not on the preview. */
+  const choosing = () => editing() && !preview();
   // Layouts are numbered without the notes, so number and key agree.
   const numbered = () => shown().filter((n) => !isNote(n));
   const count = () => numbered().length;
@@ -79,6 +95,7 @@ export function ActDecoder() {
     `min(${Math.round(600 * actDecoderSize() * (isNote(name) ? 0.66 : 1))}px, calc((100vh - 4em) / ${count() + 0.33}))`;
 
   const shownNow = () => layouts().length > 0 && (decoderOpen() || editing());
+  const keysNow = () => shownNow() && !preview();
   const keys = () =>
     decoderKeys(
       shortcuts["actDecoder"] ?? "Control+Tab",
@@ -89,7 +106,7 @@ export function ActDecoder() {
   const keyOf = (name: string) =>
     count() > 1 ? keys().layouts[numbered().indexOf(name)]?.label : undefined;
   createEffect(
-    () => (shownNow() ? keys() : undefined),
+    () => (keysNow() ? keys() : undefined),
     (k) => {
       const map = new Map<string, () => void>();
       if (k) {
@@ -106,11 +123,70 @@ export function ActDecoder() {
   );
   onSettled(() => () => void setDecoderKeys(new Map()));
 
+  // Entering a zone with layouts opens them, if the user wants that;
+  // Ctrl+Tab still closes them.
+  createEffect(
+    () => tracker.zone,
+    (zone) => {
+      if (autoOpen() && zoneLayouts(FILES, zone).length > 0) {
+        setDecoderOpen(true);
+      }
+    },
+  );
+
+  let panel: HTMLDivElement | undefined;
+  /** Drag by the bar: the panel follows the pointer, saved on release. */
+  const drag = (down: PointerEvent) => {
+    if (!panel || down.button !== 0) return;
+    down.preventDefault();
+    const box = panel.getBoundingClientRect();
+    const dx = down.clientX - box.left;
+    const dy = down.clientY - box.top;
+    const bar = down.currentTarget as HTMLElement;
+    bar.setPointerCapture(down.pointerId);
+    let at = { x: box.left, y: box.top };
+    const move = (e: PointerEvent) => {
+      at = {
+        x: Math.min(Math.max(e.clientX - dx, 0), innerWidth - box.width),
+        y: Math.min(Math.max(e.clientY - dy, 0), innerHeight - box.height),
+      };
+      if (panel) {
+        panel.style.left = `${at.x}px`;
+        panel.style.top = `${at.y}px`;
+        panel.style.translate = "none";
+      }
+    };
+    const up = () => {
+      bar.removeEventListener("pointermove", move);
+      bar.removeEventListener("pointerup", up);
+      void setActDecoderPos({ x: at.x / innerWidth, y: at.y / innerHeight });
+    };
+    bar.addEventListener("pointermove", move);
+    bar.addEventListener("pointerup", up);
+  };
+  /** Mouse wheel in edit mode: the same size as the Settings slider. */
+  const wheel = (e: WheelEvent) => {
+    if (!editing()) return;
+    e.preventDefault();
+    const step = e.deltaY < 0 ? 0.05 : -0.05;
+    const next = Math.round((actDecoderSize() + step) * 100) / 100;
+    void setActDecoderSize(Math.min(Math.max(next, SIZE_MIN), SIZE_MAX));
+  };
+  const place = () => {
+    const p = actDecoderPos();
+    return p
+      ? { left: `${p.x * 100}vw`, top: `${p.y * 100}vh`, translate: "none" }
+      : {};
+  };
+
   return (
     <Show when={shownNow()}>
       <div
         id="act-decoder"
+        ref={panel}
         class="fixed top-1/2 left-0 z-20 flex -translate-y-1/2 flex-col gap-[0.5vh] p-[0.5vh]"
+        style={place()}
+        onWheel={wheel}
       >
         {/* The images are drawn on black: this filter turns the black
             transparent, so the panel background below each image (global
@@ -124,6 +200,30 @@ export function ActDecoder() {
           </filter>
         </svg>
         <Show when={editing()}>
+          <div
+            class="ex-panel flex cursor-move items-center justify-between gap-2 px-2 py-0.5 text-[0.85em] text-ex-gold select-none"
+            title="drag to move, mouse wheel to resize"
+            onPointerDown={drag}
+          >
+            <span>act-decoder{preview() ? ": preview" : ""}</span>
+            <Show when={actDecoderPos()}>
+              <button
+                type="button"
+                class="ex-button p-0.5"
+                title="reset position: back to the left edge"
+                onPointerDown={(e) => e.stopPropagation()}
+                onClick={() => void setActDecoderPos(null)}
+              >
+                <img
+                  class="h-[1.2em]"
+                  src={control("revert")}
+                  alt="reset position"
+                />
+              </button>
+            </Show>
+          </div>
+        </Show>
+        <Show when={choosing()}>
           <div class="flex gap-1">
             <Show when={zoneChanged(area())}>
               <button
@@ -164,16 +264,16 @@ export function ActDecoder() {
                   )}
                 </Show>
                 <img
-                  class={["h-full w-full", { "cursor-pointer": editing() }]}
+                  class={["h-full w-full", { "cursor-pointer": choosing() }]}
                   style={{
                     transform: transformOf(opsOf(area(), name)),
                     filter: "url(#act-decoder-black)",
                   }}
                   src={imageOf(area(), name)}
                   alt={`layout ${name}`}
-                  onClick={() => editing() && pick(name)}
+                  onClick={() => choosing() && pick(name)}
                   onContextMenu={() =>
-                    editing() &&
+                    choosing() &&
                     setSelection(
                       area(),
                       excludeLayout(layouts(), selectionOf(area()), name),
@@ -181,7 +281,7 @@ export function ActDecoder() {
                   }
                 />
               </div>
-              <Show when={editing() && canRotate(area(), name)}>
+              <Show when={choosing() && canRotate(area(), name)}>
                 <div class="flex flex-col gap-1">
                   <button
                     type="button"

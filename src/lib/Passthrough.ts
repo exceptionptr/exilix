@@ -1,6 +1,10 @@
 import { getCurrentWindow } from "@tauri-apps/api/window";
 import { invoke } from "@tauri-apps/api/core";
 import { createSignal, untrack } from "solid-js";
+import { listen } from "@tauri-apps/api/event";
+import { error, info } from "@tauri-apps/plugin-log";
+import { setShowSettings } from "@/components/Settings/SettingsState";
+import { panelsWhileTyping } from "./KdePanels";
 
 const appWindow = getCurrentWindow();
 const [passthrough, setPassthrough] = createSignal(false);
@@ -24,7 +28,16 @@ const setTyping = (on: boolean) => {
   if (on === typing) return;
   typing = on;
   setInteractive(on);
-  if (on) void appWindow.setFocus();
+  if (on) {
+    void appWindow.setFocus();
+    void panelsWhileTyping(true);
+    return;
+  }
+  // KDE does not give the keyboard back to the game by itself: ask for the
+  // game to come to the front, as a taskbar click would.
+  void invoke("activate_game")
+    .catch(() => {})
+    .then(() => panelsWhileTyping(false));
 };
 
 /** In edit mode, a click decides whether the overlay needs the keyboard. */
@@ -32,21 +45,48 @@ const onPointerDown = (e: PointerEvent) => {
   if (untrack(passthrough)) return;
   setTyping(e.target instanceof Element && e.target.closest(TYPING) !== null);
 };
+/** Escape ends typing too (and closes Settings). */
+const onKeyDown = (e: KeyboardEvent) => {
+  if (e.key === "Escape") setTyping(false);
+};
 if (typeof document !== "undefined") {
   document.addEventListener("pointerdown", onPointerDown, true);
+  document.addEventListener("keydown", onKeyDown, true);
+}
+
+/**
+ * Escape leaves edit mode (and closes Settings). Exilix grabs it on X11 while
+ * edit mode is on, and only then (src-tauri/src/keygrab.rs): in play mode it
+ * stays the game's.
+ */
+const holdEscape = (on: boolean) =>
+  void invoke("grab_keys", {
+    group: "escape",
+    keys: on ? ["Escape"] : [],
+  }).catch((e) => error(`escape key: ${String(e)}`));
+if (typeof window !== "undefined") {
+  void listen<{ group: string }>("grabbed-key", (e) => {
+    if (e.payload.group !== "escape") return;
+    info("escape: leaving edit mode");
+    setShowSettings(false);
+    enablePassthrough();
+  });
 }
 
 const enablePassthrough = () => {
+  if (!untrack(passthrough)) info("edit mode off");
+  holdEscape(false);
   setPassthrough(true);
   appWindow.setIgnoreCursorEvents(true);
-  typing = false;
-  setInteractive(false);
+  setTyping(false);
 };
 
 // The overlay starts without keyboard focus (tauri.conf.json `focus: false`).
 // Edit mode only takes clicks; the keyboard follows a click into a text field
 // (onPointerDown), so the game keeps focus while you move widgets.
 const disablePassthrough = () => {
+  if (untrack(passthrough)) info("edit mode on");
+  holdEscape(true);
   setPassthrough(false);
   appWindow.setIgnoreCursorEvents(false);
 };

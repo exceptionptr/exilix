@@ -22,6 +22,13 @@ import {
   showOverlay,
   stopShowOverlay,
 } from "./lib/ShowOverlay";
+import {
+  gameInFront,
+  initGameInFront,
+  onlyOverGame,
+  stopGameInFront,
+} from "./lib/GameInFront";
+import { initKdePanels } from "./lib/KdePanels";
 import { Zone, showZone } from "./components/Zone/Zone";
 import { ItemInfo } from "./components/ItemInfo/ItemInfo";
 import { ActDecoder } from "./components/ActDecoder/ActDecoder";
@@ -37,6 +44,7 @@ import { Settings } from "./components/Settings/Settings";
 import { showSettings } from "./components/Settings/SettingsState";
 import { error, info } from "@tauri-apps/plugin-log";
 import { lookForUpdateAtStart, updateNote } from "./lib/Updates";
+import { lookForDataAtStart } from "./lib/ExileData";
 import { HydratePersistedSignals } from "./lib/CreatePersistedSignal";
 import {
   initZoneChecker,
@@ -72,10 +80,13 @@ function App() {
     trayIcon();
     initFileWatch();
     initShowOverlay();
+    initGameInFront();
 
     void HydratePersistedSignals().then(() => {
       // The loaded switch is readable only after Solid applied the write.
       flush();
+      void initKdePanels();
+      void lookForDataAtStart();
       return lookForUpdateAtStart();
     });
     loadProfiles();
@@ -86,6 +97,7 @@ function App() {
 
   const cleanUp = async () => {
     stopShowOverlay();
+    stopGameInFront();
     window.removeEventListener("keydown", close);
     await saveProfiles();
     stopZoneChecker();
@@ -130,8 +142,7 @@ function App() {
         "min-h-dvh min-w-dvw flex items-center justify-center gap-2",
         { "bg-neutral-content/3": !passthrough() },
         {
-          "bg-[repeating-linear-gradient(-45deg,rgba(0,0,0,0.25)_0px,rgba(0,0,0,0.25)_2px,transparent_3px,transparent_8px)]":
-            !passthrough(),
+          "edit-grid": !passthrough(),
         },
         { hidden: !startComplete() },
       ]}
@@ -141,7 +152,7 @@ function App() {
           class="min-h-dvh min-w-dvw"
           onClick={() => {
             if (closeOverlay()) {
-              invoke("alt_tab");
+              void invoke("activate_game");
               enablePassthrough();
             }
           }}
@@ -160,7 +171,9 @@ function App() {
 
       <div
         class={{
-          hidden: !showOverlay() && passthrough(),
+          hidden:
+            passthrough() &&
+            (!showOverlay() || (onlyOverGame() && !gameInFront())),
         }}
       >
         <Guard name="Zone" show={showZone()}>

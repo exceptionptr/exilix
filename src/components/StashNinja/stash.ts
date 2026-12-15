@@ -1,4 +1,5 @@
 import exileTabs from "@/assets/exile-ui/stash-tabs-2.json";
+import { exileJson } from "@/lib/ExileData";
 import fixedTabs from "./stash-tabs-fixed.json";
 
 /**
@@ -14,7 +15,10 @@ import fixedTabs from "./stash-tabs-fixed.json";
  * shard, two triskelion slots are new, and the large slots have their size.
  * idols (2026-12-14): three new idols end the second row.
  */
-const tabsJson = { ...exileTabs, ...fixedTabs };
+const tabsJson = exileJson("stash-tabs-2.json", exileTabs, (d) => {
+  if (typeof d !== "object" || d === null) throw new Error("not tabs");
+  return { ...(d as typeof exileTabs), ...fixedTabs };
+});
 
 /** Exile UI's `[stash-ninja] tabs 2.json`: x, y, name, poe.ninja id. A slot of
  * another size than the tab's others has its width and height at the end. */
@@ -98,6 +102,8 @@ export interface StashView {
   y: number;
   height: number;
   in_folder: boolean;
+  /** Slots covered by a tooltip: their tags are hidden. */
+  covered: number[];
 }
 
 /** A slot's rectangle in overlay pixels. */

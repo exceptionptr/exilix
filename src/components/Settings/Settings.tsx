@@ -14,6 +14,14 @@ import {
   updateState,
 } from "@/lib/Updates";
 import {
+  autoData,
+  dataInUse,
+  dataSaved,
+  lookForData,
+  lookingForData,
+  setAutoData,
+} from "@/lib/ExileData";
+import {
   createMemo,
   createSignal,
   For,
@@ -56,6 +64,10 @@ import {
   setActDecoderSize,
   setShowActDecoder,
   showActDecoder,
+  autoOpen,
+  setAutoOpen,
+  SIZE_MAX,
+  SIZE_MIN,
 } from "../ActDecoder/ActDecoderState";
 import {
   leagues,
@@ -92,6 +104,7 @@ import {
   setGuideRecommend,
 } from "../Zone/utils/GuideState";
 import { store } from "@/lib/Store";
+import { invoke } from "@tauri-apps/api/core";
 import { error } from "@tauri-apps/plugin-log";
 import { relaunch } from "@tauri-apps/plugin-process";
 import {
@@ -116,6 +129,8 @@ import {
   setGuideFade,
   setGuideFadeSeconds,
 } from "../Zone/utils/Fade";
+import { onlyOverGame, setOnlyOverGame } from "@/lib/GameInFront";
+import { hasKdePanels, hidePanels, setHidePanels } from "@/lib/KdePanels";
 import { ConfirmButton, Row, Section, Slider, Toggle } from "../ui/Ex";
 import { setShowItemInfo, showItemInfo } from "../ItemInfo/ItemInfoState";
 
@@ -251,6 +266,20 @@ function GeneralPage() {
     <>
       <Section title="overlay">
         <ShortcutRecorder name="overlay" description="edit mode on/off" />
+        <Toggle
+          label="only over the game"
+          description="hide while another window, like discord or a browser, is in front. edit mode always shows"
+          checked={onlyOverGame()}
+          onChange={setOnlyOverGame}
+        />
+        <Show when={hasKdePanels()}>
+          <Toggle
+            label="hide kde panels while typing"
+            description="kde shows its panel above the game while you type in exilix. this sets your panels to auto-hide until you are done, then puts your setting back"
+            checked={hidePanels()}
+            onChange={setHidePanels}
+          />
+        </Show>
       </Section>
 
       <Show when={offerKwin()}>
@@ -312,6 +341,21 @@ function GeneralPage() {
           checked={dev()}
           onChange={setDev}
         />
+        <div class="flex items-center gap-3">
+          <button
+            class="ex-button"
+            onClick={() =>
+              void invoke("open_log_folder").catch((e) =>
+                error(`log folder: ${String(e)}`),
+              )
+            }
+          >
+            open log folder
+          </button>
+          <span class="ex-hint">
+            for bug reports: attach Exilix.log from there
+          </span>
+        </div>
         <div>
           <ConfirmButton
             label="factory reset all data"
@@ -378,6 +422,37 @@ function UpdateSection() {
           </button>
         </Show>
         <span class="ex-hint">{message()}</span>
+      </div>
+      <Toggle
+        label="keep exile ui's data current"
+        description="the campaign guide, item and map mods and stash layouts come from exile ui. a check every night brings its changes here without a new exilix version. new data is signed, tested and used from the next start"
+        checked={autoData()}
+        onChange={setAutoData}
+      />
+      <div class="flex items-center gap-3">
+        <Show
+          when={dataSaved()}
+          fallback={
+            <button
+              class="ex-button"
+              disabled={lookingForData()}
+              onClick={() => void lookForData()}
+            >
+              look now
+            </button>
+          }
+        >
+          <button class="ex-button" onClick={() => void relaunch()}>
+            restart now
+          </button>
+        </Show>
+        <span class="ex-hint">
+          {dataSaved()
+            ? `data of ${dataSaved()} saved, used after a restart`
+            : lookingForData()
+              ? "looking for newer data"
+              : `data in use: ${dataInUse()}`}
+        </span>
       </div>
     </Section>
   );
@@ -548,14 +623,22 @@ function ActDecoderPage() {
           checked={showActDecoder()}
           onChange={setShowActDecoder}
         />
+        <Show when={showActDecoder()}>
+          <Toggle
+            label="open when entering a zone"
+            description="shows the layouts in every zone that has them. the hotkey still hides and shows them"
+            checked={autoOpen()}
+            onChange={setAutoOpen}
+          />
+        </Show>
       </Section>
       <Show when={showActDecoder()}>
         <Section title="display">
           <Slider
             label="image size"
             value={actDecoderSize()}
-            min={0.3}
-            max={1.2}
+            min={SIZE_MIN}
+            max={SIZE_MAX}
             step={0.05}
             format={(v) => `${Math.round(v * 100)}%`}
             onInput={setActDecoderSize}
@@ -737,16 +820,17 @@ function StashNinjaPage() {
       <Section title="stash-ninja">
         <Toggle
           label="enable"
-          description="poe.ninja prices on the currency, essence and augment stash tabs"
+          description="poe.ninja prices on the currency, essence, fragment and augment stash tabs"
           checked={showStashNinja()}
           onChange={setShowStashNinja}
         />
         <span class="ex-hint">
-          the hotkey switches it on and off. while it is on, it looks at the
-          game's window several times a second, only in towns and hideouts, and
-          shows prices on the stash tab that is open. it sends nothing to the
-          game and keeps no picture. prices older than an hour are loaded again;
-          until then the last ones are shown.
+          it starts on. the hotkey switches it off and on, and exilix remembers
+          that for the next start. while it is on, it looks at the game's window
+          several times a second, only in towns and hideouts, and shows prices
+          on the stash tab that is open. it sends nothing to the game and keeps
+          no picture. prices older than an hour are loaded again; until then the
+          last ones are shown.
         </span>
       </Section>
       <Show when={showStashNinja()}>

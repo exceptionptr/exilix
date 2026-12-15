@@ -2,7 +2,11 @@ mod build_planner;
 #[cfg(target_os = "linux")]
 mod capture;
 mod client_log;
+mod data;
+mod focus;
 mod game;
+mod game_window;
+mod keygrab;
 #[cfg(target_os = "linux")]
 mod layer_shell;
 mod stash;
@@ -82,6 +86,28 @@ fn current_area(file_path: String) -> Result<Option<client_log::AreaInfo>, Strin
 #[tauri::command]
 fn current_character(file_path: String) -> Result<Option<client_log::LevelUp>, String> {
     Ok(client_log::last_level_up(&read_tail(&file_path, 16 << 20)?))
+}
+
+/// Whether PoE2 is the window in front (focus.rs); `true` when unknown.
+#[tauri::command]
+fn game_in_front() -> bool {
+    focus::in_front()
+}
+
+/// Grabs a group of keys while the page needs them, replacing the group's
+/// earlier keys (keygrab.rs). Returns the keys that cannot be grabbed.
+#[tauri::command(async)]
+fn grab_keys(group: String, keys: Vec<String>) -> Vec<String> {
+    keygrab::set(&group, &keys)
+}
+
+/// Brings PoE2 back to the front (focus.rs). Does nothing without X11 or
+/// when the game is not running.
+#[tauri::command(async)]
+fn activate_game() {
+    if let Err(e) = focus::activate_game() {
+        debug!("activate game: {e}");
+    }
 }
 
 /// Lets the layer-shell overlay take the keyboard only while it is
@@ -348,6 +374,8 @@ struct StashView {
     height: u32,
     /// The tab is inside a folder, which moves its slots down.
     in_folder: bool,
+    /// Slots covered by a tooltip, whose tags are hidden.
+    covered: Vec<usize>,
 }
 
 /// Looks at the game's window once and checks which of these tabs is open.
@@ -371,6 +399,7 @@ fn find_stash_tab(
         y: game.y - oy,
         height: game.height,
         in_folder,
+        covered: stash::covered(&image, game.height, &tabs[tab], in_folder),
     }))
 }
 
@@ -381,35 +410,6 @@ fn find_stash_tab(
     _current: Option<usize>,
 ) -> Result<Option<StashView>, String> {
     Err("screen capture works on Linux only".into())
-}
-
-// ---------------------------------------------------------------------------
-// alt_tab: automate alt+tab
-// ---------------------------------------------------------------------------
-
-#[tauri::command]
-async fn alt_tab() -> Result<(), String> {
-    tauri::async_runtime::spawn_blocking(|| -> Result<(), String> {
-        let mut enigo = Enigo::new(&Settings::default()).map_err(|e| e.to_string())?;
-
-        #[cfg(target_os = "macos")]
-        let modifier = Key::Meta; // Cmd
-        #[cfg(not(target_os = "macos"))]
-        let modifier = Key::Alt;
-
-        let err = |e: enigo::InputError| e.to_string();
-
-        enigo.key(modifier, Direction::Press).map_err(err)?;
-
-        let result = enigo.key(Key::Tab, Direction::Click).map_err(err);
-
-        thread::sleep(Duration::from_millis(5));
-        let _ = enigo.key(modifier, Direction::Release);
-
-        result
-    })
-    .await
-    .map_err(|e| e.to_string())?
 }
 
 // ---------------------------------------------------------------------------
@@ -460,6 +460,82 @@ fn install_kwin_rule() -> Result<(), String> {
     } else {
         Err(String::from_utf8_lossy(&out.stderr).into_owned())
     }
+}
+
+// ---------------------------------------------------------------------------
+// KDE panels: Plasma draws its panel above a fullscreen game that is not the
+// active window, for example while you type in Exilix. With the user's click,
+// Exilix sets the panels to auto-hide and can put the old setting back.
+// ---------------------------------------------------------------------------
+
+/// Plasma 6's panel visibility modes.
+const PANEL_MODES: [&str; 4] = ["none", "autohide", "dodgewindows", "windowsbelow"];
+
+fn plasma_script(script: &str) -> Result<String, String> {
+    let out = Command::new("gdbus")
+        .args([
+            "call",
+            "--session",
+            "--dest",
+            "org.kde.plasmashell",
+            "--object-path",
+            "/PlasmaShell",
+            "--method",
+            "org.kde.PlasmaShell.evaluateScript",
+            script,
+        ])
+        .output()
+        .map_err(|e| e.to_string())?;
+    if !out.status.success() {
+        return Err(String::from_utf8_lossy(&out.stderr).trim().to_owned());
+    }
+    // gdbus prints the returned string as a tuple: ('…',)
+    let text = String::from_utf8_lossy(&out.stdout);
+    Ok(text
+        .trim()
+        .trim_start_matches("('")
+        .trim_end_matches("',)")
+        .to_owned())
+}
+
+/// Each Plasma panel as (id, visibility mode). Empty outside KDE.
+#[tauri::command]
+fn kde_panels() -> Result<Vec<(String, String)>, String> {
+    let kde = std::env::var("XDG_CURRENT_DESKTOP")
+        .unwrap_or_default()
+        .split(':')
+        .any(|d| d == "KDE");
+    if !kde {
+        return Ok(Vec::new());
+    }
+    let list = plasma_script(
+        "print(panels().map(function (p) { return p.id + ':' + p.hiding; }).join(','))",
+    )?;
+    Ok(list
+        .split(',')
+        .filter_map(|p| p.split_once(':'))
+        .map(|(id, mode)| (id.to_owned(), mode.to_owned()))
+        .collect())
+}
+
+/// Sets panels' visibility, as (id, mode) pairs from kde_panels.
+#[tauri::command]
+fn set_kde_panels(panels: Vec<(String, String)>) -> Result<(), String> {
+    let mut wanted = Vec::new();
+    for (id, mode) in &panels {
+        if id.is_empty() || !id.bytes().all(|b| b.is_ascii_digit()) {
+            return Err(format!("not a panel id: {id}"));
+        }
+        if !PANEL_MODES.contains(&mode.as_str()) {
+            return Err(format!("not a panel mode: {mode}"));
+        }
+        wanted.push(format!("\"{id}\": \"{mode}\""));
+    }
+    let script = format!(
+        "var want = {{{}}}; panels().forEach(function (p) {{ if (want[p.id]) p.hiding = want[p.id]; }});",
+        wanted.join(", ")
+    );
+    plasma_script(&script).map(|_| info!("kde panels set: {panels:?}"))
 }
 
 // ---------------------------------------------------------------------------
@@ -521,12 +597,38 @@ fn migrate_old_store(app: &AppHandle) {
     }
 }
 
+/// Opens the folder with Exilix's log in the file manager, for bug reports.
+#[tauri::command]
+fn open_log_folder(app: AppHandle) -> Result<(), String> {
+    use tauri_plugin_opener::OpenerExt;
+    let dir = app.path().app_log_dir().map_err(|e| e.to_string())?;
+    app.opener()
+        .open_path(dir.to_string_lossy(), None::<&str>)
+        .map_err(|e| e.to_string())
+}
+
+/// Looks for newer Exile UI data and saves it for the next start (data.rs).
+/// Returns the version saved, or nothing when there is nothing newer.
+#[tauri::command]
+async fn update_exile_data(app: AppHandle) -> Result<Option<u64>, String> {
+    let identifier = app.config().identifier.clone();
+    data::update(&identifier).await.map_err(|e| e.to_string())
+}
+
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
+    let context = tauri::generate_context!();
+    // Downloaded Exile UI data reaches the page before its code runs.
+    let exile_data = tauri::plugin::Builder::<tauri::Wry>::new("exile-data")
+        .js_init_script(data::init_script(&context.config().identifier))
+        .build();
     tauri::Builder::default()
+        .plugin(exile_data)
         .manage(TailControl::default())
         .setup(|app| {
             migrate_old_store(app.handle());
+            focus::watch(app.handle().clone());
+            keygrab::watch(app.handle().clone());
             if let Ok(duration) = SystemTime::now().duration_since(UNIX_EPOCH) {
                 info!("tauri start: {}", duration.as_millis());
             }
@@ -577,12 +679,18 @@ pub fn run() {
             build_planner_dir,
             install_build_files,
             set_overlay_interactive,
+            game_in_front,
+            activate_game,
+            grab_keys,
             game_copy_settings,
             os_copy,
-            alt_tab,
             should_offer_kwin_rule,
-            install_kwin_rule
+            install_kwin_rule,
+            kde_panels,
+            set_kde_panels,
+            update_exile_data,
+            open_log_folder
         ])
-        .run(tauri::generate_context!())
+        .run(context)
         .expect("error while running tauri application");
 }

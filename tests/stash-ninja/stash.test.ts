@@ -181,7 +181,14 @@ describe("saved prices", () => {
 });
 
 describe("slots", () => {
-  const view = { tab: 0, x: 0, y: 0, height: 1440, in_folder: false };
+  const view = {
+    tab: 0,
+    x: 0,
+    y: 0,
+    height: 1440,
+    in_folder: false,
+    covered: [],
+  };
 
   // Positions measured in tests/fixtures/stash/currency-1440.pgm.gz.
   test("are where the game draws them", () => {
@@ -213,7 +220,14 @@ describe("slots", () => {
   });
 
   test("move with the window, its height and a folder", () => {
-    const moved = { tab: 0, x: 100, y: 50, height: 1080, in_folder: true };
+    const moved = {
+      tab: 0,
+      x: 100,
+      y: 50,
+      height: 1080,
+      in_folder: true,
+      covered: [],
+    };
     expect(slotRect(slot("transmute"), moved)).toEqual({
       x: 100 + 36,
       y: 50 + 188,

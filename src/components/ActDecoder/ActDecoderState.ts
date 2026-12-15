@@ -10,6 +10,28 @@ export const [showActDecoder, setShowActDecoder, hydrateActDecoder] =
 export const [actDecoderSize, setActDecoderSize, hydrateActDecoderSize] =
   createPersistedSignal("actDecoderSize", 0.7, 0.7);
 
+/** Open the layouts by itself when entering a zone that has them. */
+export const [autoOpen, setAutoOpen, hydrateAutoOpen] = createPersistedSignal(
+  "actDecoderAutoOpen",
+  true,
+  true,
+);
+
+/** The smallest and largest image scale (Settings slider, mouse wheel). */
+export const SIZE_MIN = 0.3;
+export const SIZE_MAX = 1.2;
+
+/**
+ * Top-left corner as a fraction of the screen, set by dragging in edit
+ * mode; null keeps Exile UI's place, the middle of the left edge.
+ */
+export const [actDecoderPos, setActDecoderPos, hydrateActDecoderPos] =
+  createPersistedSignal<{ x: number; y: number } | null>(
+    "actDecoderPos",
+    null,
+    null,
+  );
+
 /** Keys that pick a layout by number, and the keys that reset the zone. */
 export const [layoutKeys, setLayoutKeys, hydrateLayoutKeys] =
   createPersistedSignal(

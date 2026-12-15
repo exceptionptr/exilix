@@ -23,9 +23,13 @@ KDE Plasma on Wayland; other Linux desktops should work too.
 
 - The possible layouts of the campaign zone you are in, at the left edge
   (Exile UI's 332 zone images).
+- Opens by itself in zones that have layouts (can be turned off).
 - `Ctrl+3` to `Ctrl+9` and `Ctrl+0` pick the layout marked with that key,
-  `Ctrl+-` resets the zone. The game keeps focus.
-- In edit mode you can rule out, flip and rotate layouts.
+  `Ctrl+-` resets the zone. The game keeps focus, and the keys stay the
+  game's while no layouts are shown.
+- In edit mode you can rule out, flip and rotate layouts. Edit mode also
+  shows a preview anywhere, even in town, to drag it where you want it and
+  resize it with the mouse wheel.
 
 ### Item-info (`Ctrl+D`, off by default)
 
@@ -47,6 +51,9 @@ KDE Plasma on Wayland; other Linux desktops should work too.
   cores, idols, ancient augments).
 - Follows the tab you open, also in stash folders. Only in towns and
   hideouts.
+- The key switches it on and off, and it stays the way you left it after a
+  restart.
+- Tags under an item's tooltip hide while the tooltip is open.
 - Each price is in exalted, chaos or divine, or by default in the currency
   the item is mostly traded in.
 
@@ -66,12 +73,30 @@ KDE Plasma on Wayland; other Linux desktops should work too.
 - A layer-shell overlay that stays above the fullscreen game on Wayland, on
   the largest monitor or one you choose (`EXILIX_MONITOR`). Without
   gtk-layer-shell, KDE users get a KWin rule that keeps it on top.
+- Shows only while Path of Exile 2 is the active window: switch to Discord
+  or a browser and the overlay is gone until you return (can be turned off).
 - `Ctrl+Shift+F` switches between playing (clicks go to the game) and edit
-  mode, where you move widgets and open Settings.
+  mode, where you move widgets and open Settings. `Escape` or the tray menu
+  also leave edit mode. Edit mode draws a grid with a centre line to line
+  widgets up.
+- Edit mode leaves the keyboard with the game. Exilix takes it only while
+  you type in a text field, and gives the game focus back afterwards.
+- On KDE Plasma, optionally hides the panels while you type in Exilix, so
+  they do not show over the game (they come back afterwards, also after a
+  crash).
 - Exile UI-style Settings with a page per feature. Every hotkey can be
   changed. One background opacity and text size for all widgets.
 - Prices from poe.ninja's newest league, or one you choose.
-- Tray icon.
+- Tray icon, and an "open log folder" button for bug reports.
+- Works with the Steam game and the standalone client under Wine.
+
+### Exile UI's data stays current
+
+- The campaign guide, item and map mods and stash layouts come from Exile
+  UI. A nightly check brings Exile UI's changes to Exilix without a new
+  Exilix version: the data is tested, signed and used from the next start,
+  and each file falls back to the built-in one if it does not load. On by
+  default, in Settings > general > updates.
 
 ### Game safety
 
@@ -80,15 +105,18 @@ KDE Plasma on Wayland; other Linux desktops should work too.
   into the game.
 - One keypress sends at most one action to the game: copy the item, or fill
   the search box. Nothing is sent on a timer.
+- Exilix takes keys from the game only while it needs them: `Escape` in
+  edit mode, and the act-decoder's keys while its layouts are shown.
 - No account and no telemetry.
 
 ### Downloads and updates
 
 - AppImage, `.deb` (Debian, Ubuntu), `.rpm` (Fedora) and `.pkg.tar.zst`
-  (Arch, CachyOS), for 64-bit PCs.
+  (Arch, CachyOS), for 64-bit PCs, and `exilix-bin` on the AUR.
 - Looks for a new version once at start and shows a note. AppImage, `.deb`
   and `.rpm` update with one click in Settings > general; signed with
-  Exilix's own key. The check can be turned off.
+  Exilix's own key. The AUR package updates with your AUR helper. The check
+  can be turned off.
 
 Thanks to Lailloken for Exile UI, whose data, images and design this is
 built on (MIT), and to Qutm, the code base Exilix started from (Apache 2.0).

@@ -44,8 +44,18 @@ const refresh = async () => {
   if (problem) say(`stash-ninja: no new prices (${problem})`);
 };
 
-/** Whether the hotkey has switched stash-ninja on. */
-export const [stashOn, setStashOn] = createSignal(false);
+/**
+ * Whether stash-ninja is switched on. The hotkey switches it; the choice is
+ * kept between starts, and a newly enabled stash-ninja starts on (ADR 0005).
+ */
+export const [stashOn, setStashOn, hydrateStashOn] = createPersistedSignal(
+  "stashNinjaOn",
+  false,
+  true,
+);
+
+/** After the game's window could not be read, try again this much later. */
+const RETRY_MS = 5000;
 
 /** Pause between two looks while a tab is open or was a moment ago. */
 const LOOK_MS = 60;
@@ -101,43 +111,48 @@ const look = async (mine: number) => {
   void refresh();
 };
 
+let failing = false;
+
 const watch = async (mine: number) => {
   while (mine === run) {
     try {
       await look(mine);
+      failing = false;
     } catch (e) {
-      // The game's window is gone or cannot be read.
-      error(`stash-ninja: ${e}`);
-      if (mine !== run) return;
-      stopStash();
-      say(`stash-ninja off: ${e instanceof Error ? e.message : e}`);
-      return;
+      // The game's window is gone or cannot be read (loading, closing):
+      // stay on and try again later. Logged once per stretch.
+      if (!failing) error(`stash-ninja: ${e}`);
+      failing = true;
+      showTab(undefined);
+      await new Promise((r) => setTimeout(r, RETRY_MS));
+      continue;
     }
     const idle = Date.now() - lastSeen > IDLE_AFTER_MS;
     await new Promise((r) => setTimeout(r, idle ? IDLE_MS : LOOK_MS));
   }
 };
 
+/** Stops looking; the on/off choice stays as it is. */
 export const stopStash = () => {
   run++;
-  setStashOn(false);
   showTab(undefined);
 };
 
 /**
- * The hotkey switches stash-ninja on or off. While it is on, it looks at
- * the game's window several times a second, in towns and hideouts only, and
- * shows prices for the stash tab that is open (ADR 0005).
+ * Starts looking. While on, stash-ninja looks at the game's window several
+ * times a second, in towns and hideouts only, and shows prices for the stash
+ * tab that is open (ADR 0005).
  */
-export const toggleStash = () => {
-  if (stashOn()) {
-    stopStash();
-    say("stash-ninja off");
-    return;
-  }
+export const startStash = () => {
   retryPrices();
-  setStashOn(true);
-  say("stash-ninja on");
+  failing = false;
   void refresh();
   void watch(++run);
+};
+
+/** The hotkey: switches stash-ninja on or off, kept between starts. */
+export const toggleStash = () => {
+  const on = !stashOn();
+  void setStashOn(on);
+  say(on ? "stash-ninja on" : "stash-ninja off");
 };

@@ -1,5 +1,10 @@
 From Exile UI (https://github.com/Lailloken/Exile-UI), MIT, see LICENSE.md.
 
+The data files are copied by `bun scripts/exile-data.ts <Exile-UI checkout>`,
+which also writes `data-version.txt` (when they were copied). Installed
+copies get newer data by themselves from the nightly workflow (ADR 0008);
+the images below are copied by hand.
+
 - guide-2.json: data/english/[leveltracker] default guide 2.json
 - areas-2.json: data/english/[leveltracker] areas 2.json
 - icons/: img/GUI/leveling tracker/_.png, img/GUI/bullet__.png
@@ -13,3 +18,4 @@ From Exile UI (https://github.com/Lailloken/Exile-UI), MIT, see LICENSE.md.
 - map-info/: img/GUI/map-info/{player 2 (as player_2), monsters, bosses, area}.png
 - stash-tabs-2.json: data/global/[stash-ninja] tabs 2.json
 - currency/: img/GUI/currency/{exalted 2,chaos 2,divine 2}.png (without the space)
+- data-version.txt: written by scripts/exile-data.ts, the version of the data files above

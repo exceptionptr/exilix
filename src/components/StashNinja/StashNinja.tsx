@@ -1,5 +1,6 @@
-import { For, onSettled, Show } from "solid-js";
+import { createEffect, For, onSettled, Show } from "solid-js";
 import { createShortcut } from "@/lib/Shortcut";
+import { passthrough } from "@/lib/Passthrough";
 import { CurrencyIcon } from "../ui/CurrencyIcon";
 import {
   slotRect,
@@ -13,6 +14,7 @@ import {
   priceOf,
   stashMessage,
   stashOn,
+  startStash,
   stopStash,
   tabViews,
   toggleStash,
@@ -27,11 +29,20 @@ import {
 export function StashNinja() {
   createShortcut("stashNinja", "Control+Shift+D", false, toggleStash);
 
+  // Looks while switched on, also right after a start when it was left on.
+  createEffect(
+    () => stashOn(),
+    (on) => {
+      if (on) startStash();
+      else stopStash();
+    },
+  );
   onSettled(() => stopStash);
 
   return (
     <>
-      <Show when={stashOn()}>
+      {/* Hidden in edit mode, where it would mix with widgets being placed. */}
+      <Show when={stashOn() && passthrough()}>
         <For each={stashTabs}>{(tab, i) => <Tags tab={tab} index={i()} />}</For>
       </Show>
       <Show when={stashMessage()}>
@@ -52,6 +63,7 @@ function Tags(props: { tab: StashTab; index: number }) {
       y: 0,
       height: window.innerHeight,
       in_folder: false,
+      covered: [],
     };
   const rect = (slot: Slot) => slotRect(slot, view());
   const price = (slot: Slot) => priceOf(props.tab.types, slot.id);
@@ -63,11 +75,15 @@ function Tags(props: { tab: StashTab; index: number }) {
       ]}
     >
       <For each={props.tab.slots}>
-        {(slot) => (
+        {(slot, i) => (
           <Show when={price(slot)}>
             {(p) => (
               <div
-                class="stash-price"
+                class={[
+                  "stash-price",
+                  // Under the game's tooltip for an item.
+                  { invisible: openView()?.covered.includes(i()) },
+                ]}
                 style={{
                   left: `${rect(slot).x}px`,
                   top: `${rect(slot).y + rect(slot).height}px`,

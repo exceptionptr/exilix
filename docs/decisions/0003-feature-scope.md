@@ -54,15 +54,19 @@ Copied files keep that notice in `src/assets/exile-ui/LICENSE.md`;
   instead. The overlay takes either all clicks
   or none, so narrowing down, rotating and flipping happen in edit mode,
   where the images stay up. Choices last for the session, as in Exile UI.
-  Not ported: the alignment toggle, dragging, mouse-wheel resizing (a size
-  slider in settings instead) and the Alt lock. Number keys: while the
+  Dragging and mouse-wheel resizing work in edit mode, which shows a
+  preview in any zone, so the panel can be placed in town; the size slider
+  in settings stays (owner, 2026-12-15). It opens by itself in zones with
+  layouts (setting, on by default; owner, 2026-12-15). Not ported: the
+  alignment toggle and the Alt lock. Number keys: while the
   layouts are shown, the hotkey's modifiers with the layout keys (default
   3-9 and 0, eight keys for the at most eight layouts; 1 and 2 are the
   game's flask keys) pick a layout, and with the reset key (default minus)
   reset the zone (Ctrl+3, Ctrl+-). Each tile
   shows its key top right. Choosing needs no edit mode and the game keeps
-  focus (owner, 2026-12-13). They are registered only while the
-  layouts are shown.
+  focus (owner, 2026-12-13). They are grabbed only while the layouts are
+  shown, by Exilix's own X11 key grab (`keygrab.rs`): the global-shortcut
+  plugin could freeze when keys changed often.
 
 - Map-info: the item-info hotkey over a waystone opens the panel, as
   Exile UI's omni-key does. Exile UI ranks mods with number keys while

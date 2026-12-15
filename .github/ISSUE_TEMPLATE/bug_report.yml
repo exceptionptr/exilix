@@ -1,0 +1,67 @@
+name: Bug report
+description: Something in Exilix does not work as it should
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened
+      description: What you did, what you expected, and what happened instead. Screenshots help.
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Exilix version
+      description: Settings > updates, or the tray menu
+      placeholder: "0.1.0"
+    validations:
+      required: true
+  - type: dropdown
+    id: install
+    attributes:
+      label: Installed from
+      options:
+        - AUR (exilix-bin)
+        - Arch package from the release
+        - AppImage
+        - .deb
+        - .rpm
+        - Built from source
+    validations:
+      required: true
+  - type: input
+    id: distro
+    attributes:
+      label: Distribution
+      placeholder: "Arch, CachyOS, Fedora 43, Ubuntu 24.04 …"
+    validations:
+      required: true
+  - type: input
+    id: desktop
+    attributes:
+      label: Desktop and session
+      description: For example KDE Plasma 6.5 Wayland, GNOME 49 Wayland, X11
+    validations:
+      required: true
+  - type: dropdown
+    id: game
+    attributes:
+      label: Game client
+      options:
+        - Steam (Proton)
+        - Standalone client (Wine, Lutris, Bottles …)
+    validations:
+      required: true
+  - type: input
+    id: monitors
+    attributes:
+      label: Monitors and game window
+      description: How many monitors, their resolution and scaling, and the game's display mode
+      placeholder: "2 monitors, 2560x1440 at 100%, windowed fullscreen"
+  - type: textarea
+    id: log
+    attributes:
+      label: Log
+      description: Settings > application > open log folder, then attach Exilix.log or paste the part around the problem. It holds file paths (with your user name) and monitor names, but no chat.
+      render: text

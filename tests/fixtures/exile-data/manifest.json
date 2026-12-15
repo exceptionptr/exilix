@@ -1,0 +1,35 @@
+{
+  "format": 1,
+  "version": 202612151830,
+  "source": "unknown",
+  "files": {
+    "guide-2.json": {
+      "sha256": "d9fb7b9bba343e7f4efa4dccdde267213baddacb828184cc29b7c2c2bba55747",
+      "size": 35173
+    },
+    "areas-2.json": {
+      "sha256": "d526a6f6ad3eb323da3cd5c12d1243bbfefabd744cc9d5d5ac870e77c162ab60",
+      "size": 10991
+    },
+    "item-bases-2.json": {
+      "sha256": "4660a8413a26692223f760c3989da61a58bb4d98b0fec149a52595eb39ce8a33",
+      "size": 188129
+    },
+    "item-drop-tiers-2.json": {
+      "sha256": "24293b5564c33cc046064575536efb82d88b54decdd83541092b5cb6e7452868",
+      "size": 12675
+    },
+    "map-info-2.txt": {
+      "sha256": "3c651319a21ed7ed659ef30e40125e6cd63f6baf31cc64d892537eee108d6b68",
+      "size": 8308
+    },
+    "stash-tabs-2.json": {
+      "sha256": "ad6684f06d27b818b0e2f2ed3b1b9b3c5285d8c9ce75b32b11a10c28a1765be3",
+      "size": 45296
+    },
+    "hints-2.json": {
+      "sha256": "4f0db17f62c427c55dc4ac15ccd165735c3615b3a4a24f36945fdd2422b476a4",
+      "size": 406
+    }
+  }
+}
