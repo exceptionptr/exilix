@@ -21,7 +21,7 @@ export function PriceRow(props: { item: ItemInfo }) {
     itemPrice(props.item, priceLists(), currentLeague(), priceUnit());
   return (
     <Show when={priceTypes(props.item).length > 0}>
-      <div class="item-cell flex items-center justify-between gap-3 border-t-ex-gold px-2">
+      <div class="item-cell flex min-h-[1.9em] items-center justify-between gap-3 border-t-ex-gold px-2">
         <Show
           when={price()?.each}
           fallback={
