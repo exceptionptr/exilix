@@ -14,8 +14,8 @@ const NEEDED: f64 = 0.8;
 /// The share that keeps the tab found last: an item's tooltip covers slots.
 /// Another open tab scored 0.47 at most in the test pictures.
 const NEEDED_TO_STAY: f64 = 0.55;
-/// A frame darker than this share of the tab's median is under a tooltip.
-const COVERED_BELOW: f64 = 0.5;
+/// A frame darker than this share of the tab's usual frame is covered.
+const COVERED_BELOW: f64 = 0.45;
 
 /// A grayscale picture.
 pub struct Gray {
@@ -67,6 +67,23 @@ impl Gray {
             .sum();
         Some(sum as f64 / (to - from + 1) as f64)
     }
+
+    /// The brightness that three quarters of a line reach.
+    fn lower_quarter(&self, horizontal: bool, at: i64, from: i64, to: i64) -> Option<u8> {
+        // Checks that the line is inside the picture.
+        self.line(horizontal, at, from, to)?;
+        let mut pixels: Vec<u8> = (from as usize..=to as usize)
+            .map(|i| {
+                self.pixels[if horizontal {
+                    at as usize * self.width + i
+                } else {
+                    i * self.width + at as usize
+                }]
+            })
+            .collect();
+        pixels.sort_unstable();
+        pixels.get(pixels.len() / 4).copied()
+    }
 }
 
 type Slot = (f64, f64, f64, f64);
@@ -102,58 +119,74 @@ pub fn region(window_height: u32, tabs: &[TabLayout]) -> (u32, u32) {
     (end(|s| s.0 + s.2, 0.0), end(|s| s.1 + s.3, FOLDER))
 }
 
-/// Whether the slot at (x, y) has a frame on at least three of four sides;
-/// an item's glow or the mouse may hide one.
-fn has_frame(image: &Gray, slot: Slot, scale: f64) -> bool {
-    sides(image, slot, scale).iter().flatten().count() >= 3
-}
-
-/// The sides of the slot that show a frame (top, bottom, left, right), with
-/// how bright the frame is.
-fn sides(image: &Gray, (x, y, width, height): Slot, scale: f64) -> [Option<f64>; 4] {
+/// The slot's top, bottom, left and right edge: whether it is horizontal,
+/// where it is, and from where to where, without the corners.
+fn edges((x, y, width, height): Slot, scale: f64) -> [(bool, i64, i64, i64); 4] {
     let px = |v: f64| (v * scale).floor() as i64;
-    let reach = (3.0 * scale).ceil() as i64;
     let inset = width.min(height) / 6.0;
-    let sides = [
+    [
         (true, px(y), px(x + inset), px(x + width - inset)),
         (true, px(y + height), px(x + inset), px(x + width - inset)),
         (false, px(x), px(y + inset), px(y + height - inset)),
         (false, px(x + width), px(y + inset), px(y + height - inset)),
-    ];
+    ]
+}
+
+/// How far from its edge, in pixels, a frame may be.
+fn reach(scale: f64) -> i64 {
+    (3.0 * scale).ceil() as i64
+}
+
+/// Whether the slot has a frame on at least three of four sides; an item's
+/// glow or the mouse may hide one.
+fn has_frame(image: &Gray, slot: Slot, scale: f64) -> bool {
+    let reach = reach(scale);
     let framed = |&&(horizontal, at, from, to): &&(bool, i64, i64, i64)| {
         let lines: Option<Vec<f64>> = (at - reach..=at + reach)
             .map(|i| image.line(horizontal, i, from, to))
             .collect();
-        let lines = lines?;
-        let bright = lines.iter().copied().fold(0.0, f64::max);
-        let dark = lines.iter().copied().fold(255.0, f64::min);
-        (bright - dark >= CONTRAST && dark < bright / 3.0).then_some(bright)
+        lines.is_some_and(|lines| {
+            let bright = lines.iter().copied().fold(0.0, f64::max);
+            let dark = lines.iter().copied().fold(255.0, f64::min);
+            bright - dark >= CONTRAST && dark < bright / 3.0
+        })
     };
-    [0, 1, 2, 3].map(|i| framed(&&sides[i]))
+    edges(slot, scale).iter().filter(framed).count() >= 3
+}
+
+/// How bright each side's frame is along three quarters of its length. A
+/// frame is one line; a tooltip's text has gaps and stays dark here.
+fn frame_light(image: &Gray, slot: Slot, scale: f64) -> [u8; 4] {
+    let reach = reach(scale);
+    edges(slot, scale).map(|(horizontal, at, from, to)| {
+        (at - reach..=at + reach)
+            .filter_map(|i| image.lower_quarter(horizontal, i, from, to))
+            .max()
+            .unwrap_or(0)
+    })
 }
 
 /// Which of the open tab's slots are covered, mostly by an item's tooltip:
-/// their frame is gone, or the bottom of it, where the price tag sits. The
-/// tooltip is see-through, so a frame under it still shows, but far darker:
-/// a side counts only at half the brightness of the tab's frames (on clean
-/// pictures every side has two thirds of it, under a tooltip a third).
+/// the bottom of their frame, where the price tag sits, or two sides of it
+/// are gone. The game's tooltips are see-through, so a frame under one still
+/// shows, but far darker than the tab's other frames.
 pub fn covered(image: &Gray, window_height: u32, tab: &TabLayout, in_folder: bool) -> Vec<usize> {
     let scale = f64::from(window_height) / BASE;
     let down = if in_folder { FOLDER } else { 0.0 };
-    let all: Vec<[Option<f64>; 4]> = tab
+    let slots: Vec<[u8; 4]> = tab
         .slots
         .iter()
-        .map(|(x, y, w, h)| sides(image, (*x, y + down, *w, *h), scale))
+        .map(|(x, y, w, h)| frame_light(image, (*x, y + down, *w, *h), scale))
         .collect();
-    let mut bright: Vec<f64> = all.iter().flatten().flatten().copied().collect();
-    bright.sort_by(f64::total_cmp);
-    let least = bright.get(bright.len() / 2).copied().unwrap_or(0.0) * COVERED_BELOW;
-    all.iter()
+    let mut sides: Vec<u8> = slots.iter().flatten().copied().collect();
+    sides.sort_unstable();
+    // The upper quarter: still a clear frame when a tooltip covers half the tab.
+    let usual = sides.get(sides.len() * 3 / 4).copied().unwrap_or(0);
+    let lit = |side: u8| f64::from(side) >= f64::from(usual) * COVERED_BELOW;
+    slots
+        .iter()
         .enumerate()
-        .filter(|(_, s)| {
-            let lit = |side: &Option<f64>| side.is_some_and(|b| b >= least);
-            !lit(&s[1]) || s.iter().filter(|side| lit(side)).count() < 3
-        })
+        .filter(|(_, s)| !lit(s[1]) || s.iter().filter(|side| lit(**side)).count() < 3)
         .map(|(i, _)| i)
         .collect()
 }
@@ -235,6 +268,8 @@ mod tests {
     const CURRENCY: &[u8] = include_bytes!("../../tests/fixtures/stash/currency-1440.pgm.gz");
     const RUNES: &[u8] = include_bytes!("../../tests/fixtures/stash/runes1-folder-1440.pgm.gz");
     const FIXED: &str = include_str!("../../src/components/StashNinja/stash-tabs-fixed.json");
+    const TOOLTIP: &[u8] =
+        include_bytes!("../../tests/fixtures/stash/currency-tooltip-1440.pgm.gz");
     const RUNES2: &[u8] = include_bytes!("../../tests/fixtures/stash/runes2-folder-1440.pgm.gz");
     const SOULCORES: &[u8] =
         include_bytes!("../../tests/fixtures/stash/soulcores-folder-1440.pgm.gz");
@@ -348,6 +383,17 @@ mod tests {
             let hidden = covered(&load(image), 1440, &tabs[tab], folder);
             assert!(hidden.is_empty(), "tab {tab}: {hidden:?}");
         }
+    }
+
+    /// A real tooltip, whose text runs along the edges of slot 11.
+    #[test]
+    fn a_real_tooltip_covers_its_slots() {
+        let image = load(TOOLTIP);
+        let (open, found) = find_tab(&image, 1440, &supported(), Some(0));
+        assert_eq!(open, Some((0, false)), "{found:?}");
+        let hidden = covered(&image, 1440, &supported()[0], false);
+        // Slot 14 (499, 294) loses only its left side, its tag stays in view.
+        assert_eq!(hidden, [9, 10, 11, 12, 13, 16, 17, 18, 19, 20]);
     }
 
     /// The box of the tooltip test covers exactly the slots under it, and
