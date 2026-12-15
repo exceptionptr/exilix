@@ -140,8 +140,7 @@ function App() {
         "min-h-dvh min-w-dvw flex items-center justify-center gap-2",
         { "bg-neutral-content/3": !passthrough() },
         {
-          "bg-[repeating-linear-gradient(-45deg,rgba(0,0,0,0.25)_0px,rgba(0,0,0,0.25)_2px,transparent_3px,transparent_8px)]":
-            !passthrough(),
+          "edit-grid": !passthrough(),
         },
         { hidden: !startComplete() },
       ]}
