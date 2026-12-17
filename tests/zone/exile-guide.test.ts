@@ -17,8 +17,17 @@ const pages = flattenGuide(guideJson as Page[][]);
 const off = { leagueStart: false, optionals: false };
 const on = { leagueStart: true, optionals: true };
 
-test("the PoE2 guide has 128 pages", () => {
-  expect(pages.length).toBe(128);
+// The exile data workflow runs these tests on Exile UI's newest guide, so they
+// find their pages by content: Exile UI adds and removes pages at any time.
+test("the PoE2 guide has acts of pages with lines", () => {
+  const acts = guideJson as Page[][];
+  expect(acts.length).toBeGreaterThan(3);
+  for (const act of acts) expect(act.length).toBeGreaterThan(0);
+  for (const page of pages) {
+    const lines = pageLines(page);
+    expect(lines.length).toBeGreaterThan(0);
+    expect(lines.every((l) => typeof l === "string")).toBe(true);
+  }
 });
 
 test("first page leads to Clearfell Encampment", () => {
@@ -27,25 +36,42 @@ test("first page leads to Clearfell Encampment", () => {
 });
 
 test("league-start pages are skipped unless league start is on", () => {
-  expect(pageAllowed(pages[13], off)).toBe(false);
-  expect(pageAllowed(pages[13], on)).toBe(true);
-  expect(forwardProgress(pages, 12, off)).toBe(14);
-  expect(forwardProgress(pages, 12, on)).toBe(13);
-  expect(backProgress(pages, 14, off)).toBe(12);
+  const i = pages.findIndex((p) => !pageAllowed(p, off));
+  expect(i).toBeGreaterThan(0);
+  const next = pages.findIndex((p, j) => j > i && pageAllowed(p, off));
+  expect(next).toBeGreaterThan(i);
+  expect(pageAllowed(pages[i], on)).toBe(true);
+  expect(forwardProgress(pages, i - 1, off)).toBe(next);
+  expect(forwardProgress(pages, i - 1, on)).toBe(i);
+  expect(backProgress(pages, next, off)).toBe(i - 1);
 });
 
 test("forward stops at the last page, back at the first", () => {
-  expect(forwardProgress(pages, 127, off)).toBe(127);
+  const last = pages.length - 1;
+  expect(forwardProgress(pages, last, off)).toBe(last);
   expect(backProgress(pages, 0, off)).toBe(0);
 });
 
 test("optional steps and their hints follow the setting", () => {
-  const lines = pageLines(pages[2]);
-  // "optional: (img:skill2) arena:devourer …", then its "(hint)__" line
-  expect(lineVisible(lines, 1, off)).toBe(false);
-  expect(lineVisible(lines, 2, off)).toBe(false);
-  expect(lineVisible(lines, 1, on)).toBe(true);
-  expect(lineVisible(lines, 3, off)).toBe(true);
+  // An "optional: …" line, its "(hint)__" line, then a step for everyone:
+  // "optional: (img:skill2) arena:devourer …" in act 1.
+  const isStep = (l?: string) =>
+    !!l && !/optional:|leaguestart:|twinkrun:|quest-check|\(hint\)_/.test(l);
+  const at = (lines: string[]) =>
+    lines.findIndex(
+      (l, i) =>
+        l.startsWith("optional:") &&
+        lines[i + 1]?.startsWith("(hint)_") &&
+        isStep(lines[i + 2]),
+    );
+  const lines = pages.map(pageLines).find((l) => at(l) >= 0) ?? [];
+  const i = at(lines);
+  expect(i).toBeGreaterThan(-1);
+  expect(lineVisible(lines, i, off)).toBe(false);
+  expect(lineVisible(lines, i + 1, off)).toBe(false);
+  expect(lineVisible(lines, i, on)).toBe(true);
+  expect(lineVisible(lines, i + 1, on)).toBe(true);
+  expect(lineVisible(lines, i + 2, off)).toBe(true);
 });
 
 import areasJson from "@/assets/exile-ui/areas-2.json";
