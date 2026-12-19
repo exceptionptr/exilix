@@ -60,3 +60,18 @@ pub fn find(conn: &impl Connection, root: Window) -> Option<Window> {
         .value32()?
         .find(|w| is_game(conn, *w))
 }
+
+/// The middle of the game's window in root (desktop) coordinates, to pick
+/// the monitor the game is on.
+pub fn center(conn: &impl Connection, root: Window, w: Window) -> Option<(i32, i32)> {
+    let size = conn.get_geometry(w).ok()?.reply().ok()?;
+    let at = conn
+        .translate_coordinates(w, root, 0, 0)
+        .ok()?
+        .reply()
+        .ok()?;
+    Some((
+        i32::from(at.dst_x) + i32::from(size.width) / 2,
+        i32::from(at.dst_y) + i32::from(size.height) / 2,
+    ))
+}

@@ -169,7 +169,8 @@ update itself. Exile UI's data updates on its own (see above).
 4. Prices use poe.ninja's newest league. You can choose another one, and the
    currency, under stash-ninja or item-info.
 
-The overlay covers the largest monitor. To choose another, start Exilix
+The overlay covers the monitor the game is on (the largest monitor until
+the game is running). To fix it to one monitor, start Exilix
 with `EXILIX_MONITOR=<index>`; the indexes are in the log
 (`~/.local/share/io.github.exceptionptr.exilix/logs/`, also opened by
 Settings > general > open log folder).

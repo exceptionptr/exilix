@@ -21,8 +21,10 @@ a layer-shell surface (`src-tauri/src/layer_shell.rs`):
 - layer **overlay**, anchored to all four edges, exclusive zone −1, so it
   covers the whole monitor above fullscreen games and panels;
 - on a monitor Exilix picks: `EXILIX_MONITOR=<index>` if set, otherwise
-  the largest monitor. A settings choice and following the game window
-  come next;
+  the monitor the game's window is on (the middle of the window, checked
+  whenever the active window changes; 2026-12-19). Until the game's window
+  is found, the largest monitor. Widgets that would fall outside a smaller
+  monitor are drawn at its edge and keep their saved position;
 - keyboard mode **none**, also in edit mode, and **on demand** only after
   a click into a text field, a dropdown or a hotkey recorder (2026-12-15).
   It never takes focus by itself, and the game stays the active window
