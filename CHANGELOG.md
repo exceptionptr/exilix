@@ -2,7 +2,7 @@
 
 Each release's notes on GitHub are its section here.
 
-## Unreleased
+## 0.1.2
 
 - The overlay no longer disappears for good when its monitor turns off
   for a moment, as a DisplayPort monitor does when the screen locks or
