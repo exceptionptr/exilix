@@ -2,6 +2,14 @@
 
 Each release's notes on GitHub are its section here.
 
+## 0.1.1
+
+- The overlay now shows on the monitor the game is on, not always on the
+  largest one. It moves with the game when you move the game to another
+  monitor. `EXILIX_MONITOR` still fixes it to one monitor.
+- Widgets placed outside a smaller monitor are shown at its edge, and go
+  back to where you put them on the larger one.
+
 ## 0.1.0 (initial release)
 
 The first release of Exilix: Exile UI's Path of Exile 2 features as a

@@ -1,6 +1,6 @@
 {
   "name": "exilix",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Exile UI for Path of Exile 2 on Linux",
   "type": "module",
   "scripts": {
