@@ -2,7 +2,7 @@ import { passthrough } from "@/lib/Passthrough";
 import { store } from "@/lib/Store";
 import { JSX } from "@solidjs/web/jsx-runtime";
 import { info } from "@tauri-apps/plugin-log";
-import { createSignal, onSettled, Show, untrack } from "solid-js";
+import { createMemo, createSignal, onSettled, Show, untrack } from "solid-js";
 import { autoWidgetWidth } from "./Settings/SettingsState";
 
 type Pos = { x: number; y: number };
@@ -49,7 +49,11 @@ export function WidgetBase(props: {
   const onStart = (e: PointerEvent) => {
     e.preventDefault();
     (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId);
-    offset = { x: e.clientX - pos().x, y: e.clientY - pos().y, last: pos() };
+    offset = {
+      x: e.clientX - shown().x,
+      y: e.clientY - shown().y,
+      last: shown(),
+    };
     setDragging(true);
   };
 
@@ -90,7 +94,7 @@ export function WidgetBase(props: {
   const onResizeMove = (e: PointerEvent) => {
     if (!resizeState) return;
     const deltaX = e.clientX - resizeState.startX;
-    const maxWidth = window.innerWidth - pos().x;
+    const maxWidth = window.innerWidth - shown().x;
 
     resizeState.last = clamp(
       resizeState.startWidth + deltaX,
@@ -141,6 +145,20 @@ export function WidgetBase(props: {
 
   onSettled(() => void load());
 
+  // The overlay moves to the game's monitor (layer_shell.rs), which may be
+  // smaller: draw the widget inside it, but keep the saved position so it
+  // comes back on the larger monitor.
+  const [viewport, setViewport] = createSignal(0);
+  onSettled(() => {
+    const onResize = () => setViewport((n) => n + 1);
+    window.addEventListener("resize", onResize);
+    return () => window.removeEventListener("resize", onResize);
+  });
+  const shown = createMemo(() => {
+    viewport();
+    return keepInView(pos());
+  });
+
   return (
     <div
       ref={(el) => (container = el)}
@@ -158,7 +176,7 @@ export function WidgetBase(props: {
               bottom: "var(--ex-expbar-offset)",
               transform: "translateX(-50%)",
             }
-          : { left: `${pos().x}px`, top: `${pos().y}px` }
+          : { left: `${shown().x}px`, top: `${shown().y}px` }
       }
     >
       <div class="flex min-w-0 flex-col items-center">

@@ -52,6 +52,11 @@ fn run(app: &AppHandle) -> Result<(), Error> {
 
     let mut last = None;
     loop {
+        if let Some(game) = game_window::find(&conn, root) {
+            if let Some((x, y)) = game_window::center(&conn, root, game) {
+                follow_game(app, x, y);
+            }
+        }
         let now = game_active(&conn, root, active);
         if last != Some(now) {
             last = Some(now);
@@ -62,6 +67,24 @@ fn run(app: &AppHandle) -> Result<(), Error> {
         while !matches!(conn.wait_for_event()?, Event::PropertyNotify(e) if e.atom == active) {}
     }
 }
+
+/// Moves the overlay to the monitor the game is on (layer_shell.rs). GTK
+/// may only be used on the main thread.
+#[cfg(target_os = "linux")]
+fn follow_game(app: &AppHandle, x: i32, y: i32) {
+    use tauri::Manager;
+    let Some(window) = app.get_webview_window("main") else {
+        return;
+    };
+    let _ = app.run_on_main_thread(move || {
+        if let Ok(gtk_window) = window.gtk_window() {
+            crate::layer_shell::follow(&gtk_window, x, y);
+        }
+    });
+}
+
+#[cfg(not(target_os = "linux"))]
+fn follow_game(_app: &AppHandle, _x: i32, _y: i32) {}
 
 /// True when the active window is the game, or when no game window is found
 /// at all (then this cannot tell, and the overlay must not hide).

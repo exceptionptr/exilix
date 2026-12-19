@@ -15,6 +15,7 @@ use gtk::prelude::*;
 use std::ffi::{CStr, c_char, c_int};
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Mutex, OnceLock};
+use tauri_plugin_log::log::info;
 
 static ACTIVE: AtomicBool = AtomicBool::new(false);
 /// Top-left corner of the overlay's monitor in the desktop layout.
@@ -103,18 +104,20 @@ pub fn monitors(window: &gtk::ApplicationWindow) -> Vec<(i32, String, gtk::gdk::
         .collect()
 }
 
-/// The monitor for the overlay: `EXILIX_MONITOR` (an index) if set,
-/// otherwise the largest monitor.
+/// The monitor `EXILIX_MONITOR` (an index) names, if set.
+fn chosen_monitor(window: &gtk::ApplicationWindow) -> Option<gtk::gdk::Monitor> {
+    let i = std::env::var("EXILIX_MONITOR").ok()?.parse::<i32>().ok()?;
+    window.display().monitor(i)
+}
+
+/// The monitor for the overlay at start: `EXILIX_MONITOR` if set, otherwise
+/// the largest monitor. Once the game's window is found, the overlay moves
+/// to the game's monitor (`follow`).
 fn pick_monitor(window: &gtk::ApplicationWindow) -> Option<gtk::gdk::Monitor> {
-    let display = window.display();
-    if let Some(i) = std::env::var("EXILIX_MONITOR")
-        .ok()
-        .and_then(|v| v.parse::<i32>().ok())
-    {
-        if let Some(m) = display.monitor(i) {
-            return Some(m);
-        }
+    if let Some(m) = chosen_monitor(window) {
+        return Some(m);
     }
+    let display = window.display();
     (0..display.n_monitors())
         .filter_map(|i| display.monitor(i))
         .max_by_key(|m| {
@@ -148,13 +151,42 @@ pub fn apply(window: &gtk::ApplicationWindow) -> bool {
         (api.set_exclusive_zone)(w, -1);
         (api.set_keyboard_mode)(w, KEYBOARD_NONE);
         if let Some(monitor) = pick_monitor(window) {
-            (api.set_monitor)(w, monitor.to_glib_none().0);
-            let g = monitor.geometry();
-            *ORIGIN.lock().unwrap_or_else(|p| p.into_inner()) = (g.x(), g.y());
+            set_monitor(api, w, &monitor);
         }
     }
     ACTIVE.store(true, Ordering::Relaxed);
     true
+}
+
+/// Puts the overlay on `monitor` and remembers where that monitor starts.
+/// gtk-layer-shell remaps a shown window so the change takes effect.
+unsafe fn set_monitor(api: &Api, w: GtkWindowPtr, monitor: &gtk::gdk::Monitor) {
+    unsafe { (api.set_monitor)(w, monitor.to_glib_none().0) };
+    let g = monitor.geometry();
+    *ORIGIN.lock().unwrap_or_else(|p| p.into_inner()) = (g.x(), g.y());
+}
+
+/// Moves the overlay to the monitor at desktop point (`x`, `y`), the middle
+/// of the game's window, unless it is there already or `EXILIX_MONITOR`
+/// fixes the monitor. Xwayland's root coordinates match GDK's monitor
+/// geometry when monitors are not scaled (see `origin`).
+pub fn follow(window: &gtk::ApplicationWindow, x: i32, y: i32) {
+    let Some(api) = api().filter(|_| is_active()) else {
+        return;
+    };
+    if chosen_monitor(window).is_some() {
+        return;
+    }
+    let Some(monitor) = window.display().monitor_at_point(x, y) else {
+        return;
+    };
+    let g = monitor.geometry();
+    if origin() == (g.x(), g.y()) {
+        return;
+    }
+    let model = monitor.model().map(|s| s.to_string()).unwrap_or_default();
+    info!("overlay follows the game to {model} at {},{}", g.x(), g.y());
+    unsafe { set_monitor(api, window_ptr(window), &monitor) };
 }
 
 /// The overlay may take the keyboard when clicked (ON_DEMAND) only while you
