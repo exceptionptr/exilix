@@ -20,6 +20,15 @@ use tauri_plugin_log::log::info;
 static ACTIVE: AtomicBool = AtomicBool::new(false);
 /// Top-left corner of the overlay's monitor in the desktop layout.
 static ORIGIN: Mutex<(i32, i32)> = Mutex::new((0, 0));
+/// Middle of the game's window when it was last seen, to put the overlay
+/// back on the game's monitor after monitors change.
+static LAST_GAME_POINT: Mutex<Option<(i32, i32)>> = Mutex::new(None);
+
+thread_local! {
+    /// The monitor the overlay is on. GTK objects live on the main thread.
+    static CURRENT: std::cell::RefCell<Option<gtk::gdk::Monitor>> =
+        const { std::cell::RefCell::new(None) };
+}
 
 /// Where the overlay's monitor starts in desktop coordinates, which are also
 /// Xwayland's root coordinates when monitors are not scaled.
@@ -110,20 +119,85 @@ fn chosen_monitor(window: &gtk::ApplicationWindow) -> Option<gtk::gdk::Monitor> 
     window.display().monitor(i)
 }
 
-/// The monitor for the overlay at start: `EXILIX_MONITOR` if set, otherwise
-/// the largest monitor. Once the game's window is found, the overlay moves
-/// to the game's monitor (`follow`).
+/// The monitor the overlay belongs on: `EXILIX_MONITOR` if set, otherwise
+/// the monitor the game was last seen on, otherwise the largest monitor.
 fn pick_monitor(window: &gtk::ApplicationWindow) -> Option<gtk::gdk::Monitor> {
     if let Some(m) = chosen_monitor(window) {
         return Some(m);
     }
     let display = window.display();
+    let game = *LAST_GAME_POINT.lock().unwrap_or_else(|p| p.into_inner());
+    if let Some(m) = game.and_then(|(x, y)| monitor_containing(&display, x, y)) {
+        return Some(m);
+    }
     (0..display.n_monitors())
         .filter_map(|i| display.monitor(i))
         .max_by_key(|m| {
             let g = m.geometry();
             g.width() * g.height()
         })
+}
+
+/// The monitor whose area holds (`x`, `y`). Unlike `monitor_at_point`, no
+/// nearest monitor when none does: after the game's monitor is gone, the
+/// overlay goes to the largest one instead.
+fn monitor_containing(display: &gtk::gdk::Display, x: i32, y: i32) -> Option<gtk::gdk::Monitor> {
+    (0..display.n_monitors())
+        .filter_map(|i| display.monitor(i))
+        .find(|m| {
+            let g = m.geometry();
+            x >= g.x() && x < g.x() + g.width() && y >= g.y() && y < g.y() + g.height()
+        })
+}
+
+/// When a monitor is unplugged or switched off (a DisplayPort monitor going
+/// to sleep, a monitor disabled in the display settings), KWin closes the
+/// layer surfaces on it. gtk-layer-shell 0.10 ignores that `closed` event
+/// and GTK still counts the window as shown, so nothing is drawn until the
+/// overlay gets a new surface. Setting another monitor gives it one. When a
+/// monitor comes back, the overlay returns to the game's monitor.
+fn watch_monitors(window: &gtk::ApplicationWindow) {
+    let display = window.display();
+    let w = window.clone();
+    display.connect_monitor_removed(move |_, removed| {
+        let ours = CURRENT.with_borrow(|c| c.as_ref() == Some(removed));
+        if ours {
+            info!("the overlay's monitor is gone");
+            CURRENT.set(None);
+            move_to_best(&w);
+        }
+    });
+    let w = window.clone();
+    display.connect_monitor_added(move |_, added| {
+        // A new monitor's name and position arrive after it is added.
+        let later = w.clone();
+        added.connect_geometry_notify(move |_| move_to_best(&later));
+        move_to_best(&w);
+    });
+}
+
+/// Moves the overlay to `pick_monitor` if it is not there, and keeps
+/// `origin` in step with its monitor's position.
+fn move_to_best(window: &gtk::ApplicationWindow) {
+    let Some(api) = api().filter(|_| is_active()) else {
+        return;
+    };
+    let Some(monitor) = pick_monitor(window) else {
+        return;
+    };
+    if CURRENT.with_borrow(|c| c.as_ref() == Some(&monitor)) {
+        let g = monitor.geometry();
+        let mut origin = ORIGIN.lock().unwrap_or_else(|p| p.into_inner());
+        if *origin != (g.x(), g.y()) {
+            *origin = (g.x(), g.y());
+            info!("overlay monitor is at {},{}", g.x(), g.y());
+        }
+        return;
+    }
+    let model = monitor.model().map(|s| s.to_string()).unwrap_or_default();
+    let g = monitor.geometry();
+    info!("overlay moves to {model} at {},{}", g.x(), g.y());
+    unsafe { set_monitor(api, window_ptr(window), &monitor) };
 }
 
 /// Turns the (not yet shown) window into a full-screen overlay layer
@@ -155,6 +229,7 @@ pub fn apply(window: &gtk::ApplicationWindow) -> bool {
         }
     }
     ACTIVE.store(true, Ordering::Relaxed);
+    watch_monitors(window);
     true
 }
 
@@ -162,6 +237,7 @@ pub fn apply(window: &gtk::ApplicationWindow) -> bool {
 /// gtk-layer-shell remaps a shown window so the change takes effect.
 unsafe fn set_monitor(api: &Api, w: GtkWindowPtr, monitor: &gtk::gdk::Monitor) {
     unsafe { (api.set_monitor)(w, monitor.to_glib_none().0) };
+    CURRENT.set(Some(monitor.clone()));
     let g = monitor.geometry();
     *ORIGIN.lock().unwrap_or_else(|p| p.into_inner()) = (g.x(), g.y());
 }
@@ -174,6 +250,7 @@ pub fn follow(window: &gtk::ApplicationWindow, x: i32, y: i32) {
     let Some(api) = api().filter(|_| is_active()) else {
         return;
     };
+    *LAST_GAME_POINT.lock().unwrap_or_else(|p| p.into_inner()) = Some((x, y));
     if chosen_monitor(window).is_some() {
         return;
     }
