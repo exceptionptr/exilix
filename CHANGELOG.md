@@ -2,6 +2,13 @@
 
 Each release's notes on GitHub are its section here.
 
+## Unreleased
+
+- The overlay no longer disappears for good when its monitor turns off
+  for a moment, as a DisplayPort monitor does when the screen locks or
+  sleeps. It moves to another monitor and comes back when the monitor
+  does.
+
 ## 0.1.1
 
 - The overlay now shows on the monitor the game is on, not always on the
