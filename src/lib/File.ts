@@ -92,6 +92,5 @@ export const initFileWatch = async () => {
     startTailing(found);
   }
 
-  disablePassthrough();
-  setShowSettings(true);
+  if (disablePassthrough()) setShowSettings(true);
 };

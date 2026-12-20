@@ -110,11 +110,10 @@ fn activate_game() {
     }
 }
 
-/// Edit mode on or off: the overlay stays shown in edit mode even while the
-/// game is not running (focus.rs).
+/// Whether the overlay is paused because the game is not running (focus.rs).
 #[tauri::command]
-fn set_edit_mode(app: AppHandle, on: bool) {
-    focus::set_editing(&app, on);
+fn overlay_paused() -> bool {
+    focus::paused()
 }
 
 /// The page made the tray icon: show pause mode on it (focus.rs).
@@ -694,7 +693,7 @@ pub fn run() {
             build_planner_dir,
             install_build_files,
             set_overlay_interactive,
-            set_edit_mode,
+            overlay_paused,
             tray_ready,
             game_in_front,
             activate_game,

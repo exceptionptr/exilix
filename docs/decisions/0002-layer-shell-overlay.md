@@ -32,8 +32,9 @@ a layer-shell surface (`src-tauri/src/layer_shell.rs`):
   is not active.
 
 - **pause mode** (2026-12-20): while PoE2 is not running (no game window
-  among the X11 client windows), the overlay window is hidden, unless edit
-  mode is on, and the tray icon turns gray with a "paused" tooltip. A
+  among the X11 client windows), the overlay window is hidden and the tray
+  icon turns gray with a "paused" tooltip. Only the game decides: edit
+  mode is left on pause and cannot be turned on while paused. A
   full-screen overlay surface left over other apps could take their
   focus. Without X11 the game counts as running.
 

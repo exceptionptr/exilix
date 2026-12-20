@@ -74,17 +74,28 @@ if (typeof window !== "undefined") {
 }
 
 /**
- * The overlay hides while PoE2 is not running, except in edit mode, so
- * Settings work without the game (src-tauri/src/focus.rs).
+ * Pause mode: the overlay is hidden while PoE2 is not running
+ * (src-tauri/src/focus.rs). Edit mode is left on pause and cannot be turned
+ * on until the game runs again.
  */
-const tellEditMode = (on: boolean) =>
-  void invoke("set_edit_mode", { on }).catch((e) =>
-    error(`edit mode: ${String(e)}`),
-  );
+let paused = false;
+if (typeof window !== "undefined") {
+  void listen<boolean>("overlay-paused", (e) => {
+    paused = e.payload;
+    if (paused) {
+      setShowSettings(false);
+      enablePassthrough();
+    }
+  })
+    .then(() => invoke<boolean>("overlay_paused"))
+    .then((p) => {
+      paused = p;
+    })
+    .catch((e) => error(`pause mode: ${String(e)}`));
+}
 
 const enablePassthrough = () => {
   if (!untrack(passthrough)) info("edit mode off");
-  tellEditMode(false);
   holdEscape(false);
   setPassthrough(true);
   appWindow.setIgnoreCursorEvents(true);
@@ -95,11 +106,15 @@ const enablePassthrough = () => {
 // Edit mode only takes clicks; the keyboard follows a click into a text field
 // (onPointerDown), so the game keeps focus while you move widgets.
 const disablePassthrough = () => {
+  if (paused) {
+    info("edit mode: paused, Path of Exile 2 is not running");
+    return;
+  }
   if (untrack(passthrough)) info("edit mode on");
-  tellEditMode(true);
   holdEscape(true);
   setPassthrough(false);
   appWindow.setIgnoreCursorEvents(false);
+  return true;
 };
 
 /**

@@ -2,6 +2,12 @@
 
 Each release's notes on GitHub are its section here.
 
+## 0.1.4
+
+- Pause mode depends only on the game: the edit-mode hotkey and the tray
+  no longer show the overlay while Path of Exile 2 is not running.
+- The tray icon is flat, so it reads better at tray size.
+
 ## 0.1.3
 
 - Pause mode: while Path of Exile 2 is not running, the overlay is hidden,
