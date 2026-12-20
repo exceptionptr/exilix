@@ -132,10 +132,7 @@ fn run(app: &AppHandle) -> Result<(), Error> {
         .intern_atom(false, b"_NET_ACTIVE_WINDOW")?
         .reply()?
         .atom;
-    let clients = conn
-        .intern_atom(false, b"_NET_CLIENT_LIST")?
-        .reply()?
-        .atom;
+    let clients = conn.intern_atom(false, b"_NET_CLIENT_LIST")?.reply()?.atom;
     conn.change_window_attributes(
         root,
         &ChangeWindowAttributesAux::new().event_mask(EventMask::PROPERTY_CHANGE),
