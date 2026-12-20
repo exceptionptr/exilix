@@ -90,6 +90,11 @@ The overlay shows only while Path of Exile 2 is the active window, so it is
 gone when you switch to Discord or a browser (Settings > general can turn
 this off).
 
+While Path of Exile 2 is not running, Exilix pauses: the overlay is gone
+completely, so it cannot take focus from other apps, and the tray icon
+turns gray. It comes back when the game starts. Edit mode and Settings
+open only while the game runs.
+
 `Ctrl+Shift+F` switches between playing (clicks go to the game) and edit
 mode (move widgets on a grid, open Settings from the toolbar, set the
 background opacity). `Escape` leaves edit mode. The game keeps the keyboard
@@ -158,8 +163,8 @@ update itself. Exile UI's data updates on its own (see above).
 
 ## Setup
 
-1. Start Exilix. It looks for `Client.txt` in your Steam libraries and
-   opens Settings. If it is not found, pick it there (it is in the game's
+1. Start Path of Exile 2, then Exilix. It looks for `Client.txt` in your
+   Steam libraries and opens Settings. If it is not found, pick it there (it is in the game's
    `logs` folder).
 2. On KDE Plasma (Wayland), KDE asks once whether Exilix may control input
    devices. Tick "Always allow" and click Allow, or `Ctrl+D` cannot copy
