@@ -2,7 +2,7 @@
 
 Each release's notes on GitHub are its section here.
 
-## Unreleased
+## 0.1.3
 
 - Pause mode: while Path of Exile 2 is not running, the overlay is hidden,
   so it can no longer take focus from other apps. The tray icon turns gray
