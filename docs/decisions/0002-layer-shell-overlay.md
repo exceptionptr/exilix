@@ -31,6 +31,12 @@ a layer-shell surface (`src-tauri/src/layer_shell.rs`):
   while you move widgets: KDE shows its panel above a fullscreen game that
   is not active.
 
+- **pause mode** (2026-12-20): while PoE2 is not running (no game window
+  among the X11 client windows), the overlay window is hidden, unless edit
+  mode is on, and the tray icon turns gray with a "paused" tooltip. A
+  full-screen overlay surface left over other apps could take their
+  focus. Without X11 the game counts as running.
+
 Otherwise (X11, GNOME, missing library) it stays a normal always-on-top
 window, and the KWin rule is still offered on KDE.
 
