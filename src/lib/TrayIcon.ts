@@ -2,6 +2,7 @@ import { TrayIcon, TrayIconEvent } from "@tauri-apps/api/tray";
 import { Menu, PredefinedMenuItem } from "@tauri-apps/api/menu";
 import { getCurrentWindow } from "@tauri-apps/api/window";
 import { defaultWindowIcon } from "@tauri-apps/api/app";
+import { invoke } from "@tauri-apps/api/core";
 import { error } from "@tauri-apps/plugin-log";
 import { disablePassthrough, togglePassthrough } from "./Passthrough";
 import { exit } from "@tauri-apps/plugin-process";
@@ -59,6 +60,8 @@ export async function trayIcon() {
     const existing = await TrayIcon.getById(TRAY_ID);
     if (existing) await existing.setMenu(menu);
     else await TrayIcon.new(options);
+    // Gray icon while paused (the game is not running): src-tauri/src/focus.rs.
+    await invoke("tray_ready");
   } catch (e) {
     error(`failed to initiate tray icon: ${e}`);
   }

@@ -73,8 +73,18 @@ if (typeof window !== "undefined") {
   });
 }
 
+/**
+ * The overlay hides while PoE2 is not running, except in edit mode, so
+ * Settings work without the game (src-tauri/src/focus.rs).
+ */
+const tellEditMode = (on: boolean) =>
+  void invoke("set_edit_mode", { on }).catch((e) =>
+    error(`edit mode: ${String(e)}`),
+  );
+
 const enablePassthrough = () => {
   if (!untrack(passthrough)) info("edit mode off");
+  tellEditMode(false);
   holdEscape(false);
   setPassthrough(true);
   appWindow.setIgnoreCursorEvents(true);
@@ -86,6 +96,7 @@ const enablePassthrough = () => {
 // (onPointerDown), so the game keeps focus while you move widgets.
 const disablePassthrough = () => {
   if (untrack(passthrough)) info("edit mode on");
+  tellEditMode(true);
   holdEscape(true);
   setPassthrough(false);
   appWindow.setIgnoreCursorEvents(false);
