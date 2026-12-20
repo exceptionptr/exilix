@@ -2,7 +2,7 @@
 
 Each release's notes on GitHub are its section here.
 
-## Unreleased
+## 0.1.4
 
 - Pause mode depends only on the game: the edit-mode hotkey and the tray
   no longer show the overlay while Path of Exile 2 is not running.
