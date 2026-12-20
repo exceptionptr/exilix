@@ -20,8 +20,7 @@ export async function trayIcon() {
           id: "settings",
           text: "Settings",
           action: () => {
-            setShowSettings(true);
-            disablePassthrough();
+            if (disablePassthrough()) setShowSettings(true);
           },
         },
         {

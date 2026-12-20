@@ -8,8 +8,8 @@
 //! because of this.
 //!
 //! Pause mode: the same thread hides the overlay window while the game is
-//! not running (no game window in `_NET_CLIENT_LIST`), unless edit mode is
-//! on, because a full-screen overlay surface left over other apps could take
+//! not running (no game window in `_NET_CLIENT_LIST`), and only then,
+//! because a full-screen overlay surface left over other apps could take
 //! their focus. The tray icon turns gray while paused. Without X11 the game
 //! counts as running.
 
@@ -25,7 +25,6 @@ use x11rb::protocol::xproto::{
 
 static IN_FRONT: AtomicBool = AtomicBool::new(true);
 static RUNNING: AtomicBool = AtomicBool::new(true);
-static EDITING: AtomicBool = AtomicBool::new(false);
 /// What `show_or_hide` last did: 0 not yet, 1 shown, 2 paused (hidden).
 static SHOWN: AtomicU8 = AtomicU8::new(0);
 /// The tray icon's id (TrayIcon.ts).
@@ -36,34 +35,23 @@ pub fn in_front() -> bool {
     IN_FRONT.load(Ordering::Relaxed)
 }
 
-/// Edit mode on or off (Passthrough.ts). The overlay stays shown in edit
-/// mode, so Settings can be used while the game is not running.
-pub fn set_editing(app: &AppHandle, on: bool) {
-    EDITING.store(on, Ordering::Relaxed);
-    show_or_hide(app);
-}
-
 /// Whether the overlay is paused (hidden because the game is not running).
 pub fn paused() -> bool {
     SHOWN.load(Ordering::Relaxed) == 2
 }
 
-/// Shows pause mode in the tray: a gray icon and a tooltip. Also called by
+/// Sets the tray icon, and shows pause mode on it: a gray icon and a
+/// tooltip. Also called by
 /// the page once it made the tray icon, which may come after the first
 /// pause.
 pub fn update_tray(app: &AppHandle) {
     let Some(tray) = app.tray_by_id(TRAY_ID) else {
         return;
     };
-    let Some(icon) = app.default_window_icon() else {
-        return;
-    };
+    // Flat, unlike the app icon, so it reads at tray size (icons/tray.svg).
+    let icon = tauri::include_image!("icons/tray.png");
     let paused = paused();
-    let icon = if paused {
-        gray(icon)
-    } else {
-        icon.clone().to_owned()
-    };
+    let icon = if paused { gray(&icon) } else { icon };
     let tooltip = if paused {
         "Exilix: paused, Path of Exile 2 is not running"
     } else {
@@ -75,7 +63,7 @@ pub fn update_tray(app: &AppHandle) {
     let _ = tray.set_tooltip(Some(tooltip));
 }
 
-/// A gray, half see-through copy of the app icon for pause mode.
+/// A gray, half see-through copy of the tray icon for pause mode.
 fn gray(icon: &tauri::image::Image<'_>) -> tauri::image::Image<'static> {
     let mut rgba = icon.rgba().to_vec();
     for px in rgba.as_chunks_mut::<4>().0 {
@@ -89,12 +77,12 @@ fn gray(icon: &tauri::image::Image<'_>) -> tauri::image::Image<'static> {
     tauri::image::Image::new_owned(rgba, icon.width(), icon.height())
 }
 
-/// Shows the overlay window while the game runs or edit mode is on, and
-/// pauses (hides) it otherwise. Hiding unmaps the layer surface;
+/// Shows the overlay window while the game runs and pauses (hides) it
+/// otherwise; the page leaves edit mode on `overlay-paused`. Hiding unmaps the layer surface;
 /// gtk-layer-shell keeps its settings for the next show.
 fn show_or_hide(app: &AppHandle) {
     use tauri::Manager;
-    let show = RUNNING.load(Ordering::Relaxed) || EDITING.load(Ordering::Relaxed);
+    let show = RUNNING.load(Ordering::Relaxed);
     let want = if show { 1 } else { 2 };
     if SHOWN.swap(want, Ordering::Relaxed) == want {
         return;
@@ -107,6 +95,7 @@ fn show_or_hide(app: &AppHandle) {
         Ok(()) => info!("overlay {}", if show { "shown" } else { "paused" }),
         Err(e) => warn!("overlay show/hide: {e}"),
     }
+    let _ = app.emit("overlay-paused", !show);
     update_tray(app);
 }
 

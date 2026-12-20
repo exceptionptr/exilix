@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
-  <!-- Exilix app and tray icon: an alchemy-style orb, drawn for Exilix. -->
+  <!-- Exilix app icon: an alchemy-style orb, drawn for Exilix. The tray uses a flat version (tray.svg). -->
   <defs>
     <radialGradient id="aura" cx="0.5" cy="0.5" r="0.5">
       <stop offset="0.8" stop-color="#ff9a1f" stop-opacity="0.6"/>

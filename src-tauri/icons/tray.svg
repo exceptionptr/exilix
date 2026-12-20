@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <!-- Exilix tray icon: the app icon's orb drawn flat (no glow, shading or
+       shine), so it reads at tray size. Rendered to tray.png:
+       rsvg-convert -w 64 -h 64 tray.svg -o tray.png -->
+  <defs>
+    <clipPath id="inside"><circle cx="256" cy="256" r="216"/></clipPath>
+  </defs>
+  <circle cx="256" cy="256" r="236" fill="#8a3a06"/>
+  <circle cx="256" cy="256" r="216" fill="#f0a020"/>
+  <g clip-path="url(#inside)" fill="none" stroke="#fff3cc" stroke-linecap="round">
+    <path d="M104 306 C152 186 306 152 342 236 C368 298 294 344 248 308 C216 284 236 238 278 246" stroke-width="40"/>
+    <path d="M408 208 C370 334 216 372 168 298" stroke-width="26"/>
+  </g>
+</svg>
