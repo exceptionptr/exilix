@@ -110,6 +110,19 @@ fn activate_game() {
     }
 }
 
+/// Edit mode on or off: the overlay stays shown in edit mode even while the
+/// game is not running (focus.rs).
+#[tauri::command]
+fn set_edit_mode(app: AppHandle, on: bool) {
+    focus::set_editing(&app, on);
+}
+
+/// The page made the tray icon: show pause mode on it (focus.rs).
+#[tauri::command]
+fn tray_ready(app: AppHandle) {
+    focus::update_tray(&app);
+}
+
 /// Lets the layer-shell overlay take the keyboard only while it is
 /// interactive. No-op without layer-shell.
 #[tauri::command]
@@ -627,7 +640,6 @@ pub fn run() {
         .manage(TailControl::default())
         .setup(|app| {
             migrate_old_store(app.handle());
-            focus::watch(app.handle().clone());
             keygrab::watch(app.handle().clone());
             if let Ok(duration) = SystemTime::now().duration_since(UNIX_EPOCH) {
                 info!("tauri start: {}", duration.as_millis());
@@ -651,6 +663,9 @@ pub fn run() {
                 }
                 window.show()?;
             }
+            // After the first show: the watcher hides the overlay while the
+            // game is not running.
+            focus::watch(app.handle().clone());
             Ok(())
         })
         .plugin(tauri_plugin_single_instance::init(|_app, _args, _cwd| {}))
@@ -679,6 +694,8 @@ pub fn run() {
             build_planner_dir,
             install_build_files,
             set_overlay_interactive,
+            set_edit_mode,
+            tray_ready,
             game_in_front,
             activate_game,
             grab_keys,
